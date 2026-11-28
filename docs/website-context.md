@@ -8,7 +8,7 @@ card. Three kinds of knowledge, three owners:
 | Repo structure: which file holds what, what is generated, recipes ("new help article = `help-center/article/<slug>.html` + these front-matter keys") | the **site repo's root `AGENTS.md`** | changes with the code, same owner, also read by Claude Code/Codex when a developer works on the site |
 | Product facts, support reasoning, when to propose a site change | the **project brain** (`skills/<topic>/SKILL.md`), pointing at the site, never copying its map | durable knowledge, one copy |
 | Diff hand-over, content-only allowlist, preview/publish, plain language | the platform skill `/skills/website` + host enforcement | same for every site |
-| Laptop coding-agent loop (build, `wrangler dev`, look at 390/1280 px, `check_page.py`, branch preview, `main` = live) | `website-dev` in public `replypen/replypen-skills`, vendored into each site's `.agents/skills/` (template carries it) | same for every site; hidden from runs by the site's `.replypenignore` |
+| Laptop coding-agent loop (build, `wrangler dev`, look at 390/1280 px, `check_page.py`, branch preview, `main` = live) | `website-dev` in public `replypen/replypen-skills`, a **global** skill on each laptop (`setup-refresh` installs it); the site's `AGENTS.md` names the minimum version | same for every site; never a repo copy, so runs never see it |
 
 > [!IMPORTANT]
 > The host **pastes the site's root `AGENTS.md`** into the run's bootstrap whenever website editing is
@@ -17,11 +17,11 @@ card. Three kinds of knowledge, three owners:
 > `include_in: [agent]` (every run then pays for it; rarely worth it: email answers from `/kb`).
 
 > [!TIP]
-> **Pulled a site repo locally to work on it?** It should carry `.agents/skills/website-dev/` (your coding
-> agent's build/look/check/preview loop). Missing (older or adopted site): `pnpm dlx skills add
-> replypen/replypen-skills -s website-dev -y`, commit the `.claude/skills -> ../.agents/skills` symlink and a
-> root `.replypenignore` with `/.agents/skills/website-dev/` + `/skills-lock.json` (copy `replypen/site-template`'s),
-> then prove `_site` byte-identical before pushing to `main`.
+> **Pulled a site repo locally to work on it?** Your coding agent's build/look/check/preview loop is the global
+> skill `website-dev` (`~/.agents/skills/website-dev`, kept current by `setup-refresh`; elsewhere `pnpm dlx skills add
+> replypen/replypen-skills -s website-dev -g -y`). The site's `AGENTS.md` says so in one line with the minimum
+> version (copy `replypen/site-template`'s). An old `.agents/skills/website-dev/` copy: delete it with its
+> `skills-lock.json` entry and `.replypenignore` line, prove `_site` byte-identical, push to `main`.
 
 ## Writing the site's AGENTS.md
 

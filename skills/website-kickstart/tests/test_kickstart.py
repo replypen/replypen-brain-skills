@@ -770,7 +770,7 @@ class KickstartTest(unittest.TestCase):
         self.assertIn("no record on this machine, --adopt", out)
         self.assertIn("redeploying", out)  # its old green check-run does not prove what is live now
         self.assertIn("cmd gh workflow run", self.names(writes))
-        self.assertIn("install website-dev", out)  # fake repo has no .agents/skills/website-dev
+        self.assertIn("global website-dev skill", out)  # fake repo's AGENTS.md does not name it
 
     def test_same_slug_from_another_org_aborts_before_any_write(self):
         self.kick()

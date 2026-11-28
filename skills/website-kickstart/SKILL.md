@@ -70,7 +70,7 @@ It creates `<org>/site-<slug>` from the template, sets the repo's deploy secret 
 only; GitHub Free cannot share org secrets with private repos) and account variable, fills the placeholders,
 deploys main to `https://site-<slug>.<subdomain>.workers.dev`, registers the tenant's `role=website` mirror,
 proves it with an exact-sha mirror refresh and clones to `~/code/<org>/site-<slug>`. Rerunnable; a teammate
-can continue a site someone else started. Then the repo's `AGENTS.md` + vendored `website-dev` skill (with
+can continue a site someone else started. Then the repo's `AGENTS.md` + the global `website-dev` skill (with
 its SEO/GEO reference) drive build, look, preview, publish. Stops with the fix when:
 
 | Message | Fix |
@@ -166,7 +166,7 @@ Cloudflare account than Rootcause Sites? A route proxy Worker on that zone (same
 
 **After:** fill the `[placeholders]` via chat (never invent facts); keep the site's `AGENTS.md` current
 (the chat agent gets it pasted; what belongs there: [docs/website-context.md](../../docs/website-context.md)); coding agents on a
-laptop use the template's vendored `website-dev` skill (refresh: `pnpm dlx skills add replypen/replypen-skills -s website-dev -y`); domain/DNS move → the project's site
+laptop use the global `website-dev` skill (installed and refreshed by `setup-refresh`); domain/DNS move → the project's site
 runbook (DentAI: `dentai/.agents/skills/practice-websites/SKILL.md`), then
 `rp … project repo set site live_url=https://www.<domain>` and `url:` in `_data/site.yml`; later reruns
 need `--live-url https://www.<domain>`, else they reset the mirror to workers.dev.
