@@ -9,6 +9,10 @@ The story behind a thread lives in the app's structured (``slog`` JSON) logs. Tw
 - ``query`` / ``logs`` / ``recent`` / ``groups`` are aliases for the same read-only helpers, so
   common model guesses do not fall off the API.
 
+Cost: Insights bills every byte in the window of every queried group, so ``insights`` refuses a
+query estimated above ``MAX_SCAN_GB`` (50 GB) unless ``max_scan_gb`` is raised. Query one group
+over the narrowest window that answers the question; the result list carries ``bytes_scanned``.
+
 Insights matches a field in context, so prefer ``filter @message like /"thread_id":"<uuid>"/``
 over a bare id, which false-matches any field carrying those digits.
 
@@ -27,6 +31,7 @@ CLI (token-efficient one-offs from bash):
 
 import json
 import os
+import sys
 import threading
 import time
 import uuid
@@ -37,6 +42,26 @@ from lib import _http_audit
 # can't hang the per-bash timeout; the caller can raise max_wait for heavy aggregations.
 _POLL_INTERVAL = 1.0
 _MAX_WAIT = 60.0
+
+# Insights bills every byte in the window of every queried group, whatever the filter matches.
+# insights() estimates that before starting and refuses above MAX_SCAN_GB unless the caller raises
+# max_scan_gb. describe_log_groups' storedBytes is compressed: over 775 real queries (Nov 2026) the
+# bytes scanned were ~5x storedBytes per retained day (p50 4.6, p90 5.6); at 5x and a 50 GB line the
+# estimate flagged every query that really scanned more, plus 18 that scanned 18-50 GB.
+MAX_SCAN_GB = 50.0
+_SCANNED_PER_STORED_BYTE = 5.0
+_GB = 1e9
+
+
+class InsightsScanTooLarge(RuntimeError):
+    """The query's estimated scan is above ``max_scan_gb``; nothing was started or billed."""
+
+
+class InsightsRows(list):
+    """``insights()`` rows; ``bytes_scanned`` is what the query billed (None when AWS omits it)."""
+
+    bytes_scanned: float | None = None
+    estimated_bytes: float | None = None
 
 
 def _client():
@@ -194,14 +219,20 @@ def insights(
     end=None,
     limit: int = 1000,
     max_wait: float = _MAX_WAIT,
-) -> list[dict]:
+    max_scan_gb: float | None = MAX_SCAN_GB,
+) -> "InsightsRows":
     """Run a Logs Insights query over ``log_group`` (a name or list) and return rows as dicts.
 
-    Each result row becomes ``{field: value}`` with the internal ``@ptr`` pointer dropped.
+    Each result row becomes ``{field: value}`` with the internal ``@ptr`` pointer dropped. The
+    returned list carries ``bytes_scanned``. Raises ``InsightsScanTooLarge`` before starting when
+    the window x group size estimate exceeds ``max_scan_gb`` (None disables the guard).
     """
     client = _client()
     s, e = _time_range(hours, start, end)
     groups = list(log_group) if isinstance(log_group, (list, tuple)) else [log_group]
+    estimate = _estimate_scan(client, groups, s, e)
+    if max_scan_gb is not None and estimate is not None and estimate[0] > max_scan_gb * _GB:
+        raise InsightsScanTooLarge(_too_large_message(estimate, groups, s, e, max_scan_gb))
     qid = client.start_query(
         logGroupNames=groups, startTime=s, endTime=e, queryString=query, limit=limit
     )["queryId"]
@@ -218,10 +249,76 @@ def insights(
             raise TimeoutError(f"CloudWatch Insights query exceeded {max_wait}s")
         time.sleep(_POLL_INTERVAL)
         waited += _POLL_INTERVAL
-    return [
+    rows = InsightsRows(
         {f["field"]: f["value"] for f in row if f["field"] != "@ptr"}
         for row in resp.get("results", [])
-    ]
+    )
+    scanned = (resp.get("statistics") or {}).get("bytesScanned")
+    rows.bytes_scanned = float(scanned) if scanned is not None else None
+    rows.estimated_bytes = estimate[0] if estimate else None
+    if rows.bytes_scanned is not None and rows.bytes_scanned >= _GB:
+        # stderr, not the rows: the agent sees what a query cost without it entering a draft.
+        print(f"cloudwatch: Insights scanned {rows.bytes_scanned / _GB:.1f} GB", file=sys.stderr)
+    return rows
+
+
+_group_meta: dict[str, dict | None] = {}
+
+
+def _describe_group(client, name: str) -> dict | None:
+    """``describe_log_groups`` entry for exactly ``name`` (cached per process), None if absent."""
+    if name not in _group_meta:
+        found = None
+        kwargs = {"logGroupNamePrefix": name}
+        while found is None:
+            resp = client.describe_log_groups(**kwargs)
+            found = next((g for g in resp.get("logGroups", []) if g.get("logGroupName") == name), None)
+            if not resp.get("nextToken"):
+                break
+            kwargs["nextToken"] = resp["nextToken"]
+        _group_meta[name] = found
+    return _group_meta[name]
+
+
+def _estimate_scan(client, groups: list[str], start: int, end: int) -> tuple[float, list] | None:
+    """Estimated bytes ``start..end`` scans over ``groups``, and per-group ``(name, bytes/day)``.
+
+    None when the size is unknowable (no DescribeLogGroups grant, unknown group): the guard then
+    lets the query run rather than break a project whose credential cannot describe its groups.
+    """
+    now = time.time()
+    total, per_group = 0.0, []
+    try:
+        for name in groups:
+            meta = _describe_group(client, name)
+            if meta is None:
+                return None
+            created = meta.get("creationTime", 0) / 1000
+            oldest = created
+            if meta.get("retentionInDays"):
+                oldest = max(oldest, now - meta["retentionInDays"] * 86400)
+            kept_days = max((now - oldest) / 86400, 1 / 24)  # floor only guards a zero divisor
+            per_day = meta.get("storedBytes", 0) / kept_days * _SCANNED_PER_STORED_BYTE
+            window_days = max(min(end, now) - max(start, oldest), 0) / 86400
+            total += per_day * window_days
+            per_group.append((name, per_day))
+    except Exception:  # noqa: BLE001 — an estimate must never be why a read fails
+        return None
+    return total, per_group
+
+
+def _too_large_message(estimate, groups: list[str], start: int, end: int, max_scan_gb: float) -> str:
+    total, per_group = estimate
+    name, per_day = max(per_group, key=lambda g: g[1])
+    needed = int(total / _GB) + 1
+    return (
+        f"Logs Insights query not started: it would scan ~{total / _GB:.0f} GB "
+        f"({(end - start) / 86400:.1f} days over {len(groups)} log group(s); the largest, {name}, "
+        f"is ~{per_day / _GB:.1f} GB/day), above the {max_scan_gb:.0f} GB guard. Insights bills every "
+        "byte in the window of every group, whatever the filter matches. Narrow it: one log group, "
+        "and a window around the event (start=/end=, or fewer hours). Only when the answer truly "
+        f"needs the whole range, pass max_scan_gb={needed} (CLI: --max-scan-gb {needed})."
+    )
 
 
 def _escape_pattern(pattern: str) -> str:
@@ -243,7 +340,9 @@ def _escape_pattern(pattern: str) -> str:
     return pattern.replace("\\", "\\\\").replace("/", "\\/")
 
 
-def search(log_group, pattern: str, hours: float = 24, limit: int = 200) -> list[dict]:
+def search(
+    log_group, pattern: str, hours: float = 24, limit: int = 200, max_scan_gb: float | None = MAX_SCAN_GB
+) -> list[dict]:
     """Return recent log lines whose ``@message`` matches ``pattern`` (a Logs Insights regex).
 
     ``pattern`` is interpolated into a ``/.../`` regex literal, so it's escaped first to keep
@@ -255,13 +354,15 @@ def search(log_group, pattern: str, hours: float = 24, limit: int = 200) -> list
         "| sort @timestamp desc\n"
         f"| limit {int(limit)}"
     )
-    return insights(q, log_group, hours=hours, limit=limit)
+    return insights(q, log_group, hours=hours, limit=limit, max_scan_gb=max_scan_gb)
 
 
-def tail(log_group, hours: float = 1, limit: int = 200) -> list[dict]:
+def tail(
+    log_group, hours: float = 1, limit: int = 200, max_scan_gb: float | None = MAX_SCAN_GB
+) -> list[dict]:
     """Return the most recent log lines in the window (newest first)."""
     q = f"fields @timestamp, @message\n| sort @timestamp desc\n| limit {int(limit)}"
-    return insights(q, log_group, hours=hours, limit=limit)
+    return insights(q, log_group, hours=hours, limit=limit, max_scan_gb=max_scan_gb)
 
 
 def log_groups(prefix: str | None = None, limit: int = 50) -> list[str]:
@@ -310,6 +411,10 @@ def _main(argv=None) -> int:
     p.add_argument("--end", help="Window end (ISO or 'YYYY-MM-DD HH:MM:SS').")
     p.add_argument("--limit", type=int, default=200)
     p.add_argument("--format", choices=("csv", "json", "table"), default="csv")
+    p.add_argument(
+        "--max-scan-gb", type=float, default=MAX_SCAN_GB,
+        help=f"Refuse a query estimated to scan more (default {MAX_SCAN_GB:.0f}).",
+    )
     args = p.parse_args(argv)
 
     if args.list is not None:
@@ -317,14 +422,17 @@ def _main(argv=None) -> int:
             print(name)
         return 0
     if args.tail:
-        rows = tail(args.tail, hours=args.hours, limit=args.limit)
+        rows = tail(args.tail, hours=args.hours, limit=args.limit, max_scan_gb=args.max_scan_gb)
     elif args.search:
         if not args.pattern:
             p.error("--search requires --pattern")
-        rows = search(args.search, args.pattern, hours=args.hours, limit=args.limit)
+        rows = search(
+            args.search, args.pattern, hours=args.hours, limit=args.limit, max_scan_gb=args.max_scan_gb
+        )
     elif args.log_group and args.query:
         rows = insights(
-            args.query, args.log_group, hours=args.hours, start=args.start, end=args.end, limit=args.limit
+            args.query, args.log_group, hours=args.hours, start=args.start, end=args.end,
+            limit=args.limit, max_scan_gb=args.max_scan_gb,
         )
     else:
         p.error("give a log group + query, or use --list / --tail / --search")

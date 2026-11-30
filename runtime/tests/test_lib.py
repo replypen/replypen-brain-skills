@@ -1036,6 +1036,73 @@ class InsightsPolling(unittest.TestCase):
                 cloudwatch.insights("q", "/app")
 
 
+class InsightsScanGuard(unittest.TestCase):
+    """insights() estimates the billed scan from storedBytes and refuses above max_scan_gb."""
+
+    NOW = 100 * 86400  # epoch seconds; the group is 90 days old with 60-day retention
+
+    def setUp(self):
+        cloudwatch._group_meta.clear()
+
+    def _client(self, stored_gb_per_retained_day=2.0, scanned=7e9):
+        c = mock.Mock()
+        c.describe_log_groups.return_value = {"logGroups": [
+            {"logGroupName": "/app-other", "storedBytes": 1},
+            {"logGroupName": "/app", "creationTime": 10 * 86400 * 1000, "retentionInDays": 60,
+             "storedBytes": stored_gb_per_retained_day * 60 * 1e9},
+        ]}
+        c.start_query.return_value = {"queryId": "q1"}
+        c.get_query_results.return_value = {
+            "status": "Complete", "results": [], "statistics": {"bytesScanned": scanned}}
+        return c
+
+    def _run(self, client, **kw):
+        with mock.patch.object(cloudwatch, "_client", return_value=client), mock.patch.object(
+            cloudwatch.time, "time", return_value=self.NOW
+        ), mock.patch.object(cloudwatch.time, "sleep"):
+            return cloudwatch.insights("fields @message", "/app", **kw)
+
+    def test_small_window_runs_and_reports_bytes_scanned(self):
+        client = self._client()
+        rows = self._run(client, hours=24)  # 2 GB stored/day x 5 = ~10 GB
+        client.start_query.assert_called_once()
+        self.assertEqual(rows.bytes_scanned, 7e9)
+        self.assertAlmostEqual(rows.estimated_bytes / 1e9, 10.0)
+
+    def test_wide_window_is_refused_before_starting(self):
+        client = self._client()
+        with self.assertRaises(cloudwatch.InsightsScanTooLarge) as ctx:
+            self._run(client, hours=24 * 30)  # ~300 GB
+        client.start_query.assert_not_called()
+        self.assertIn("max_scan_gb=301", str(ctx.exception))
+        self.assertIn("/app", str(ctx.exception))
+
+    def test_explicit_override_runs(self):
+        client = self._client()
+        self._run(client, hours=24 * 30, max_scan_gb=400)
+        client.start_query.assert_called_once()
+
+    def test_window_beyond_retention_counts_only_retained_days(self):
+        client = self._client(stored_gb_per_retained_day=0.1)
+        # 365 days asked, 60 retained: 0.1 x 5 x 60 = 30 GB, under the guard.
+        rows = self._run(client, hours=24 * 365)
+        self.assertAlmostEqual(rows.estimated_bytes / 1e9, 30.0)
+
+    def test_young_group_counts_its_whole_content(self):
+        client = self._client()
+        client.describe_log_groups.return_value = {"logGroups": [
+            {"logGroupName": "/app", "creationTime": (self.NOW - 7200) * 1000, "storedBytes": 20e9}]}
+        with self.assertRaises(cloudwatch.InsightsScanTooLarge):
+            self._run(client, hours=24)  # 2 h old, 20 GB stored x 5 = 100 GB
+
+    def test_unknown_size_does_not_block(self):
+        client = self._client()
+        client.describe_log_groups.side_effect = RuntimeError("AccessDenied")
+        rows = self._run(client, hours=24 * 365)
+        client.start_query.assert_called_once()
+        self.assertIsNone(rows.estimated_bytes)
+
+
 class CloudWatchPatternEscaping(unittest.TestCase):
     """search() must not let attacker-influenceable text break out of the /.../ regex literal."""
 
