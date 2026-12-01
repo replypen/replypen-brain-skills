@@ -27,7 +27,7 @@ rate_limit:
 oauth:
   auth_url: https://app.asana.com/-/oauth_authorize
   token_url: https://app.asana.com/-/oauth_token
-  default_scopes: [tasks:read, projects:read, users:read]   # minimal read set for support grounding
+  default_scopes: [tasks:read, projects:read, users:read, stories:read, workspaces:read]   # support read set; stories = task comments (status updates live there), workspaces = the first lookup
 help_md: |
   Reads Asana tasks, projects, stories (comments/activity), and user profiles for support diagnosis
   ("what is the status of this task / what comments were added / which project is it in"). Token or
