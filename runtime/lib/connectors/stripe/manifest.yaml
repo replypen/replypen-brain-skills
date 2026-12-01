@@ -50,11 +50,23 @@ scope:
       mode: preflight
       owner_path: customer
 help_md: |
-  Reads Stripe customers/subscriptions/invoices/charges for billing-support diagnosis. Use a
-  RESTRICTED read-only key (rk_…), test mode for validation. The connector renders a concise
-  per-customer support summary (subscription status, plan, latest invoice, last failed payment).
+  Reads Stripe customers, subscriptions, invoices, charges and refunds for billing-support
+  diagnosis, with a RESTRICTED read-only key. Start with the connector CLI: it joins customer →
+  subscription → latest invoice → recent payments (each with its refunds) into one summary; it takes
+  an email (any letter case) or a `cus_…` id.
 
-  Non-mutating POST preview:
+      python -m lib.connectors.stripe customer sender@example.com
+
+  An email can belong to several Stripe customers: the CLI then lists only their ids and shows no
+  billing facts. Do not pick one or describe any of them; ask the sender for an invoice or receipt
+  number, and rerun with the `cus_…` id only once that number ties them to exactly one account.
+
+  Raw reads for anything the summary leaves out:
+
+      python -m lib.api get stripe charges/ch_123 --pick id,amount,amount_refunded,status,created
+      python -m lib.api get stripe refunds --query charge=ch_123 --pick data.*.amount,data.*.created,data.*.status
+
+  Non-mutating POST preview of the next invoice:
 
       python -m lib.api post stripe /invoices/create_preview \
         --form customer=cus_123 --form subscription=sub_123 \

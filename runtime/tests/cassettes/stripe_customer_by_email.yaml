@@ -1,9 +1,25 @@
-# Email-resolution path: the connector lists customers filtered by email, then reuses the same
-# join calls. Secrets scrubbed (Authorization -> DUMMY).
+# Email-resolution path on an account without search: search 404s, the exact-email list answers,
+# then the same join calls. Secrets scrubbed (Authorization -> DUMMY).
 interactions:
 - request:
     method: GET
-    uri: https://api.stripe.com/v1/customers?email=jenny.rosen%40example.com&limit=1
+    uri: https://api.stripe.com/v1/customers/search?query=email%3A%27jenny.rosen%40example.com%27&limit=10
+    body: null
+    headers:
+      Authorization:
+      - DUMMY
+  response:
+    status:
+      code: 404
+      message: Not Found
+    headers:
+      Content-Type:
+      - application/json
+    body:
+      string: '{"error": {"type": "invalid_request_error", "message": "Search is not available for this account."}}'
+- request:
+    method: GET
+    uri: https://api.stripe.com/v1/customers?email=jenny.rosen%40example.com&limit=10
     body: null
     headers:
       Authorization:

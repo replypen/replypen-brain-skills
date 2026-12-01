@@ -27,33 +27,30 @@ pagination:
 rate_limit:
   remaining_header: ""  # WooCommerce documents no rate-limit remaining header; honours 429 + Retry-After
 help_md: |
-  Reads WooCommerce orders, customers, products, coupons, and refunds for support diagnosis.
-  Authentication uses HTTP Basic Auth with a consumer key/secret pair generated in
-  WooCommerce › Settings › Advanced › REST API (set to "Read" permission — never Write).
+  Reads WooCommerce orders (with notes and refunds), customers, products and coupons for support
+  diagnosis, with a Read-only REST key. The store address travels with the connection: use paths
+  relative to the store's API (`orders`, not a full URL); the host is filled in for you.
 
-  **TEMPLATED base_url**: supply the store domain as part of the path or use an absolute URL, e.g.
+      python -m lib.api get woocommerce orders --query search=sender@example.com --paginate \
+        --pick id,number,status,date_created,total,currency,billing.email,billing.first_name,billing.last_name
 
-      python -m lib.api get woocommerce https://shop.example.com/wp-json/wc/v3/orders \
-        --query per_page=50 --query status=processing --paginate \
-        --pick id,status,date_created,total,billing.email,billing.first_name,billing.last_name
+  List endpoints return a bare JSON array: pass `--paginate` (or prefix picks with `*.`, e.g.
+  `--pick '*.id,*.status'`); a plain `--pick id` on a list returns `{}`.
 
-  Common read paths (all GET-safe, no writes):
-    - orders                     — list orders; filter with ?status=completed|processing|refunded
-    - orders/{id}                — single order detail (line items, billing, shipping, totals)
-    - orders/{id}/refunds        — refunds on an order
-    - customers                  — list customers; search with ?search=email@example.com
-    - customers/{id}             — single customer (name, email, orders count, total spent)
-    - products                   — list products; ?status=publish&per_page=100
-    - products/{id}              — single product (name, price, stock, status)
-    - products/{id}/variations   — product variations
-    - coupons                    — list discount coupons
+  Common read paths (GET only):
+    - orders?search=<email|name>  — find orders; also ?status=processing|completed|on-hold|refunded
+    - orders/{id}                 — one order (line items, billing, shipping, totals, payment method)
+    - orders/{id}/notes           — order notes; `customer_note: true` ones were sent to the customer
+                                    (shipping and tracking updates often live here)
+    - orders/{id}/refunds         — refunds on an order
+    - customers?search=<email>    — registered customers (guest orders have no customer record)
+    - products, products/{id}, products/{id}/variations, coupons
 
-  Pagination is RFC 8288 Link headers; pass `--paginate` to collect all pages. Response headers
-  X-WP-Total and X-WP-TotalPages carry total counts (informational, not used for loop control).
+  `orders?search=` can return orders from different people who used the same email: check the
+  billing names before treating them as one customer, and ask the sender when it is unclear.
 
-  Credential stored as "consumer_key:consumer_secret@https://shop.example.com" and kept host-side
-  behind the API broker; the store URL binds the broker route to that one host before auth is attached.
-  Generate keys with "Read" scope only — never write access.
+  Pagination is RFC 8288 Link headers; X-WP-Total carries the total count. The key is created in
+  WooCommerce › Settings › Advanced › REST API with "Read" permission.
 onboarding_md: |
   Ask which order questions customers email about (order status, did it ship or tracking, refund
   status, where is my download or license). Explore representative order and customer shapes

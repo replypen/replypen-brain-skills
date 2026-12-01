@@ -1,0 +1,187 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - 10595420-89f3-47f7-89d1-6ec6a9a21563
+    method: GET
+    uri: https://api.stripe.com/v1/customers/search?limit=10&query=email%3A%27rptest-dup%40replypen.com%27
+  response:
+    body:
+      string: "{\n  \"object\": \"search_result\",\n  \"data\": [\n    {\n      \"id\":
+        \"cus_VjIILusbFBZykp\",\n      \"object\": \"customer\",\n      \"address\":
+        null,\n      \"balance\": 0,\n      \"created\": 1796126332,\n      \"currency\":
+        null,\n      \"customer_account\": null,\n      \"default_source\": null,\n
+        \     \"delinquent\": false,\n      \"description\": null,\n      \"discount\":
+        null,\n      \"email\": \"rptest-dup@replypen.com\",\n      \"invoice_prefix\":
+        \"6EKAVKJD\",\n      \"invoice_settings\": {\n        \"custom_fields\": null,\n
+        \       \"default_payment_method\": null,\n        \"footer\": null,\n        \"rendering_options\":
+        null\n      },\n      \"livemode\": false,\n      \"metadata\": {\n        \"rptest\":
+        \"RPTEST-2b-20261201\"\n      },\n      \"name\": \"RPTEST-2b Piet Pieters\",\n
+        \     \"phone\": null,\n      \"preferred_locales\": [],\n      \"shipping\":
+        null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\": null\n    },\n
+        \   {\n      \"id\": \"cus_VjIINqgUY7UbaO\",\n      \"object\": \"customer\",\n
+        \     \"address\": null,\n      \"balance\": 0,\n      \"created\": 1796126331,\n
+        \     \"currency\": null,\n      \"customer_account\": null,\n      \"default_source\":
+        null,\n      \"delinquent\": false,\n      \"description\": null,\n      \"discount\":
+        null,\n      \"email\": \"rptest-dup@replypen.com\",\n      \"invoice_prefix\":
+        \"F505YTAB\",\n      \"invoice_settings\": {\n        \"custom_fields\": null,\n
+        \       \"default_payment_method\": null,\n        \"footer\": null,\n        \"rendering_options\":
+        null\n      },\n      \"livemode\": false,\n      \"metadata\": {\n        \"rptest\":
+        \"RPTEST-2a-20261201\"\n      },\n      \"name\": \"RPTEST-2a Jan Janssens\",\n
+        \     \"phone\": null,\n      \"preferred_locales\": [],\n      \"shipping\":
+        null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\": null\n    }\n
+        \ ],\n  \"has_more\": false,\n  \"next_page\": null,\n  \"url\": \"/v1/customers/search\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '1756'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=5jyhYOKc8JgQdT8_rzdQkDzEwh1DZdZpk8mZ00WHRU0Fn0dluwMRYtwLZ11C0x9a-yjeTGId86nytdMc;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:14 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=5jyhYOKc8JgQdT8_rzdQkDzEwh1DZdZpk8mZ00WHRU0Fn0dluwMRYtwLZ11C0x9a-yjeTGId86nytdMc&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=5jyhYOKc8JgQdT8_rzdQkDzEwh1DZdZpk8mZ00WHRU0Fn0dluwMRYtwLZ11C0x9a-yjeTGId86nytdMc&t=1"
+      Request-Id:
+      - req_isYHjr1buk3B2i
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - e1628471-220b-4c49-a1ab-651029b7bb91
+    method: GET
+    uri: https://api.stripe.com/v1/customers?email=rptest-dup%40replypen.com&limit=10
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"data\": [\n    {\n      \"id\": \"cus_VjIILusbFBZykp\",\n
+        \     \"object\": \"customer\",\n      \"address\": null,\n      \"balance\":
+        0,\n      \"created\": 1796126332,\n      \"currency\": null,\n      \"customer_account\":
+        null,\n      \"default_source\": null,\n      \"delinquent\": false,\n      \"description\":
+        null,\n      \"discount\": null,\n      \"email\": \"rptest-dup@replypen.com\",\n
+        \     \"invoice_prefix\": \"6EKAVKJD\",\n      \"invoice_settings\": {\n        \"custom_fields\":
+        null,\n        \"default_payment_method\": null,\n        \"footer\": null,\n
+        \       \"rendering_options\": null\n      },\n      \"livemode\": false,\n
+        \     \"metadata\": {\n        \"rptest\": \"RPTEST-2b-20261201\"\n      },\n
+        \     \"name\": \"RPTEST-2b Piet Pieters\",\n      \"phone\": null,\n      \"preferred_locales\":
+        [],\n      \"shipping\": null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\":
+        null\n    },\n    {\n      \"id\": \"cus_VjIINqgUY7UbaO\",\n      \"object\":
+        \"customer\",\n      \"address\": null,\n      \"balance\": 0,\n      \"created\":
+        1796126331,\n      \"currency\": null,\n      \"customer_account\": null,\n
+        \     \"default_source\": null,\n      \"delinquent\": false,\n      \"description\":
+        null,\n      \"discount\": null,\n      \"email\": \"rptest-dup@replypen.com\",\n
+        \     \"invoice_prefix\": \"F505YTAB\",\n      \"invoice_settings\": {\n        \"custom_fields\":
+        null,\n        \"default_payment_method\": null,\n        \"footer\": null,\n
+        \       \"rendering_options\": null\n      },\n      \"livemode\": false,\n
+        \     \"metadata\": {\n        \"rptest\": \"RPTEST-2a-20261201\"\n      },\n
+        \     \"name\": \"RPTEST-2a Jan Janssens\",\n      \"phone\": null,\n      \"preferred_locales\":
+        [],\n      \"shipping\": null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\":
+        null\n    }\n  ],\n  \"has_more\": false,\n  \"url\": \"/v1/customers\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '1719'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=9R10zdNt5O3wAQY1iYyg8ax_YDLk8nFhUor3l7F_9hf3uguWansj_C_gbBBa6X2ey6zfIfvwMdYk1Cz6;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:15 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=9R10zdNt5O3wAQY1iYyg8ax_YDLk8nFhUor3l7F_9hf3uguWansj_C_gbBBa6X2ey6zfIfvwMdYk1Cz6&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=9R10zdNt5O3wAQY1iYyg8ax_YDLk8nFhUor3l7F_9hf3uguWansj_C_gbBBa6X2ey6zfIfvwMdYk1Cz6&t=1"
+      Request-Id:
+      - req_KQ3IRv8HyaTjBB
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+version: 1

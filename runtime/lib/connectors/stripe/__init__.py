@@ -1,7 +1,7 @@
 """Stripe support connector — the reference "needs a script" connector over ``lib.api``.
 
 This is the canonical force-code case: answering "what's going on with this customer's billing?"
-takes a MULTI-CALL JOIN (customer → subscription → latest invoice → last failed charge) and FIELD
+takes a MULTI-CALL JOIN (customer → subscription → latest invoice → recent charges + refunds) and FIELD
 PRE-SELECTION (a raw Stripe customer/invoice is enormous; the support-relevant facts are a handful
 of fields). So instead of the agent piping ``python -m lib.api get stripe ...`` five times and
 sifting JSON, this connector does the join and renders ONE concise markdown block.
@@ -12,12 +12,13 @@ Read-only by the key's restriction AND by only ever issuing GETs. Validate again
 
 CLI:
     python -m lib.connectors.stripe customer cus_123
-    python -m lib.connectors.stripe customer founder@example.com   # resolved by email
+    python -m lib.connectors.stripe customer founder@example.com   # every customer on that email
 """
 
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 from typing import Any
 
 from lib import api
@@ -77,29 +78,70 @@ def _list(path: str, query: dict, *, limit_items: int) -> list[dict]:
     return out[:limit_items]
 
 
-def resolve_customer(ref: str) -> dict | None:
-    """Resolve a customer by id (``cus_…``) or email. Email uses Stripe's search; falls back to the
-    list+filter on accounts where search isn't enabled."""
+def resolve_customers(ref: str, *, limit: int = 10) -> tuple[list[dict], bool]:
+    """Every customer matching ``ref`` (an id ``cus_…`` or an email), plus whether more exist.
+
+    Stripe does not enforce unique customer emails, so an email can match several customers (a
+    re-signup, a second account); returning them all is what lets the summary refuse to pick one.
+    The list filter is case-sensitive (``Ann@X.com`` misses ``ann@x.com``) while search is not but
+    lags new customers by about a minute and is off in some regions, so both are merged by id."""
     ref = (ref or "").strip()
     if not ref:
         raise RuntimeError("customer reference (id or email) is required")
     c = _client()
     if ref.startswith("cus_"):
-        return c.get(f"customers/{ref}")
-    # Email path: the list endpoint filters by email directly (no search index needed).
-    page = c.fetch_page("customers", query={"email": ref, "limit": 1})
-    return page.items[0] if page.items else None
+        return [c.get(f"customers/{ref}")], False
+    found: dict[str, dict] = {}
+    more = False
+    pages = []
+    try:
+        quoted = ref.replace("\\", "\\\\").replace("'", "\\'")
+        pages.append(c.fetch_page("customers/search", query={"query": f"email:'{quoted}'", "limit": limit}))
+    except api.ApiError:
+        pass  # search unavailable for this account: the list filter below still answers exact matches
+    for email in dict.fromkeys([ref, ref.lower()]):
+        pages.append(c.fetch_page("customers", query={"email": email, "limit": limit}))
+    for page in pages:
+        more = more or bool(page.body.get("has_more"))
+        for cust in page.items:
+            found.setdefault(cust["id"], cust)
+    return list(found.values()), more or len(found) > limit
+
+
+def resolve_customer(ref: str) -> dict | None:
+    """The single customer for ``ref``; None when none or several match (see ``resolve_customers``)."""
+    found, more = resolve_customers(ref)
+    return found[0] if len(found) == 1 and not more else None
+
+
+def _refunds_for(charge: dict) -> list[dict]:
+    if not charge.get("amount_refunded"):
+        return []
+    rows = _list("refunds", {"charge": charge["id"]}, limit_items=10)
+    return [api.pick(r, "id,amount,currency,created,status,reason") for r in rows]
 
 
 def support_summary(ref: str) -> dict:
     """Join the support-relevant billing facts for a customer into a compact dict.
 
-    Multi-call: customer → its subscriptions → latest invoice → most recent failed charge. Each call
-    pre-selects only the fields support needs, so the result is small and stable.
+    Multi-call: customer → its subscriptions → latest invoice → recent charges (+ their refunds).
+    Each call pre-selects only the fields support needs, so the result is small and stable. Several
+    customers on one email yield ``ambiguous`` with identifiers only, never one customer's facts.
     """
-    customer = resolve_customer(ref)
-    if customer is None:
+    customers, more = resolve_customers(ref)
+    if not customers:
         return {"found": False, "ref": ref}
+    if len(customers) > 1 or more:
+        # Identifiers only: a name or any billing field here would be one customer's data offered
+        # to a sender who has not shown which account is theirs.
+        return {
+            "found": True,
+            "ambiguous": True,
+            "ref": ref,
+            "truncated": more,
+            "candidates": [api.pick(c, "id,created") for c in customers],
+        }
+    customer = customers[0]
     cid = customer["id"]
 
     subs = _list("subscriptions", {"customer": cid, "status": "all"}, limit_items=10)
@@ -108,35 +150,58 @@ def support_summary(ref: str) -> dict:
     invoices = _list("invoices", {"customer": cid}, limit_items=1)
     invoice = invoices[0] if invoices else None
 
-    # A failed payment shows up as a charge with status "failed"; pull the most recent.
-    failed = None
     charges = _list("charges", {"customer": cid}, limit_items=10)
+    failed = next((ch for ch in charges if ch.get("status") == "failed" or ch.get("paid") is False), None)
+    payments = []
     for ch in charges:
-        if ch.get("status") == "failed" or ch.get("paid") is False:
-            failed = ch
-            break
+        row = api.pick(ch, "id,amount,amount_captured,captured,currency,created,status,description,amount_refunded,refunded,payment_intent")
+        row["refunds"] = _refunds_for(ch)
+        payments.append(row)
 
     return {
         "found": True,
         "customer": api.pick(customer, "id,email,name,delinquent,balance,currency"),
         "subscription": api.pick(sub, "id,status,current_period_end,cancel_at_period_end,plan.id,plan.nickname,plan.amount,plan.currency,plan.interval") if sub else None,
         "latest_invoice": api.pick(invoice, "id,number,status,amount_due,amount_paid,currency,created,hosted_invoice_url") if invoice else None,
+        "recent_payments": payments,
         "last_failed_charge": api.pick(failed, "id,amount,currency,created,failure_code,failure_message,outcome.seller_message") if failed else None,
     }
 
 
+def _date(ts: Any) -> str:
+    if not isinstance(ts, int):
+        return "?"
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+# Stripe amounts are in the currency's smallest unit; these currencies have none (docs.stripe.com/currencies).
+_ZERO_DECIMAL = {"bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf"}
+
+
 def _money(amount: Any, currency: Any) -> str:
-    """Render a Stripe minor-unit amount (cents) as a readable "12.50 USD"; pass non-ints through."""
+    """Render a Stripe minor-unit amount as a readable "12.50 USD" ("500 JPY"); pass non-ints through."""
     if not isinstance(amount, int):
         return str(amount)
-    cur = (currency or "").upper()
-    return f"{amount / 100:.2f} {cur}".strip()
+    cur = (currency or "").lower()
+    if cur in _ZERO_DECIMAL:
+        return f"{amount} {cur.upper()}"
+    return f"{amount / 100:.2f} {cur.upper()}".strip()
 
 
 def summary_to_markdown(s: dict) -> str:
     """Render the support summary as concise grounding markdown."""
     if not s.get("found"):
         return f"# Stripe customer not found\nNo customer matched `{s.get('ref', '')}`."
+    if s.get("ambiguous"):
+        lines = [
+            f"# Stripe: {'more than ' if s.get('truncated') else ''}{len(s['candidates'])} customers share `{s['ref']}`",
+            "Not resolved to one customer, so no billing facts are shown. Do not tell the sender anything"
+            " about any of these accounts; ask the sender for an invoice or receipt number. Rerun with a `cus_…`"
+            " id only once something the sender gave (that number) ties them to exactly one account.",
+        ]
+        for c in s["candidates"]:
+            lines.append(f"- `{c.get('id')}` (created {_date(c.get('created'))})")
+        return "\n".join(lines)
 
     cust = s["customer"]
     lines = [f"# Stripe: {cust.get('email') or cust.get('id')}"]
@@ -171,6 +236,27 @@ def summary_to_markdown(s: dict) -> str:
             lines.append(f"- Link: {inv['hosted_invoice_url']}")
     else:
         lines.append("- (no invoices)")
+
+    payments = s.get("recent_payments") or []
+    lines.append("\n## Recent payments (newest first)")
+    if not payments:
+        lines.append("- (no charges)")
+    for p in payments:
+        line = f"- {_date(p.get('created'))}: {_money(p.get('amount'), p.get('currency'))}, {p.get('status', 'unknown')}"
+        if p.get("captured") is False:
+            line += " (authorised only, not collected)"
+        elif isinstance(p.get("amount_captured"), int) and p.get("amount_captured") != p.get("amount"):
+            line += f" (collected {_money(p.get('amount_captured'), p.get('currency'))})"
+        if p.get("description"):
+            line += f" — {p['description']}"
+        line += f" (`{p.get('id')}`)"
+        lines.append(line)
+        for r in p.get("refunds") or []:
+            reason = f", reason {r['reason']}" if r.get("reason") else ""
+            verb = "refunded" if r.get("status") == "succeeded" else f"refund {r.get('status', 'unknown')}:"
+            lines.append(f"  - {verb} {_money(r.get('amount'), r.get('currency'))} on {_date(r.get('created'))}{reason}")
+        if p.get("amount_refunded") and not p.get("refunds"):
+            lines.append(f"  - refunded {_money(p.get('amount_refunded'), p.get('currency'))}")
 
     failed = s.get("last_failed_charge")
     if failed:

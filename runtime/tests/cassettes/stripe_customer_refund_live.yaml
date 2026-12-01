@@ -1,0 +1,546 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - bac6c0ca-827d-4d8b-9ced-37ea81acd4c5
+    method: GET
+    uri: https://api.stripe.com/v1/customers/search?limit=10&query=email%3A%27test%40replypen.com%27
+  response:
+    body:
+      string: "{\n  \"object\": \"search_result\",\n  \"data\": [\n    {\n      \"id\":
+        \"cus_VjIIUofDqnGnBC\",\n      \"object\": \"customer\",\n      \"address\":
+        null,\n      \"balance\": 0,\n      \"created\": 1796126327,\n      \"currency\":
+        null,\n      \"customer_account\": null,\n      \"default_source\": null,\n
+        \     \"delinquent\": false,\n      \"description\": null,\n      \"discount\":
+        null,\n      \"email\": \"test@replypen.com\",\n      \"invoice_prefix\":
+        \"YORUZ9SN\",\n      \"invoice_settings\": {\n        \"custom_fields\": null,\n
+        \       \"default_payment_method\": null,\n        \"footer\": null,\n        \"rendering_options\":
+        null\n      },\n      \"livemode\": false,\n      \"metadata\": {\n        \"rptest\":
+        \"RPTEST-1-20261201\"\n      },\n      \"name\": \"RPTEST-1 Ana Peeters\",\n
+        \     \"phone\": null,\n      \"preferred_locales\": [],\n      \"shipping\":
+        null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\": null\n    }\n
+        \ ],\n  \"has_more\": false,\n  \"next_page\": null,\n  \"url\": \"/v1/customers/search\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '930'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=sPYqXH4vFcpIarVj01eJn05JnoaUQpYhuq6F949Z2rQe1WEf1ig_jVPJSBbU5K5GPHMBNT8cXn1hANAu;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:15 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=sPYqXH4vFcpIarVj01eJn05JnoaUQpYhuq6F949Z2rQe1WEf1ig_jVPJSBbU5K5GPHMBNT8cXn1hANAu&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=sPYqXH4vFcpIarVj01eJn05JnoaUQpYhuq6F949Z2rQe1WEf1ig_jVPJSBbU5K5GPHMBNT8cXn1hANAu&t=1"
+      Request-Id:
+      - req_a9YO1kq9zyGDJZ
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - 5299af17-9326-42df-9865-50726f80ce38
+    method: GET
+    uri: https://api.stripe.com/v1/customers?email=test%40replypen.com&limit=10
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"data\": [\n    {\n      \"id\": \"cus_VjIIUofDqnGnBC\",\n
+        \     \"object\": \"customer\",\n      \"address\": null,\n      \"balance\":
+        0,\n      \"created\": 1796126327,\n      \"currency\": null,\n      \"customer_account\":
+        null,\n      \"default_source\": null,\n      \"delinquent\": false,\n      \"description\":
+        null,\n      \"discount\": null,\n      \"email\": \"test@replypen.com\",\n
+        \     \"invoice_prefix\": \"YORUZ9SN\",\n      \"invoice_settings\": {\n        \"custom_fields\":
+        null,\n        \"default_payment_method\": null,\n        \"footer\": null,\n
+        \       \"rendering_options\": null\n      },\n      \"livemode\": false,\n
+        \     \"metadata\": {\n        \"rptest\": \"RPTEST-1-20261201\"\n      },\n
+        \     \"name\": \"RPTEST-1 Ana Peeters\",\n      \"phone\": null,\n      \"preferred_locales\":
+        [],\n      \"shipping\": null,\n      \"tax_exempt\": \"none\",\n      \"test_clock\":
+        null\n    }\n  ],\n  \"has_more\": false,\n  \"url\": \"/v1/customers\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '893'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=Q0_IHl4W0mZWVEnfRJiUDPQWb6cGIOe5gkZ-Oe2gGJMl-RGuU3uQRh61udB137hoC6EeaJsvwuGscR3K;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:15 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=Q0_IHl4W0mZWVEnfRJiUDPQWb6cGIOe5gkZ-Oe2gGJMl-RGuU3uQRh61udB137hoC6EeaJsvwuGscR3K&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=Q0_IHl4W0mZWVEnfRJiUDPQWb6cGIOe5gkZ-Oe2gGJMl-RGuU3uQRh61udB137hoC6EeaJsvwuGscR3K&t=1"
+      Request-Id:
+      - req_XUVneAdcgnEwiU
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - eed38a4d-74a4-4491-af25-df5ed2520cfc
+    method: GET
+    uri: https://api.stripe.com/v1/subscriptions?customer=cus_VjIIUofDqnGnBC&limit=10&status=all
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"data\": [],\n  \"has_more\": false,\n
+        \ \"url\": \"/v1/subscriptions\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '87'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=EMzfaYkQIlCOVp0osz0de4_HqAbKgS1BAgIPwju0l1UtRmTMa3pjpRb0LV8K3zgcmo6X3NdlRDRWl8J1;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:16 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=EMzfaYkQIlCOVp0osz0de4_HqAbKgS1BAgIPwju0l1UtRmTMa3pjpRb0LV8K3zgcmo6X3NdlRDRWl8J1&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=EMzfaYkQIlCOVp0osz0de4_HqAbKgS1BAgIPwju0l1UtRmTMa3pjpRb0LV8K3zgcmo6X3NdlRDRWl8J1&t=1"
+      Request-Id:
+      - req_0w1Q84VyJPN1ax
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - 6b4cb80e-cba7-4ffd-9fbf-151e93ae1e57
+    method: GET
+    uri: https://api.stripe.com/v1/invoices?customer=cus_VjIIUofDqnGnBC&limit=1
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"data\": [],\n  \"has_more\": false,\n
+        \ \"url\": \"/v1/invoices\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '82'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=XzwJzEiPwsstUa5MtPTEwcj9A3n-jF_q01ULcVOyQbTd8Y-9RAsUTlshKV5BACGGsTxkA8Vb9W4deJuX;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:16 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=XzwJzEiPwsstUa5MtPTEwcj9A3n-jF_q01ULcVOyQbTd8Y-9RAsUTlshKV5BACGGsTxkA8Vb9W4deJuX&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=XzwJzEiPwsstUa5MtPTEwcj9A3n-jF_q01ULcVOyQbTd8Y-9RAsUTlshKV5BACGGsTxkA8Vb9W4deJuX&t=1"
+      Request-Id:
+      - req_yX0bF2k7BFKvZv
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - 9543d7f4-52fc-4faf-811e-09348396f6f0
+    method: GET
+    uri: https://api.stripe.com/v1/charges?customer=cus_VjIIUofDqnGnBC&limit=10
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"data\": [\n    {\n      \"id\": \"ch_3UhphsEBzuGdBtFp1IyEA1sx\",\n
+        \     \"object\": \"charge\",\n      \"amount\": 3745,\n      \"amount_captured\":
+        3745,\n      \"amount_refunded\": 3745,\n      \"application\": null,\n      \"application_fee\":
+        null,\n      \"application_fee_amount\": null,\n      \"balance_transaction\":
+        \"txn_3UhphsEBzuGdBtFp1lzBl0rn\",\n      \"billing_details\": {\n        \"address\":
+        {\n          \"city\": null,\n          \"country\": null,\n          \"line1\":
+        null,\n          \"line2\": null,\n          \"postal_code\": null,\n          \"state\":
+        null\n        },\n        \"email\": null,\n        \"name\": null,\n        \"phone\":
+        null,\n        \"tax_id\": null\n      },\n      \"calculated_statement_descriptor\":
+        \"Stripe\",\n      \"captured\": true,\n      \"created\": 1796126329,\n      \"currency\":
+        \"eur\",\n      \"customer\": \"cus_VjIIUofDqnGnBC\",\n      \"description\":
+        \"RPTEST-1 order #4711 (duplicate)\",\n      \"destination\": null,\n      \"dispute\":
+        null,\n      \"disputed\": false,\n      \"failure_balance_transaction\":
+        null,\n      \"failure_code\": null,\n      \"failure_message\": null,\n      \"fraud_details\":
+        {},\n      \"livemode\": false,\n      \"metadata\": {},\n      \"on_behalf_of\":
+        null,\n      \"order\": null,\n      \"outcome\": {\n        \"advice_code\":
+        null,\n        \"network_advice_code\": null,\n        \"network_decline_code\":
+        null,\n        \"network_status\": \"approved_by_network\",\n        \"reason\":
+        null,\n        \"risk_level\": \"normal\",\n        \"risk_score\": 42,\n
+        \       \"seller_message\": \"Payment complete.\",\n        \"type\": \"authorized\"\n
+        \     },\n      \"paid\": true,\n      \"payment_intent\": \"pi_3UhphsEBzuGdBtFp1oAdg1am\",\n
+        \     \"payment_method\": \"pm_1UhphsEBzuGdBtFpkSPI46um\",\n      \"payment_method_details\":
+        {\n        \"card\": {\n          \"amount_authorized\": 3745,\n          \"authorization_code\":
+        \"220235\",\n          \"brand\": \"visa\",\n          \"checks\": {\n            \"address_line1_check\":
+        null,\n            \"address_postal_code_check\": null,\n            \"cvc_check\":
+        \"pass\"\n          },\n          \"country\": \"US\",\n          \"electronic_commerce_indicator\":
+        \"07\",\n          \"exp_month\": 12,\n          \"exp_year\": 2027,\n          \"extended_authorization\":
+        {\n            \"status\": \"disabled\"\n          },\n          \"funding\":
+        \"credit\",\n          \"incremental_authorization\": {\n            \"status\":
+        \"unavailable\"\n          },\n          \"installments\": null,\n          \"last4\":
+        \"4242\",\n          \"mandate\": null,\n          \"multicapture\": {\n            \"status\":
+        \"unavailable\"\n          },\n          \"network\": \"visa\",\n          \"network_token\":
+        {\n            \"used\": false\n          },\n          \"network_transaction_id\":
+        \"527667991175210\",\n          \"overcapture\": {\n            \"maximum_amount_capturable\":
+        3745,\n            \"status\": \"unavailable\"\n          },\n          \"regulated_status\":
+        \"unregulated\",\n          \"three_d_secure\": null,\n          \"transaction_link_id\":
+        null,\n          \"wallet\": null\n        },\n        \"type\": \"card\"\n
+        \     },\n      \"radar_options\": {},\n      \"receipt_email\": null,\n      \"receipt_number\":
+        null,\n      \"receipt_url\": \"https://pay.stripe.com/receipts/payment/REDACTED\",\n
+        \     \"refunded\": true,\n      \"review\": null,\n      \"shipping\": null,\n
+        \     \"source\": null,\n      \"source_transfer\": null,\n      \"statement_descriptor\":
+        null,\n      \"statement_descriptor_suffix\": null,\n      \"status\": \"succeeded\",\n
+        \     \"transfer_data\": null,\n      \"transfer_group\": null\n    },\n    {\n
+        \     \"id\": \"ch_3UhphrEBzuGdBtFp1EMHgTV3\",\n      \"object\": \"charge\",\n
+        \     \"amount\": 3745,\n      \"amount_captured\": 3745,\n      \"amount_refunded\":
+        0,\n      \"application\": null,\n      \"application_fee\": null,\n      \"application_fee_amount\":
+        null,\n      \"balance_transaction\": \"txn_3UhphrEBzuGdBtFp1Sf8QV8t\",\n
+        \     \"billing_details\": {\n        \"address\": {\n          \"city\":
+        null,\n          \"country\": null,\n          \"line1\": null,\n          \"line2\":
+        null,\n          \"postal_code\": null,\n          \"state\": null\n        },\n
+        \       \"email\": null,\n        \"name\": null,\n        \"phone\": null,\n
+        \       \"tax_id\": null\n      },\n      \"calculated_statement_descriptor\":
+        \"Stripe\",\n      \"captured\": true,\n      \"created\": 1796126328,\n      \"currency\":
+        \"eur\",\n      \"customer\": \"cus_VjIIUofDqnGnBC\",\n      \"description\":
+        \"RPTEST-1 order #4711\",\n      \"destination\": null,\n      \"dispute\":
+        null,\n      \"disputed\": false,\n      \"failure_balance_transaction\":
+        null,\n      \"failure_code\": null,\n      \"failure_message\": null,\n      \"fraud_details\":
+        {},\n      \"livemode\": false,\n      \"metadata\": {},\n      \"on_behalf_of\":
+        null,\n      \"order\": null,\n      \"outcome\": {\n        \"advice_code\":
+        null,\n        \"network_advice_code\": null,\n        \"network_decline_code\":
+        null,\n        \"network_status\": \"approved_by_network\",\n        \"reason\":
+        null,\n        \"risk_level\": \"normal\",\n        \"risk_score\": 1,\n        \"seller_message\":
+        \"Payment complete.\",\n        \"type\": \"authorized\"\n      },\n      \"paid\":
+        true,\n      \"payment_intent\": \"pi_3UhphrEBzuGdBtFp1Y8g4nVi\",\n      \"payment_method\":
+        \"pm_1UhphrEBzuGdBtFp6g2HOipK\",\n      \"payment_method_details\": {\n        \"card\":
+        {\n          \"amount_authorized\": 3745,\n          \"authorization_code\":
+        \"487637\",\n          \"brand\": \"visa\",\n          \"checks\": {\n            \"address_line1_check\":
+        null,\n            \"address_postal_code_check\": null,\n            \"cvc_check\":
+        \"pass\"\n          },\n          \"country\": \"US\",\n          \"electronic_commerce_indicator\":
+        \"07\",\n          \"exp_month\": 12,\n          \"exp_year\": 2027,\n          \"extended_authorization\":
+        {\n            \"status\": \"disabled\"\n          },\n          \"funding\":
+        \"credit\",\n          \"incremental_authorization\": {\n            \"status\":
+        \"unavailable\"\n          },\n          \"installments\": null,\n          \"last4\":
+        \"4242\",\n          \"mandate\": null,\n          \"multicapture\": {\n            \"status\":
+        \"unavailable\"\n          },\n          \"network\": \"visa\",\n          \"network_token\":
+        {\n            \"used\": false\n          },\n          \"network_transaction_id\":
+        \"527667991175210\",\n          \"overcapture\": {\n            \"maximum_amount_capturable\":
+        3745,\n            \"status\": \"unavailable\"\n          },\n          \"regulated_status\":
+        \"unregulated\",\n          \"three_d_secure\": null,\n          \"transaction_link_id\":
+        null,\n          \"wallet\": null\n        },\n        \"type\": \"card\"\n
+        \     },\n      \"radar_options\": {},\n      \"receipt_email\": null,\n      \"receipt_number\":
+        null,\n      \"receipt_url\": \"https://pay.stripe.com/receipts/payment/REDACTED\",\n
+        \     \"refunded\": false,\n      \"review\": null,\n      \"shipping\": null,\n
+        \     \"source\": null,\n      \"source_transfer\": null,\n      \"statement_descriptor\":
+        null,\n      \"statement_descriptor_suffix\": null,\n      \"status\": \"succeeded\",\n
+        \     \"transfer_data\": null,\n      \"transfer_group\": null\n    }\n  ],\n
+        \ \"has_more\": false,\n  \"url\": \"/v1/charges\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '6992'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=aCG3HAdgBPMIqubrdrk2hjEkNQ1KW9_xAnLo_6dPBZ3w5cmWnQIJsv9VtLQYu-kwbN9g8WDp6sPAvIbL;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:16 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=aCG3HAdgBPMIqubrdrk2hjEkNQ1KW9_xAnLo_6dPBZ3w5cmWnQIJsv9VtLQYu-kwbN9g8WDp6sPAvIbL&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=aCG3HAdgBPMIqubrdrk2hjEkNQ1KW9_xAnLo_6dPBZ3w5cmWnQIJsv9VtLQYu-kwbN9g8WDp6sPAvIbL&t=1"
+      Request-Id:
+      - req_PsF3VnxOgxZ6Uw
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate
+      Authorization:
+      - DUMMY
+      Connection:
+      - keep-alive
+      User-Agent:
+      - python-requests/2.34.2
+      X-Request-ID:
+      - e3173b70-2c27-4a10-b41c-4544df6b91bf
+    method: GET
+    uri: https://api.stripe.com/v1/refunds?charge=ch_3UhphsEBzuGdBtFp1IyEA1sx&limit=10
+  response:
+    body:
+      string: "{\n  \"object\": \"list\",\n  \"count\": 1,\n  \"data\": [\n    {\n
+        \     \"id\": \"re_3UhphsEBzuGdBtFp1nj2RyMH\",\n      \"object\": \"refund\",\n
+        \     \"amount\": 3745,\n      \"application\": null,\n      \"balance_transaction\":
+        \"txn_3UhphsEBzuGdBtFp10oRZAaW\",\n      \"charge\": \"ch_3UhphsEBzuGdBtFp1IyEA1sx\",\n
+        \     \"created\": 1796126330,\n      \"currency\": \"eur\",\n      \"customer\":
+        \"cus_VjIIUofDqnGnBC\",\n      \"customer_account\": null,\n      \"destination_details\":
+        {\n        \"card\": {\n          \"reference\": \"1076342795837385\",\n          \"reference_status\":
+        \"available\",\n          \"reference_type\": \"acquirer_reference_number\",\n
+        \         \"type\": \"refund\"\n        },\n        \"type\": \"card\"\n      },\n
+        \     \"metadata\": {},\n      \"payment_intent\": \"pi_3UhphsEBzuGdBtFp1oAdg1am\",\n
+        \     \"payment_method\": \"pm_1UhphsEBzuGdBtFpkSPI46um\",\n      \"reason\":
+        \"duplicate\",\n      \"receipt_number\": null,\n      \"source_transfer_reversal\":
+        null,\n      \"status\": \"succeeded\",\n      \"transfer_reversal\": null\n
+        \   }\n  ],\n  \"has_more\": false,\n  \"url\": \"/v1/refunds\"\n}"
+    headers:
+      Access-Control-Allow-Credentials:
+      - 'true'
+      Access-Control-Allow-Methods:
+      - GET, HEAD, PUT, PATCH, POST, DELETE
+      Access-Control-Allow-Origin:
+      - '*'
+      Access-Control-Expose-Headers:
+      - Request-Id, Stripe-Manage-Version, Stripe-Should-Retry, X-Stripe-External-Auth-Required,
+        X-Stripe-Privileged-Session-Required
+      Access-Control-Max-Age:
+      - '300'
+      Cache-Control:
+      - no-cache, no-store
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '1016'
+      Content-Security-Policy:
+      - base-uri 'none'; default-src 'none'; form-action 'none'; frame-ancestors 'none';
+        img-src 'self'; script-src 'self' 'report-sample'; style-src 'self'; worker-src
+        'none'; upgrade-insecure-requests; report-uri https://q.stripe.com/csp-violation?q=fqZb62g4i4WzLraLXb41sK-9UMv6j_kKMBtQ0_R6zMk1ZY2RaJsrVlOtk-38EYreqLIaZnQ2dFCMbOI2;
+        report-to csp
+      Content-Type:
+      - application/json
+      Date:
+      - Tue, 01 Dec 2026 12:06:17 GMT
+      Report-To:
+      - '{"group":"csp","max_age":8640,"endpoints":[{"url":"https://q.stripe.com/csp-report-v2?q=fqZb62g4i4WzLraLXb41sK-9UMv6j_kKMBtQ0_R6zMk1ZY2RaJsrVlOtk-38EYreqLIaZnQ2dFCMbOI2&t=1"}],"include_subdomains":true}'
+      Reporting-Endpoints:
+      - csp="https://q.stripe.com/csp-report-v2?q=fqZb62g4i4WzLraLXb41sK-9UMv6j_kKMBtQ0_R6zMk1ZY2RaJsrVlOtk-38EYreqLIaZnQ2dFCMbOI2&t=1"
+      Request-Id:
+      - req_yqJfZ59IOckZ73
+      Server:
+      - nginx
+      Strict-Transport-Security:
+      - max-age=63072000; includeSubDomains; preload
+      Stripe-Version:
+      - 2026-11-18.endive
+      Vary:
+      - Origin
+      X-Stripe-Priority-Routing-Enabled:
+      - 'true'
+      X-Stripe-Routing-Context-Priority-Tier:
+      - api-testmode
+      X-Wc:
+      - 3c3
+    status:
+      code: 200
+      message: OK
+version: 1
