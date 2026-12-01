@@ -86,22 +86,21 @@ onboarding_md: |
 # Owner-facing key guide on the connect pages (checked against help.clickup.com and developer.clickup.com).
 setup_guide:
   who: "Any ClickUp member, or a limited member with full edit rights, can create a personal token. It works on every ClickUp plan, including Free. Guests and view-only members cannot."
-  url: https://app.clickup.com/settings/apps
   steps:
     - "Sign in to ClickUp as a member who can see the spaces and lists your support team works in."
-    - "Click your Workspace avatar in the upper-left corner › Settings."
-    - "In the settings sidebar, click ClickUp API (older workspaces call it Apps)."
-    - "Open the API tokens tab."
-    - "Click Generate (shown as Create token in some workspaces) and follow the prompts."
-    - "Click Copy, then paste the token into the box on this page."
+    - "Click your Workspace name in the upper-left corner, then Settings."
+    - "In the settings sidebar, under Integrations & ClickApps, click ClickUp API."
+    - "On the API tokens tab, click Create token."
+    - "Enter ReplyPen as the description, choose Never under Expiration, click Create token and enter your ClickUp password."
+    - "Click Copy next to the new token right away. ClickUp lets you copy it only until you leave the page."
   permissions: "A personal token cannot be limited. It sees everything the ClickUp user who made it can see, in every workspace they belong to. ReplyPen only reads with it and never creates, edits or deletes anything in ClickUp."
-  expiry: "Personal tokens do not expire. To switch to a new token, create it in ClickUp, disconnect ClickUp in ReplyPen, then connect again and paste the new one."
+  expiry: "A token with Expiration set to Never does not expire. With 30 days, 90 days or 1 year it stops working on that date. To switch tokens, create a new one, disconnect ClickUp in ReplyPen, connect again with it, then delete the old token."
   paste: "Paste the personal token that starts with pk_. ReplyPen reads tasks, comments, spaces, lists and workspace members."
-  revoke: "Disconnect ClickUp in ReplyPen to stop all access at once. To end the token in ClickUp itself, regenerate it on the API tokens tab; the old token then stops working everywhere it was used."
+  revoke: "In ClickUp, open Settings › ClickUp API › API tokens, hover over the ReplyPen token and click Delete, then confirm. The token stops working at once. Also disconnect ClickUp in ReplyPen."
   errors:
     - problem: "ReplyPen cannot find tasks from a certain space or list."
       fix: "The token only sees what its ClickUp user sees. Add that user to the space or list, or create the token as a member who already has access."
     - problem: "ClickUp worked before and now stops."
-      fix: "The token was probably regenerated in ClickUp, which ends the old one, or the user lost access. Disconnect ClickUp in ReplyPen and connect again with a fresh token."
+      fix: "The token expired, was regenerated or deleted in ClickUp, or its user lost access. Create a new token, disconnect ClickUp in ReplyPen and connect again with it."
     - problem: "ReplyPen says the token is not valid."
       fix: "Make sure you pasted the full personal token starting with pk_, not a client ID, client secret or workspace ID, and without extra spaces."

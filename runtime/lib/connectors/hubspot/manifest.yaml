@@ -42,8 +42,9 @@ help_md: |
 
   Credential: a service key (or a legacy private-app token) or OAuth, both read-only bearer
   credentials. Service keys are created in HubSpot: Development → Keys → Service keys (new private
-  apps can no longer be created). Read scopes: crm.objects.contacts.read, crm.objects.companies.read,
-  crm.objects.deals.read, tickets, crm.objects.owners.read. Token starts with `pat-`.
+  apps can no longer be created). Service-key read scopes: crm.objects.contacts.read,
+  crm.objects.companies.read, crm.objects.deals.read, crm.objects.tickets.read,
+  crm.objects.owners.read (OAuth uses `tickets`). Token starts with `pat-`.
 
   HubSpot CRM v3 list responses carry objects under `results` with cursor paging via
   `paging.next.after`. Pass `--paginate` to auto-follow pages.
@@ -100,16 +101,16 @@ onboarding_md: |
 setup_guide:
   who: "A super admin, or a user with the Developer tools access permission, can create a service key. Any HubSpot plan works, including free."
   steps:
-    - "Sign in to HubSpot and click Development in the main menu."
+    - "Sign in to HubSpot and click Development in the main menu. If you do not see it, open More in the main menu first."
     - "In the left sidebar, open Keys › Service keys. You can also reach it via Settings › Integrations › Service keys."
     - "Click Create service key in the top right and give it a name, for example ReplyPen."
     - "Click Add new scope, tick the read scopes listed below, then click Update."
     - "Click Create in the top right and confirm."
     - "Open the new key, click Show, then Copy."
-  permissions: "Tick only these read scopes: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, tickets, and crm.objects.owners.read. Do not add any write scopes."
-  expiry: "The key does not expire unless you rotate it. Leave Automatic rotation off. If you rotate, the old key stops working, so disconnect HubSpot in ReplyPen and connect again with the new key."
+  permissions: "Tick only these read scopes: crm.objects.contacts.read, crm.objects.companies.read, crm.objects.deals.read, crm.objects.tickets.read and crm.objects.owners.read. Do not add any write scopes."
+  expiry: "The key does not expire unless you rotate it. Leave Automatic rotation off. After a rotation the old key keeps working for 7 days; within that week, disconnect HubSpot in ReplyPen and connect again with the new key."
   paste: "Paste the service key (it starts with pat-). ReplyPen reads your contacts, companies, deals, tickets, owners and pipelines. It changes nothing in HubSpot."
-  revoke: "In HubSpot, go to Development › Keys › Service keys, open the key, click Delete at the bottom and type its name to confirm. ReplyPen loses access right away."
+  revoke: "In HubSpot, go to Development › Keys › Service keys, open the key, click Delete at the bottom, type its name and click Delete. ReplyPen can no longer read HubSpot."
   errors:
     - problem: "You do not see Development or Service keys in HubSpot."
       fix: "You need super admin rights or the Developer tools access permission. Ask a super admin to create the key, or to give you that permission."
