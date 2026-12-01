@@ -83,9 +83,9 @@ setup_guide:
     - "Tick I agree to the Asana API Terms, then click Create token."
     - "Copy the token right away. Asana shows it only once."
   permissions: "Asana cannot limit a personal token. It sees every workspace and project you can see. ReplyPen only reads tasks, projects, comments and people. It never creates, edits or deletes anything."
-  expiry: "The token does not expire unless your company's Asana admin set a time limit. To switch tokens, create a new one, disconnect Asana in ReplyPen, connect again with the new token, then deauthorize the old one."
+  expiry: "The token does not expire unless your company's Asana admin set a time limit. To switch tokens, create a new one, disconnect Asana in ReplyPen, connect again with the new token, then delete the old one."
   paste: "Paste the whole token. ReplyPen reads your Asana tasks, projects, comments and people to answer questions about work in progress."
-  revoke: "In the Asana developer console, find the token under Personal access tokens and choose Deauthorize. ReplyPen loses access to Asana at once. Disconnect Asana in ReplyPen too."
+  revoke: "In the Asana developer console, under Personal access tokens, click View details next to the ReplyPen token, then Delete and Delete again. The token stops working at once. Disconnect Asana in ReplyPen too."
   errors:
     - problem: "Some tasks or projects are missing from answers."
       fix: "The token only sees what your Asana account sees. Join those projects, or have a teammate who can see them create the token instead."
