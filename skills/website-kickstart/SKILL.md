@@ -35,6 +35,8 @@ tenant-less mailbox. Never invent a tenant just to host a site.
 > in-your-face chooser linking `/voorstellen/<style>/`; site already public → the same under an unlinked path.
 > The chosen style becomes the site, the rest is deleted. Example: `dentai-org/site-molaar` (its `AGENTS.md`).
 
+When sketching looks for a newly provisioned site, the [optional design references](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/design.md) offer photographic layouts, starting themes and design notes from recognizable sites.
+
 **KampAdmin sites carry a fixed credit line.** For a `kampadmin*` project the fill step adds "Website gemaakt
 met KampAdmin via Tippi" under every page ([`scripts/made_by.py`](scripts/made_by.py): include, CSS, layout,
 `AGENTS.md` rule, and a `build.sh` check that fails the deploy when it is missing, reworded or restyled). Other
