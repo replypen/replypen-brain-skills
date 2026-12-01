@@ -31,18 +31,21 @@ help_md: |
   diagnosis, with a Read-only REST key. The store address travels with the connection: use paths
   relative to the store's API (`orders`, not a full URL); the host is filled in for you.
 
-      python -m lib.api get woocommerce orders --query search=sender@example.com --query per_page=100 \
-        --pick '*.id,*.number,*.status,*.date_created,*.total,*.currency,*.billing.email,*.billing.first_name,*.billing.last_name'
+      python -m lib.api get woocommerce orders --query search=sender@example.com --query per_page=100
 
-  List endpoints return a bare JSON array: prefix every pick with `*.`; a plain `--pick id` on a list
-  returns `{}`. Do not use `--paginate` here; for more than 100 rows, repeat with `--query page=2`, 3, …
-  until a page returns fewer than 100.
+  List endpoints return a bare JSON array of whole orders. Keep only the orders whose `billing.email`
+  equals the sender, then read fields from those objects (or `orders/{id}`). Do not `--pick '*.x,*.y'`
+  across a list to match orders: each `*.` path is its own array and skips elements that lack the
+  field, so the n-th status need not belong to the n-th id. Do not use `--paginate` here; for more than
+  100 rows, repeat with `--query page=2`, 3, … until a page returns fewer than 100.
 
   Common read paths (GET only):
     - orders?search=<email|name>  — find orders; also ?status=processing|completed|on-hold|refunded
     - orders/{id}                 — one order (line items, billing, shipping, totals, payment method)
-    - orders/{id}/notes           — order notes; `customer_note: true` ones are visible to the customer
-                                    (shipping and tracking updates often live here)
+    - orders/{id}/notes           — order notes. Only `customer_note: true` notes were shown to the
+                                    customer (shipping and tracking updates often live there); every
+                                    other note is internal (staff remarks, failed-email notices): use it
+                                    to understand the order, never quote or paraphrase it in a reply
     - orders/{id}/refunds         — refunds on an order
     - customers?email=<email>     — the registered customer with that exact email (guest orders have none)
     - products, products/{id}, products/{id}/variations, coupons
