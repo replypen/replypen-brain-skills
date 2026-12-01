@@ -16,6 +16,7 @@ HTTP Basic Auth on every request (including link-follow pages). The base_url is 
 
 import base64
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -261,8 +262,9 @@ class WooCommerceCassetteHygiene(unittest.TestCase):
     self-trigger).
     """
 
-    # WooCommerce consumer key prefix `ck_` and consumer secret prefix `cs_` — split literals.
-    _TOKEN_PREFIXES = ("ck" + "_", "cs" + "_")
+    # A real consumer key/secret: `ck_`/`cs_` + 40 hex. Matched as a key, not a bare prefix, so the owner
+    # guide may show the paste format `ck_...:cs_...@https://shop.example.com`.
+    _TOKEN_RE = re.compile(r"\bc[ks]_[0-9a-f]{20,}")
 
     def test_no_token_prefixes_in_woocommerce_connector_files(self):
         connector_dir = Path(__file__).resolve().parents[1] / "lib" / "connectors" / "woocommerce"
@@ -271,9 +273,8 @@ class WooCommerceCassetteHygiene(unittest.TestCase):
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for pref in self._TOKEN_PREFIXES:
-                if pref in text:
-                    offenders.append(f"{path.name}: contains '{pref}...'")
+            if m := self._TOKEN_RE.search(text):
+                offenders.append(f"{path.name}: contains '{m.group(0)[:3]}...'")
         self.assertEqual(offenders, [], f"token-like material present: {offenders}")
 
 

@@ -59,3 +59,25 @@ onboarding_md: |
   refunded). Confirm the store URL and that the REST key is Read-only; tracking often lives in a
   shipping plugin, not the core order, so results may be absent. Refunding, cancelling, or editing
   an order is a write and must reference a live action or remain an explicit manual step.
+
+# Owner-facing key guide on the connect pages (checked against woocommerce.com/document/woocommerce-rest-api).
+setup_guide:
+  who: "A store Administrator or Shop Manager creates the key in the WordPress admin. Your store must use https, and Settings › Permalinks must be set to anything other than Plain, or ReplyPen cannot reach your orders."
+  steps:
+    - "In your WordPress admin, go to WooCommerce › Settings › Advanced › REST API."
+    - "Click Add key (on a store with no keys yet, the button says Create an API key)."
+    - "Type a description such as ReplyPen, and pick a User who can see orders, for example your own administrator account."
+    - "Set Permissions to Read, then click Generate API key."
+    - "Copy the Consumer key and the Consumer secret right away. The secret is shown only once."
+    - "Paste them below as one line: consumer key, a colon, consumer secret, @, then your store address."
+  permissions: "Read only. Pick Read in the Permissions list. The key can then see orders, notes, refunds, customers, products and coupons, but cannot change anything. It only sees what the chosen user is allowed to see."
+  expiry: "WooCommerce keys do not expire. To switch to a new key, create it in WooCommerce, disconnect WooCommerce in ReplyPen and connect again with the new key, then revoke the old key."
+  paste: "One line, no spaces: ck_...:cs_...@https://shop.example.com. Add the folder if your shop has one, like https://example.com/shop. ReplyPen reads your orders with notes and refunds, customers, products and coupons."
+  revoke: "Go to WooCommerce › Settings › Advanced › REST API, hover over the ReplyPen key and click Revoke. ReplyPen can no longer read your store right away."
+  errors:
+    - problem: "ReplyPen says the key is in the wrong format."
+      fix: "Paste one line: consumer key, colon, consumer secret, @, then your shop address starting with https://. A key without the @ address, or an http:// address, is refused."
+    - problem: "Access denied (401), or no orders are found."
+      fix: "The key's user may not be allowed to see orders, or the key was copied wrong. Create a new Read key for an Administrator or Shop Manager. If it still fails, ask your web host to let REST API requests through any firewall or security plugin."
+    - problem: "Store not found (404)."
+      fix: "Go to Settings › Permalinks, choose any option other than Plain, and save. Also check the shop address you pasted, including any folder."

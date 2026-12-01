@@ -71,3 +71,25 @@ onboarding_md: |
   an email in the notes, a naming convention). The token only sees projects it was added to; missing
   tasks usually mean the project was not shared. Creating, moving, completing, commenting, or
   reassigning tasks are writes requiring a live action or a manual step; this connector only reads.
+
+# Owner-facing key guide on the connect pages (checked against developers.asana.com).
+setup_guide:
+  who: "Any Asana user can create a personal token for their own account. Free plans work. Searching tasks by keyword needs a paid Asana plan."
+  url: https://app.asana.com/0/my-apps
+  steps:
+    - "Sign in to Asana and open the developer console. You can also click your profile photo › Settings › Apps › View developer console."
+    - "Under Personal access tokens, click Create new token."
+    - "Give the token a name you will recognize, such as ReplyPen."
+    - "Tick I agree to the Asana API Terms, then click Create token."
+    - "Copy the token right away. Asana shows it only once."
+  permissions: "Asana cannot limit a personal token. It sees every workspace and project you can see. ReplyPen only reads tasks, projects, comments and people. It never creates, edits or deletes anything."
+  expiry: "The token does not expire unless your company's Asana admin set a time limit. To switch tokens, create a new one, disconnect Asana in ReplyPen, connect again with the new token, then deauthorize the old one."
+  paste: "Paste the whole token. ReplyPen reads your Asana tasks, projects, comments and people to answer questions about work in progress."
+  revoke: "In the Asana developer console, find the token under Personal access tokens and choose Deauthorize. ReplyPen loses access to Asana at once. Disconnect Asana in ReplyPen too."
+  errors:
+    - problem: "Some tasks or projects are missing from answers."
+      fix: "The token only sees what your Asana account sees. Join those projects, or have a teammate who can see them create the token instead."
+    - problem: "Searching tasks by keyword fails, but reading projects works."
+      fix: "Asana only allows search on paid plans. Upgrade the workspace, or let ReplyPen look tasks up by project instead."
+    - problem: "Asana says your organization does not allow personal access tokens, or the token stops working."
+      fix: "Your Asana admin has blocked or time-limited tokens. Ask them to allow personal tokens, or connect with Asana sign-in if this page offers it."

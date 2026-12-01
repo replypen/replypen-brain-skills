@@ -10,6 +10,7 @@ back as the `offset` query param; `next_page` being null/absent signals exhausti
 """
 
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -283,9 +284,9 @@ class AsanaCassetteHygiene(unittest.TestCase):
     self-detection), so scanning itself would be a false positive.
     """
 
-    # Asana PAT format: 0/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (32 hex chars after the slash).
-    # Split the prefix literal so the guard doesn't flag itself.
-    _TOKEN_PREFIXES = ("0" "/",)
+    # Asana PAT shapes: 0/<32 hex> (legacy) and 2/<user gid>/<token gid>:<32 hex>. Matched as a token, not a
+    # bare "0/", so the owner guide's console link (app.asana.com/0/my-apps) is not a false positive.
+    _TOKEN_RE = re.compile(r"\b[0-9]/[0-9a-f:/]{20,}")
 
     def test_no_token_prefixes_in_asana_connector_dir(self):
         connector_dir = Path(__file__).resolve().parents[1] / "lib" / "connectors" / "asana"
@@ -294,9 +295,8 @@ class AsanaCassetteHygiene(unittest.TestCase):
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for pref in self._TOKEN_PREFIXES:
-                if pref in text:
-                    offenders.append(f"{path.name}: contains {pref!r}")
+            if m := self._TOKEN_RE.search(text):
+                offenders.append(f"{path.name}: contains {m.group(0)[:6]!r}…")
         self.assertEqual(offenders, [], f"token-like material present in connector dir: {offenders}")
 
 

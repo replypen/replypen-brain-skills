@@ -78,3 +78,27 @@ onboarding_md: |
   genuinely reusable, relevant statuses, and how email/customer IDs map to subscriptions, invoices, and
   charges. Any refund, cancellation, retry, or subscription change is a write and must reference a live
   action or remain an explicit manual step.
+
+# Owner-facing key guide on the connect pages (provider facts checked against docs.stripe.com).
+setup_guide:
+  who: "The Stripe account owner, or a team member with the Administrator, Super Administrator or Developer role. Any Stripe account works; no paid plan is needed."
+  url: https://dashboard.stripe.com/apikeys
+  steps:
+    - "Sign in to Stripe and make sure you are in live mode, not a sandbox or test mode."
+    - "Open Developers › API keys."
+    - "Click Create secret key. On some accounts the button is called Create restricted key."
+    - "When Stripe asks how you will use the key, choose Sharing with a third-party service, and enter ReplyPen as the name."
+    - "Choose Custom permissions. Leave everything on None, except the Read permissions listed below."
+    - "Click Create key and enter the verification code Stripe sends you."
+    - "Copy the key right away. Stripe shows a live key only once."
+  permissions: "Set Read on Customers, Charges and Refunds, Invoices and Subscriptions. Leave everything else on None, and never pick Write. ReplyPen only reads billing details to answer customer emails; it cannot charge, refund or change anything."
+  expiry: "The key does not expire unless you expire or rotate it in Stripe. To change it, create a new key, disconnect Stripe in ReplyPen and connect again with the new one, then expire the old key."
+  paste: "Paste the whole key, starting with rk_live_. ReplyPen reads customers, subscriptions, invoices, payments and refunds to answer billing questions."
+  revoke: "In Stripe, open Developers › API keys, click the ⋯ menu next to the ReplyPen key and choose Expire key. ReplyPen stops reading Stripe at once. Also disconnect Stripe in ReplyPen."
+  errors:
+    - problem: "You pasted a key starting with rk_test_ or sk_test_, so ReplyPen only sees test data, not your real customers."
+      fix: "Switch Stripe from sandbox to live mode, create the key again there, and paste the one that starts with rk_live_. Use a test key only to try ReplyPen on a test account."
+    - problem: "ReplyPen says Stripe refused a read because the key lacks a permission."
+      fix: "In Stripe, open Developers › API keys, click the ⋯ menu next to the ReplyPen key, choose Edit key, and set the missing item to Read. The same key keeps working; nothing to paste again."
+    - problem: "You pasted a key starting with sk_live_, which has full access to your account."
+      fix: "Create a restricted key with only the Read permissions above, disconnect and reconnect Stripe in ReplyPen with it, then expire the full-access key if nothing else uses it."
