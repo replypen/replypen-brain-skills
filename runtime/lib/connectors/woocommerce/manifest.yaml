@@ -31,25 +31,27 @@ help_md: |
   diagnosis, with a Read-only REST key. The store address travels with the connection: use paths
   relative to the store's API (`orders`, not a full URL); the host is filled in for you.
 
-      python -m lib.api get woocommerce orders --query search=sender@example.com --paginate \
-        --pick id,number,status,date_created,total,currency,billing.email,billing.first_name,billing.last_name
+      python -m lib.api get woocommerce orders --query search=sender@example.com --query per_page=100 \
+        --pick '*.id,*.number,*.status,*.date_created,*.total,*.currency,*.billing.email,*.billing.first_name,*.billing.last_name'
 
-  List endpoints return a bare JSON array: pass `--paginate` (or prefix picks with `*.`, e.g.
-  `--pick '*.id,*.status'`); a plain `--pick id` on a list returns `{}`.
+  List endpoints return a bare JSON array: prefix every pick with `*.`; a plain `--pick id` on a list
+  returns `{}`. Do not use `--paginate` here; for more than 100 rows, repeat with `--query page=2`, 3, …
+  until a page returns fewer than 100.
 
   Common read paths (GET only):
     - orders?search=<email|name>  — find orders; also ?status=processing|completed|on-hold|refunded
     - orders/{id}                 — one order (line items, billing, shipping, totals, payment method)
-    - orders/{id}/notes           — order notes; `customer_note: true` ones were sent to the customer
+    - orders/{id}/notes           — order notes; `customer_note: true` ones are visible to the customer
                                     (shipping and tracking updates often live here)
     - orders/{id}/refunds         — refunds on an order
-    - customers?search=<email>    — registered customers (guest orders have no customer record)
+    - customers?email=<email>     — the registered customer with that exact email (guest orders have none)
     - products, products/{id}, products/{id}/variations, coupons
 
-  `orders?search=` can return orders from different people who used the same email: check the
-  billing names before treating them as one customer, and ask the sender when it is unclear.
+  `orders?search=` is a loose text match (names, products, partial emails): keep only orders whose
+  `billing.email` equals the sender's address. Different people can share one email: check the billing
+  names before treating them as one customer, and ask for the order number when it is unclear.
 
-  Pagination is RFC 8288 Link headers; X-WP-Total carries the total count. The key is created in
+  X-WP-Total carries the total count. The key is created in
   WooCommerce › Settings › Advanced › REST API with "Read" permission.
 onboarding_md: |
   Ask which order questions customers email about (order status, did it ship or tracking, refund
