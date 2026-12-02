@@ -1,7 +1,7 @@
 # Connecting your own domain to your new website
 
 Send to the tenant (or whoever manages its DNS) once the site is ready, translated to their language.
-Replace `<domain>` and `<target>` (KampAdmin: `sites.kampsites.be`; `rp … project site domain add` prints it).
+Replace `<domain>` and `<target>` (`rp … project site domain add` prints it).
 
 **Your domain stays where it is.** No transfer, no new provider, your email keeps working.
 

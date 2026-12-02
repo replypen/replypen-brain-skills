@@ -1,0 +1,193 @@
+# Tenant website playbook: start and operate a tenant's site
+
+The shared, company-neutral path from "this tenant has no site with us" to "live on its own domain, edited in
+chat". Each SaaS keeps a thin **company wrapper** skill in its own repo that fills in the
+[wrapper contract](#wrapper-contract) and links here; anything generic learned on a site goes into this file.
+
+```mermaid
+flowchart LR
+  Z[1 Zoom in] --> T[2 Teaser preview] --> E[3 Edit loop] --> G[4 Go live] --> F[5 Findable]
+  T -.throwaway.-> X[6 Teardown]
+```
+
+| Plane | Where |
+|---|---|
+| Provision (repo, deploy, mirror) | [SKILL.md](SKILL.md) (`kickstart_site.py`), customer staff: [§ Self-service](SKILL.md#self-service-customer-team-members-own-logins) |
+| Build, look, preview inside a site repo | global skill [`website-dev`](https://github.com/replypen/replypen-skills/tree/main/skills/website-dev) + the site's `AGENTS.md` ([what belongs there](../../docs/website-context.md)) |
+| Findability report | global skill [`findability-score`](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score) |
+| ReplyPen operator, once per customer (Cloudflare account, deploy tokens, SaaS zone, widget) | ReplyPen-internal tenant-sites playbook; customers ask ReplyPen, see [§ One-time setup](SKILL.md#one-time-setup-replypen-once-per-customer) |
+
+Shell names used below: `KIT=~/code/replypen/replypen-brain-skills/skills/website-kickstart`, `P`/`T` = ReplyPen
+project/tenant, `ORG` = the GitHub org, `SUB` = the account's workers.dev subdomain (all from the wrapper).
+
+## Wrapper contract
+
+A company wrapper holds only these, plus its house rules and prices:
+
+| Fact | Example shape |
+|---|---|
+| GitHub org + hosting entry | `hosting.json` key (account id, `SUB`, deploy token env + file) |
+| ReplyPen project the sites attach to | the project whose tenants' admins edit in chat |
+| Tenant slug source | where `T` and the tenant's current site URL come from |
+| Embeds | the SaaS's booking/agenda/registration include, its demo mode, its `shoot.py --hook` file |
+| House rules | credit line, favicon, link targets, password gate, wording rules |
+| Domain path | [A: CNAME](#a-tenant-keeps-its-dns-cname-default) or [B: we run the zone](#b-we-run-the-tenants-dns-zone) |
+
+## 1. Zoom in on a tenant
+
+Read-only, before building anything: does the tenant already have a site, repo, Worker, mirror, domain?
+
+```bash
+rp --project $P --tenant $T project repo ls                     # role=website mirror: repo, live_url, preview template
+gh repo view $ORG/site-$T --json url,pushedAt 2>/dev/null       # repo exists?
+curl -s https://site-$T.$SUB.workers.dev/replypen-revision.json # Worker serves which commit (= main's sha)?
+rp --project $P --tenant $T project site domain status www.<domain>   # own domain connected?
+```
+
+Mirror but no repo, or a repo whose `wrangler.jsonc` names another Worker: stop and sort ownership first
+([SKILL.md § Ownership](SKILL.md#deploy-pipeline)). Everything present: skip to [§ 3](#3-edit-loop-chat).
+
+## 2. Teaser preview: their own site, refreshed
+
+**Intent:** a preview good enough for a Loom in which the tenant thinks "that's our site, the same, yet fresher and
+with what matters to us", built before they ask. No CMS, no Cloudflare login for anyone at the tenant.
+
+1. **Ask once:** "which 2-3 things should this site do better?" (the tenant, or the account owner for them; not a
+   gate). No answer → pick them from the capture: booking only by phone or off-site, offer hard to find, no search,
+   a cramped phone view. These fixes are what the Loom shows.
+2. **Capture** the current site (text per page, images, colours/fonts, 390 + 1280 screenshots):
+   `uv run python $KIT/scripts/capture_site.py <url> --out /tmp/site-capture/$T`. Large site: menu pages first.
+3. **Kickstart** the repo, Worker and chat mirror: [SKILL.md § Self-service](SKILL.md#self-service-customer-team-members-own-logins)
+   (`kickstart_site.py $ORG $T --self-service --project $P --tenant $T --name "…"`). `--dry-run` shows the shared
+   account's URLs (it cannot read `hosting.json` before the repo exists); trust the real run's `hosting` line.
+4. **Rebuild recognisably** on a branch with `website-dev`:
+   - **Keep:** their copy verbatim (fix typos only), menu labels and order, **the same URLs** (also odd ones; a
+     removed page gets a `_redirects` 301), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
+     ≤ 1600 px), colours and fonts self-hosted (a paid font gets a free stand-in behind one CSS token). Every
+     language the old site has gets its twin (`website-dev` `multilingual.md`). Never invent facts, prices or
+     reviews; facts live once in `_data/site.yml`.
+   - **Don't copy a web builder's design 1:1:** texts, photos, logo, colours and URLs are the tenant's; layout and
+     CSS made by their agency are not. Same content and order, our own form within their style.
+   - **Change (the 2026 touch):** sticky header with one accent CTA, full-bleed hero, task cards for what visitors
+     come for, tokens in `:root`, softer radii, `<details>` FAQ and mobile menu, carousel + `<dialog>` lightbox
+     (`website-dev` `interactions.md`). Keep one signature detail of theirs.
+   - **The pain point, solved on the page:** usually the SaaS's own embed where the visitor decides (below).
+5. **Embeds (generic hook):** the company wrapper owns the include (booking widget, agenda, registration iframe),
+   its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
+   mode** and never touches real customer systems; live only after the tenant agreed. Every button goes somewhere
+   real and safe (a dead button hurts a demo more than a missing feature). Embeds that load API images lazy-load
+   them. Put the embed's rule in the site's `AGENTS.md`: the chat agent reads only that file.
+6. **Prelaunch, not findable:** `noindex` in a meta tag **and** an `X-Robots-Tag` header from one flag that is
+   true only when `url:` in `_data/site.yml` is the real domain. `robots.txt` stays **without** `Disallow` (a
+   blocked crawler never sees the noindex). Optional: a visible test banner, removed at go-live.
+7. **Check** every page at 390 + 1280 (exit 0 = every page 200, no overflow, no console/CSP errors, hooks pass):
+   ```bash
+   (cd ~/code/$ORG/site-$T && bash build.sh && pnpm dlx wrangler@4 dev --port 8787) &
+   uv run --with playwright python $KIT/scripts/shoot.py http://localhost:8787 / /contact … \
+     --out /tmp/$T-shots [--map /locaties] [--gallery] [--hook <wrapper>/scripts/<embed>_check.py]
+   ```
+   Look at the PNGs yourself. Turnstile's 400 on `localhost` is expected (the widget knows real hostnames only).
+8. **Small UI council:** one round, one or two opposite-model judges on before/after screenshots **and** the HTML
+   (a judge given only PNGs misses dead links, contrast and focus loss): recognisable? credible refresh? asks
+   visibly fixed? phone? Fix must/should, reshoot. A paying site gets the full `ui-council`.
+9. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
+   ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)); fixes it
+   finds follow `website-dev` `seo-geo.md`.
+10. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. For a site not public
+    yet, `main` on `https://site-$T.$SUB.workers.dev` *is* the demo URL (noindex). Recheck it with `shoot.py`.
+11. **Show the edit loop once** ([§ 3](#3-edit-loop-chat)): a small visible change that invents nothing (a button
+    label), left open for the tenant to publish or decline.
+12. **Hand-off** to the account owner: preview URL, the 2-3 fixes, a Loom script (old vs new side by side → each fix
+    on screen → the embed/search/map → phone view → one chat edit → publish), and what still needs the tenant.
+    Keep the capture and the teaser internal: no tenant screenshots in public material.
+
+## 3. Edit loop (chat)
+
+Tenant admins edit in ReplyPen chat: ask → PR + branch preview → host screenshots it and reviews it → card →
+**Publish** = merge = live. The same from a terminal:
+
+```bash
+rp --project $P --tenant $T project chat send --lane setup "<ask>"               # prints session, cards, moves
+rp --project $P --tenant $T project chat card <session> <change> --lane setup --wait
+rp --project $P --tenant $T project chat decide <session> <change> publish|decline --lane setup
+rp --project $P --tenant $T dev mirror refresh --repo site --expect-sha $(git -C ~/code/$ORG/site-$T rev-parse HEAD)
+```
+
+The last line after you merge something yourself: until the mirror holds that commit, the chat agent still sees the
+old site. Lasting site facts and rules go into the site's `AGENTS.md`.
+
+**Operate the Worker** with the account's deploy token (never a broader key):
+
+```bash
+export CLOUDFLARE_API_TOKEN=<the hosting entry's token> CLOUDFLARE_ACCOUNT_ID=<its account_id>
+pnpm dlx wrangler@4 deployments list --name site-$T   # what is live; `wrangler rollback` undoes a bad deploy
+pnpm dlx wrangler@4 tail site-$T                      # live request log
+CI=true pnpm dlx wrangler@4 preview delete --name <branch>   # stale preview of a closed PR (harmless otherwise)
+```
+
+## 4. Go live on the tenant's domain
+
+Only after the tenant agrees. Before any switch:
+
+- **Old URLs:** `python3 -I $KIT/scripts/old_urls.py <old sitemap> https://site-$T.$SUB.workers.dev` → every page
+  200 or a 301 in `_redirects`.
+- **Form bot check:** the domain goes on the account's Turnstile widget **before** the form shows there, else the
+  form cannot be sent: `$KIT/scripts/turnstile_domain.sh <apex>` (the account's token; `TURNSTILE_ACCOUNT` /
+  `TURNSTILE_SITEKEY` pick the widget, no argument lists its hosts). `project site domain add` names it as a step.
+- **Replacing WordPress?** `rp --project $P project knowledge sync get`: a `supporthero` (WordPress REST) source on
+  that domain breaks the daily KB sync; publish a WP-shaped feed from the new site first.
+
+### A. Tenant keeps its DNS: CNAME (default)
+
+No nameserver move, no mail risk (Cloudflare for SaaS custom hostname; the account needs a SaaS zone).
+
+```bash
+rp --project $P --tenant $T project site domain add www.<domain>   # prints the one DNS record; rerun until live: true
+```
+
+1. The tenant adds `www CNAME <target>` (DNS only, not proxied, if their DNS is on Cloudflare) and forwards the
+   bare domain to `https://www.<domain>`. Send them [tenant-domain-guide.md](tenant-domain-guide.md), translated.
+2. Rerun `add`: certificate, route and bot check follow; at `live: true` ReplyPen's live address moves to it.
+3. [§ 5 Findable](#5-findable-at-go-live). Undo: `project site domain rm www.<domain>` (back to workers.dev).
+
+### B. We run the tenant's DNS zone
+
+When the SaaS sells domain management. **Mail is the risk, not the website:** snapshot first, nameservers last.
+
+1. **Snapshot** every domain: `python3 -I $KIT/scripts/dns_snapshot.py <domains> --names <extra>` plus an export
+   from the old DNS panel; commit both to the site repo's `ops/` (ignored by the build).
+2. **Zone** in the company's Cloudflare account: copy every mail/service record 1:1, drop what dies with the old
+   host. DMARC: keep their policy.
+3. **Site hostname** as in A (`www CNAME <target>`, DNS only); apex and extra domains: proxied `A 192.0.2.1` plus
+   one zone **Single Redirect** to `https://www.<domain>` keeping path and query
+   (`concat("https://www.<domain>", http.request.uri.path)`, 301, preserve query string).
+4. **DNSSEC** off at the old registrar and the DS TTL waited out **before** the switch (else validating resolvers
+   drop the domain, mail included); re-enable afterwards.
+5. **Nameserver switch** outside the tenant's peak; rerun `domain add` until `live: true`. Verify mail in and out,
+   the redirects (with a query string), deep links in the SaaS's own mails.
+6. **Old host** cancelled by the tenant after 1-2 quiet weeks, after a backup and a check that no mailbox or
+   service still lives there. A builder-bought domain (e.g. Wix) can usually take custom nameservers without a
+   registrar transfer.
+
+## 5. Findable at go-live
+
+Same day as the switch:
+
+- `url:` in `_data/site.yml` → `https://www.<domain>` on `main` (branch + merge, or ask the chat): lifts the
+  noindex, adds `Sitemap:` to `robots.txt`, makes canonical/Open Graph URLs absolute. Remove any test banner and
+  password gate.
+- `rp --project $P --tenant $T project repo set site live_url=https://www.<domain>` if `domain add` did not;
+  later kickstart reruns need `--live-url https://www.<domain>` or they reset the mirror to workers.dev.
+- `*.workers.dev` stays noindex (absolute-URL rule in `_headers`). Never `workers_dev: false`: it kills the preview
+  URLs the chat publish flow uses.
+- Verify: `curl -sI https://www.<domain>/ | grep -i robots` empty, no robots meta, `robots.txt` has the sitemap,
+  JSON-LD on the homepage from `site.yml` facts only, workers.dev still noindex, the contact form sends.
+- Cookies: what the live site stores is listed (`website-dev` `consent.md`); anything not strictly necessary gets
+  the banner or click-to-load first.
+- Search Console, analytics, Google Business: the tenant's own accounts. On request, add their verification TXT.
+
+## 6. Teardown
+
+A throwaway preview: `kickstart_site.py … --teardown site-$T` (add `--self-service` for a customer account). It
+disables the deploy workflow first, then removes the mirror, Worker and deploy secret and archives the repo;
+details in [SKILL.md](SKILL.md#deploy-pipeline) (**Throwaway**).

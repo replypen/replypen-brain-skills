@@ -1,10 +1,12 @@
 ---
 name: website-kickstart
-description: Provision a new chat-editable public website for a tenant in one deterministic command — GitHub repo from replypen/site-template, ReplyPen App access, GitHub Actions deploy to a Cloudflare Worker (production + branch previews), ReplyPen role=website mirror, Browser Rendering screenshots. Also adopts an existing site repo (--adopt) and tears down a throwaway (--teardown). Customer team members (e.g. KampAdmin's Tobias/Astrid) run it themselves with --self-service on their own gh + rp logins, then move a site to the customer's domain. Use for "maak een website voor deze praktijk/dit kamp", "new tenant site", "zet de website op het eigen domein", moving a site repo onto the standard deploy.
+description: Start and operate a tenant's chat-editable public website, the shared core under each SaaS's company wrapper. playbook.md is the whole path (zoom in on a tenant, capture + refreshed teaser preview, embed hooks, screenshot checks, chat edit loop, go-live on the tenant's domain, findability, teardown); kickstart_site.py provisions in one command (repo from replypen/site-template, ReplyPen App access, GitHub Actions deploy to a Cloudflare Worker with branch previews, role=website mirror, screenshots), adopts an existing repo (--adopt) or tears down a throwaway (--teardown); customer team members run it with --self-service on their own gh + rp logins. Use for "maak een website voor deze praktijk/dit kamp", "new tenant site", "teaser/demo site", "zet de website op het eigen domein", moving a site repo onto the standard deploy.
 ---
 
 > [!IMPORTANT]
-> **Not the operator?** You are a customer team member (KampAdmin, …) with your own `gh` and `rp` logins:
+> **Start at [playbook.md](playbook.md)**: the whole tenant-site path with its CLI calls; your company wrapper skill
+> (e.g. KampAdmin `customer-websites`, DentAI `practice-websites`) adds only its own facts. This file is the
+> provisioning command. **Not the operator?** You are a customer team member with your own `gh` and `rp` logins:
 > use [§ Self-service](#self-service-customer-team-members-own-logins). Everything below it is the operator path.
 
 # website-kickstart — zero-click site provisioning
@@ -49,7 +51,7 @@ summary (repo, URLs, deploy run, screenshots in `--out`, default `~/Downloads`) 
 
 ## Self-service (customer team members, own logins)
 
-**Intent:** a customer's own people (KampAdmin: Tobias, Astrid) provision, build and publish their tenants'
+**Intent:** a customer's own people provision, build and publish their tenants'
 sites and later move one to the tenant's domain, with no ReplyPen operator per site. Hosting stays a
 ReplyPen-managed service: one **Cloudflare account per customer** under ReplyPen's login ("ReplyPen Sites -
 <Customer>"), because Workers tokens are account-wide: whoever can edit a site's workflow can read its deploy
@@ -58,9 +60,9 @@ Cloudflare login. Repos live in the customer's own GitHub org.
 
 **Who can run it:** a member of the GitHub org (members create repos; the creator is repo admin), read on
 `replypen/site-template`, project admin in ReplyPen (`rp --project <p> project member ls` → `admin: true`),
-and the customer's deploy token: in their env, or saved in the file `hosting.json` names (KampAdmin:
-`~/.config/mise-env/kampadmin/kampadmin-sites.env` with `KA_SITES_DEPLOY_TOKEN=…`, chmod 600; ReplyPen sends it).
-KampAdmin sites always attach to **`kampadmin-support`** tenants (where its admins edit sites in chat).
+and the customer's deploy token: in the env var `hosting.json` names, or saved as `<ENV>=…` in its
+`deploy_token_file` (chmod 600; ReplyPen sends it). Which project's tenants the sites attach to: `replypen_project`
+in `hosting.json` and the company wrapper.
 
 ```bash
 git -C ~/code/replypen/replypen-brain-skills pull --no-rebase -q || gh repo clone replypen/replypen-brain-skills ~/code/replypen/replypen-brain-skills
@@ -85,30 +87,18 @@ its SEO/GEO reference) drive build, look, preview, publish. Stops with the fix w
 
 ### One-time setup (ReplyPen, once per customer)
 
-The KampAdmin instance (done 2026-11-12); another customer repeats the same three steps:
-1. Cloudflare account "KampAdmin Sites" (`5a6eb40e…`, owner info@kampadmin.be, operated from the b4bit login; dashboard-only), workers.dev
-   subdomain `kampadmin-sites`, SaaS zone `kampsites.be` (Cloudflare for SaaS; enabling needs a payment
-   method on the account), fleet widget lists `kampadmin-sites.workers.dev`.
-2. Scoped user tokens (`~/.config/mise-env/replypen/kampadmin-sites.env`): deploy (Workers Scripts Edit +
-   Account Settings Read, this account only) for the members; host (SSL/Certificates + Workers Routes + DNS,
-   zone `kampsites.be` only) and fleet-widget edit for the box env `CF_SITES_HOSTING`.
-3. `hosting.json` entry for the GitHub org; App `replypen` on All repositories; site creators are org members.
+A ReplyPen operator does this (customers ask ReplyPen; steps and instances in ReplyPen's internal tenant-sites
+playbook):
+1. A Cloudflare account per customer, its workers.dev subdomain, optionally a Cloudflare for SaaS zone (custom
+   domains) and a Turnstile widget of its own.
+2. Scoped tokens: deploy (Workers Scripts Edit + Account Settings Read, this account only) for the members; host
+   (SSL/Certificates + Workers Routes + DNS, the SaaS zone only) for the box.
+3. A `hosting.json` entry for the GitHub org; App `replypen` on All repositories; site creators are org members.
 
-### Moving a site to the tenant's own domain (after the tenant agrees)
+### Moving a site to the tenant's own domain
 
-No nameserver move, no mail risk: the tenant keeps its DNS where it is (Cloudflare for SaaS custom hostname).
-```bash
-rp --project kampadmin-support --tenant <t> project site domain add www.<domain>   # prints the one DNS record
-rp --project kampadmin-support --tenant <t> project site domain add www.<domain>   # rerun until live: true
-```
-1. The tenant (or whoever has its DNS login) adds `www CNAME sites.kampsites.be` (DNS only, not proxied, if
-   that DNS is on Cloudflare) and forwards the bare domain to `https://www.<domain>` at its registrar.
-   Send them [tenant-domain-guide.md](tenant-domain-guide.md) (one screen, translate when sending). Their DNS never has to be
-   on Cloudflare; a Workers Custom Domain (which would need the zone in our account) is not used.
-2. Rerun `add`: certificate, route and form bot check follow; once `https://www.<domain>` serves the site's
-   current revision, ReplyPen's live address moves to it.
-3. Set `url:` in `_data/site.yml` to `https://www.<domain>` (branch + merge, or ask the chat). Later kickstart
-   reruns need `--live-url https://www.<domain>`. Undo: `project site domain rm www.<domain>`.
+[playbook.md § 4](playbook.md#4-go-live-on-the-tenants-domain): `rp … project site domain add www.<domain>`, the
+tenant adds one CNAME ([tenant-domain-guide.md](tenant-domain-guide.md)), rerun until `live: true`.
 
 ## Deploy pipeline
 
@@ -161,23 +151,12 @@ the head sha of main; a chat edit opens a branch whose `Website deploy` check po
 the same command must report every step as already done. Tests (fake GitHub/Actions/Cloudflare/rp world):
 `uv run --no-project --with pyyaml --with pytest pytest skills/website-kickstart/tests -q`.
 
-**Replacing a WordPress site?** Before the domain switch run `rp … project knowledge sync get`: a `supporthero`
-(WordPress REST) `base_url` on that domain breaks the daily KB sync. Publish a WP-shaped feed from the new site
-(reference: `momentumtools/site-momentumtools` `wp-json/*.liquid`, page ≥ 2 → 400 like WP). Zone in another
-Cloudflare account than Rootcause Sites? A route proxy Worker on that zone (same repo, `ops/b4b-proxy/`) avoids DNS changes.
-
-**After:** fill the `[placeholders]` via chat (never invent facts); keep the site's `AGENTS.md` current
-(the chat agent gets it pasted; what belongs there: [docs/website-context.md](../../docs/website-context.md)); coding agents on a
-laptop use the global `website-dev` skill (installed and refreshed by `setup-refresh`); domain/DNS move → the project's site
-runbook (DentAI: `dentai/.agents/skills/practice-websites/SKILL.md`), then
-`rp … project repo set site live_url=https://www.<domain>` and `url:` in `_data/site.yml`; later reruns
-need `--live-url https://www.<domain>`, else they reset the mirror to workers.dev.
-**Before the DNS switch:** `scripts/turnstile_domain.sh <apex>` (wrangler login of the Cloudflare account that owns the sites, e.g. `ops@example.com`). Skip it and the
-widget won't render on the new domain: the form can't be sent at all. `*.rootcause-sites.workers.dev` is covered already.
-Adopting an older site without the widget: sitekey + markup deployed first, then `form_challenge=turnstile`, never reversed.
-Both apex and `www` as Worker custom domains serve 200: add one zone **Single Redirect** for the non-canonical host
-(`PUT /zones/<id>/rulesets/phases/http_request_dynamic_redirect/entrypoint`, `concat("https://www.<domain>", http.request.uri.path)`,
-301, `preserve_query_string`). `CF_SITES_USER_TOKEN` has Dynamic URL Redirects Write (since 2026-10-25); no other operator token does.
+**After:** the rest of the path (refresh, embeds, checks, chat edit loop, domain, findable) is
+[playbook.md](playbook.md); keep the site's `AGENTS.md` current (the chat agent gets it pasted; what belongs there:
+[docs/website-context.md](../../docs/website-context.md)); coding agents on a laptop use the global `website-dev`
+skill. Once a site lives on its own domain, reruns need `--live-url https://www.<domain>`, else they reset the
+mirror to workers.dev. Operator-only extras (zone in another Cloudflare account: a route proxy Worker; apex + `www`
+Single Redirect with `CF_SITES_USER_TOKEN`): ReplyPen's internal tenant-sites playbook.
 
 **Throwaway:** `--teardown site-<slug>` first disables `deploy.yml` and cancels its queued/in-progress runs,
 waiting (≤2 min) until none is active, since a queued run still holds the secret and would recreate the Worker;
