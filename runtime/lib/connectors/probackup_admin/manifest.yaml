@@ -36,6 +36,36 @@ read_endpoints:
     - /restore/v1/report/*
     - /treestructure/v1/status
     - /treestructure/v1/search
+    # The account chat's metadata GETs (ProBackup `agentAllowedGets`), for `pb_as.py`; with `pb-agent-token: support-lane` the backend holds them to the customer's AI level.
+    - /google/v1/folders
+    - /google/v1/attachments/progress_stats
+    - /scheduler/v1/onboarding_progress
+    - /scheduler/v1/parents/*/data_types/*/data_ids/*/status
+    - /scheduler/v1/status_history
+    - /treestructure/v1/parents
+    - /treestructure/v1/parents/*
+    - /treestructure/v1/children/*/*
+    - /treestructure/v1/lookup
+    - /treestructure/v1/js_tree/*/*
+    - /maintenance/v1/user_access_logs
+    - /maintenance/v1/my_activity
+    - /exports/v1/revisions/data_types/*/parents/*/summary
+    - /attachments/v1/virus_report/summary
+    - /attachments/v1/virus_report/days/*
+    - /attachments/v1/storage_insights
+    - /data/v1/data_types/*/random_collection
+    - /data/v1/data_types/*/parents/*/collection
+    - /data/v1/revision_stats
+    - /data/v1/recently_deleted
+    - /data/v1/data_types/*/parents/*/nested_blacklisted
+    - /data/v1/data_types/*/blacklisted/nested_counts
+    - /data/v1/recent_collections
+    - /data/v1/user_active_records
+    - /data/v1/platforms/*/dashboard_types
+    - /restore/v1/capabilities
+    - /restore/v1/requests/*/status
+    - /warnings/v1/active
+    - /warnings/v1/emails
 help_md: |
   ProBackup's staff admin API as the support bot: account context dumps, OAuth/scheduler dumps,
   impersonated read-only user views (`pb-admin-impersonate` + `pb-platform` headers) and the
