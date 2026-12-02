@@ -86,7 +86,7 @@ its SEO/GEO reference) drive build, look, preview, publish. Stops with the fix w
 ### One-time setup (ReplyPen, once per customer)
 
 The KampAdmin instance (done 2026-11-12); another customer repeats the same three steps:
-1. Cloudflare account "ReplyPen Sites - KampAdmin" (`5a6eb40e…`, b4bit login; dashboard-only), workers.dev
+1. Cloudflare account "KampAdmin Sites" (`5a6eb40e…`, owner info@kampadmin.be, operated from the b4bit login; dashboard-only), workers.dev
    subdomain `kampadmin-sites`, SaaS zone `kampsites.be` (Cloudflare for SaaS; enabling needs a payment
    method on the account), fleet widget lists `kampadmin-sites.workers.dev`.
 2. Scoped user tokens (`~/.config/mise-env/replypen/kampadmin-sites.env`): deploy (Workers Scripts Edit +
