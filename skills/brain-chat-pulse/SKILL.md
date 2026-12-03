@@ -25,16 +25,17 @@ description: "Take the pulse of a project's real in-app chat conversations over 
 
 ```bash
 P="uv run --no-project python .agents/skills/brain-chat-pulse/scripts/chat_pulse.py"
-$P collect --internal-domain example.com      # window: since the last recorded pass, else 7 days (max 31)
+$P collect --internal-domain example.com      # new pass; window: since the last recorded pass, else 7 days (max 31)
 $P show <id8>                                 # one conversation as Markdown (sub-agents read this)
-$P render --title "Chat pulse" [--record]     # verdicts/*.json → report.html; --record closes the window
+$P render --title "Chat pulse" [--record]     # verdicts → report.html; --record closes the window
 ```
 
 1. **Collect.** Prints one line per conversation, riskiest first (👎, comment, failed run, fallback
    model, script errors, a declining answer, many turns, slow), internal/test accounts last. Zero
    conversations → say so in one line, `render --record`, stop.
 2. **Judge** every customer conversation, plus internal ones only when asked. Sub-agents in parallel,
-   ~6 conversations each, each writes `.replypen/chat-pulse/verdicts/<part>.json`. Per conversation:
+   ~6 conversations each, each writes `<pass>/verdicts/<part>.json` (the pass folder `collect`
+   printed: `.replypen/chat-pulse/passes/<id>/`; each pass keeps its own verdicts and report). Per conversation:
    read it (`show`), then check the answer against live data and the source the way a production run
    would (`rp-debug` on the run, the brain's own scripts via `prod-console`), not against plausibility.
    A flag is a reason to look, not a verdict. `show` names the verified principal (user id, kind,
@@ -42,7 +43,8 @@ $P render --title "Chat pulse" [--record]     # verdicts/*.json → report.html;
 3. **Challenge** each `wrong`/`weak` with a fresh sub-agent that did not write it: is the chat really
    wrong, is the customer confused, is it deliberate, would the fix hurt other customers? It may
    downgrade to `good` or adjust the fix (its file sorts last, e.g. `zz-challenge.json`, and wins).
-4. `render --record`; reply with the report path and ≤5 lines: counts per verdict, the worst case and
+4. `render --record` (refuses while a customer conversation lacks a verdict or its transcript:
+   judge it, or re-run `collect` for a failed transcript); reply with the report path and ≤5 lines: counts per verdict, the worst case and
    its consequence, the fix places, any product decision the owner must take.
 
 Verdict file (one object keyed by full session id; unknown ids and bad values are reported, not rendered):
@@ -83,7 +85,7 @@ copies this procedure.
 
 ## Limits
 
-- Read-only. Simulations are skipped. Transcripts are clipped to 2500 chars per message (`show` too).
-- `.replypen/chat-pulse/` holds customer conversations: local only, self-gitignored; cite run ids
+- Read-only. Simulations are skipped. E-mails, `?t=` tokens and `/s/` share links are redacted. Transcripts are clipped to 2500 chars per message (`show` too).
+- `.replypen/chat-pulse/` holds customer conversations: owner-only files, self-gitignored; cite run ids
   elsewhere, never attach the report to tickets.
 - Window = turns created in it, plus conversations rated in it (a late 👎 on an older chat still shows).

@@ -3,8 +3,11 @@
 
   chat_pulse.py collect [--days N | --since D] [--internal-domain D] [--internal-email E] [--internal-user ID]...
                         [--out DIR]                  # rp → sessions.json + a lean digest on stdout
-  chat_pulse.py show <session id | 8-char prefix> [--out DIR]   # one conversation as Markdown
-  chat_pulse.py render [--out DIR] [--record]       # sessions.json + verdicts/*.json → report.html
+  chat_pulse.py show <session id | 8-char prefix> [--pass ID]   # one conversation as Markdown
+  chat_pulse.py render [--pass ID] [--record]       # verdicts/*.json → report.html of that pass
+
+Each collect is a pass: <out>/passes/<id>/{sessions.json, verdicts/, report.html}; show/render default
+to the latest. `render --record` refuses while a customer conversation lacks a verdict or transcript.
 
 Read-only on production: `rp fleet runs`, `rp run feedback list`, `rp run thread`, `rp run trace --brief`.
 Default window = since the last recorded pass (`render --record`), else 7 days; capped at 31 days.
@@ -17,6 +20,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -33,6 +37,7 @@ VERDICTS = ("wrong", "weak", "good", "test")
 FIX_PLACES = ("brain", "kb", "product", "platform", "none")
 
 TOKEN_RE = re.compile(r"([?&])t=[A-Za-z0-9_\-]+")
+SHARE_RE = re.compile(r"(/s/)(?!\[token\])[A-Za-z0-9_\-]{6,}")  # a ReplyPen share link is a capability
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 SESSION_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 # The answer declines or gives up: worth a look even when nobody rated it.
@@ -61,7 +66,8 @@ def make_rc(cwd: Path) -> Rc:
 
 
 def redact(text: str | None) -> str:
-    return EMAIL_RE.sub("[e-mail]", TOKEN_RE.sub(r"\1t=[token]", text or ""))
+    text = SHARE_RE.sub(r"\1[token]", TOKEN_RE.sub(r"\1t=[token]", text or ""))
+    return EMAIL_RE.sub("[e-mail]", text)
 
 
 def clip(text: str | None, cap: int = TEXT_CAP) -> str:
@@ -88,11 +94,12 @@ def window_start(out: Path, now: datetime, days: int | None, since: str | None) 
     return max(start, now - timedelta(days=MAX_DAYS))
 
 
-def feedback_by_run(rc: Rc, since: datetime) -> dict[str, dict]:
+def feedback_by_run(rc: Rc, since: datetime, until: datetime) -> dict[str, dict]:
     rows, before = [], None
     for _ in range(MAX_PAGES):
         page = rc(["run", "feedback", "list", "--kind", "chat", "--score", "any", "--limit", str(PAGE_LIMIT),
-                   "--since", since.isoformat(timespec="seconds")] + (["--before", before] if before else []))
+                   "--since", since.isoformat(timespec="seconds"), "--until", until.isoformat(timespec="seconds")]
+                  + (["--before", before] if before else []))
         rows += page.get("feedback") or []
         before = page.get("next_before")
         if not before:
@@ -161,7 +168,7 @@ def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
     runs = [r for r in rc(["fleet", "runs", "--kind", "chat", "--since", start.isoformat(timespec="seconds"),
                            "--until", now.isoformat(timespec="seconds")]).get("runs") or []
             if not r.get("simulation") and (r.get("session_id") or r.get("thread_id"))]
-    fb = feedback_by_run(rc, start)
+    fb = feedback_by_run(rc, start, now)
     by_session: dict[str, list[dict]] = {}
     for r in runs:
         by_session.setdefault(r.get("session_id") or r["thread_id"], []).append(r)
@@ -178,13 +185,14 @@ def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
             raw = rc(["run", "thread", sid, "--transcript"]).get("turns") or []
             error = ""
         except RcError as exc:
-            raw, error = [], str(exc)[:200]
+            raw, error = [], redact(str(exc))[:200]
         in_window = {r["run_id"] for r in srun}
         turns = [{"n": i + 1, "run_id": t.get("run_id"), "at": t.get("created_at"),
                   "in_window": t.get("run_id") in in_window, "question": clip(t.get("question")),
                   "answer": clip(t.get("answer")), "form_answer": bool(t.get("is_form_answer")),
                   "feedback": ({"score": fb[t["run_id"]].get("score"), "comment": redact(fb[t["run_id"]].get("comment"))}
-                               if t.get("run_id") in fb else None)} for i, t in enumerate(raw)]
+                               if t.get("run_id") in fb else None)}
+                 for i, t in enumerate(raw) if not t.get("created_at") or parse_ts(t["created_at"]) <= now]
         flags, rank = signals(srun, [t for t in turns if t["in_window"]], fb)
         return {"session_id": sid, "first_at": srun[0]["created_at"], "last_at": srun[-1]["created_at"],
                 "audience": audience((who.get("email", ""), who.get("user_id", ""), who.get("kind", "")), internal),
@@ -246,14 +254,21 @@ def load_verdicts(out: Path, known: set[str]) -> tuple[dict, list[str]]:
         except ValueError as exc:
             warnings.append(f"{path.name}: not JSON ({exc}); skipped")
             continue
+        if not isinstance(data, dict):
+            warnings.append(f"{path.name}: must be one object keyed by session id; skipped")
+            continue
         for sid, v in data.items():
             sid = sid.lower()
+            fix = v.get("fix") if isinstance(v, dict) else None
             if sid not in known:
                 warnings.append(f"{path.name}: unknown session {sid}")
             elif not isinstance(v, dict) or v.get("verdict") not in VERDICTS:
                 warnings.append(f"{path.name}: {sid[:8]} verdict must be one of {VERDICTS}")
-            elif (v.get("fix") or {}).get("place", "none") not in FIX_PLACES:
-                warnings.append(f"{path.name}: {sid[:8]} fix.place must be one of {FIX_PLACES}")
+            elif fix is not None and not (isinstance(fix, dict) and fix.get("place", "none") in FIX_PLACES):
+                warnings.append(f"{path.name}: {sid[:8]} fix must be an object, fix.place one of {FIX_PLACES}")
+            elif not all(isinstance(v.get(k, ""), str) for k in ("headline", "problem", "reply")) \
+                    or not isinstance(v.get("evidence", []), list):
+                warnings.append(f"{path.name}: {sid[:8]} headline/problem/reply must be text, evidence a list")
             else:
                 merged.setdefault(sid, {}).update(v)
     return merged, warnings
@@ -338,9 +353,23 @@ def find_brain() -> Path:
 def prepare_out(value: str | None) -> Path:
     out = Path(value).expanduser() if value else find_brain() / ".replypen" / "chat-pulse"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "verdicts").mkdir(exist_ok=True)
+    out.chmod(0o700)
     (out / ".gitignore").write_text("*\n")
     return out
+
+
+def pass_dir(out: Path, pass_id: str | None) -> Path:
+    """One folder per pass (sessions.json, verdicts/, report.html): an older thread keeps its own report."""
+    pass_id = pass_id or ((out / "latest").read_text().strip() if (out / "latest").exists() else "")
+    if not pass_id:
+        raise FileNotFoundError(f"no pass in {out}")
+    return out / "passes" / pass_id
+
+
+def unreviewed(data: dict, verdicts: dict) -> list[str]:
+    """Customer conversations a recorded window would silently drop: unread transcript or no verdict."""
+    return [s["session_id"][:8] for s in data["sessions"] if s["audience"] != "internal"
+            and (s.get("transcript_error") or s["session_id"] not in verdicts)]
 
 
 def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | None = None) -> int:
@@ -361,8 +390,11 @@ def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | No
     r.add_argument("--record", action="store_true", help="mark this window as reviewed: the next collect starts here")
     for sp in (c, s, r):
         sp.add_argument("--out")
+    for sp in (s, r):
+        sp.add_argument("--pass", dest="pass_id", help="pass id (folder under passes/); default the latest")
     args = p.parse_args(argv)
     now = now or datetime.now(UTC)
+    os.umask(0o077)  # transcripts are customer data: owner-only files
     out = prepare_out(args.out)
     try:
         if args.cmd == "collect":
@@ -373,21 +405,29 @@ def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | No
             internal = ({d.lower().lstrip("@") for d in args.internal_domain}
                         | {x.lower() for x in args.internal_email + args.internal_user})
             data = collect(rc, window_start(out, now, args.days, args.since), now, internal)
-            (out / "sessions.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
-            print(digest(data) + f"\n\n{out / 'sessions.json'}")
+            pid = now.strftime("%Y-%m-%dT%H%M")
+            (out / "passes" / pid / "verdicts").mkdir(parents=True, exist_ok=True)
+            (out / "passes" / pid / "sessions.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+            (out / "latest").write_text(pid)
+            print(digest(data) + f"\n\npass {pid}: {out / 'passes' / pid}")
             return 0
-        data = json.loads((out / "sessions.json").read_text())
+        pdir = pass_dir(out, args.pass_id)
+        data = json.loads((pdir / "sessions.json").read_text())
         if args.cmd == "show":
             print(show(find_session(data, args.session)))
             return 0
-        verdicts, warnings = load_verdicts(out, {x["session_id"] for x in data["sessions"]})
+        verdicts, warnings = load_verdicts(pdir, {x["session_id"] for x in data["sessions"]})
         for w in warnings:
             print(f"warning: {w}", file=sys.stderr)
-        (out / "report.html").write_text(render(data, verdicts, args.title))
+        (pdir / "report.html").write_text(render(data, verdicts, args.title))
         if args.record:
+            if missing := unreviewed(data, verdicts):
+                print(f"{pdir / 'report.html'}\nerror: not recorded, customer conversations unreviewed: "
+                      f"{', '.join(missing)} (judge them, or re-run collect for a failed transcript)", file=sys.stderr)
+                return 1
             (out / "ledger.json").write_text(json.dumps({"last_pass_until": data["until"]}))
         judged = sum(1 for x in data["sessions"] if x["session_id"] in verdicts)
-        print(f"{out / 'report.html'}\n{judged}/{len(data['sessions'])} judged"
+        print(f"{pdir / 'report.html'}\n{judged}/{len(data['sessions'])} judged"
               + (" · window recorded" if args.record else ""))
         return 0
     except FileNotFoundError as exc:

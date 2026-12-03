@@ -23,8 +23,9 @@ def fake_rc(calls):
     threads = {
         S1: [{"run_id": "r0", "question": "old turn", "answer": "old"},
              {"run_id": "r1", "question": "Why is my backup empty? mail me at a@b.com",
-              "answer": "See https://x/runs/1?t=SECRET"},
-             {"run_id": "r2", "question": "still?", "answer": "I can’t share that."}],
+              "answer": "See https://x/runs/1?t=SECRET and https://app.replypen.com/s/SHARETOKEN123"},
+             {"run_id": "r2", "question": "still?", "answer": "I can’t share that."},
+             {"run_id": "r9", "question": "after cutoff", "answer": "x", "created_at": "2026-12-03T13:00:00Z"}],
         S2: [{"run_id": "r3", "question": "price?", "answer": "$10"}],
         S3: [{"run_id": "r4", "question": "TEST hello", "answer": "hi"}],
     }
@@ -53,7 +54,8 @@ def collected(tmp_path):
     calls = []
     assert cp.main(["collect", "--days", "3", "--internal-domain", "@Team.io", "--out", str(tmp_path)],
                    rc=fake_rc(calls), now=NOW) == 0
-    return json.loads((tmp_path / "sessions.json").read_text()), calls
+    pid = (tmp_path / "latest").read_text()
+    return json.loads((tmp_path / "passes" / pid / "sessions.json").read_text()), calls
 
 
 def test_collect_groups_ranks_and_redacts(tmp_path):
@@ -66,7 +68,12 @@ def test_collect_groups_ranks_and_redacts(tmp_path):
     assert data["sessions"][1]["principal"] == {"user_id": "u-tester"}
     assert [t["in_window"] for t in s1["turns"]] == [True, True, True]
     blob = json.dumps(data)
-    assert "@" not in blob.replace("[e-mail]", "") and "SECRET" not in blob
+    assert "@" not in blob.replace("[e-mail]", "") and "SECRET" not in blob and "SHARETOKEN" not in blob
+    assert "after cutoff" not in blob  # turns after the pass cutoff wait for the next pass
+    fb_call = next(a for a in calls if a[:3] == ["run", "feedback", "list"])
+    assert "--until" in fb_call
+    pid = (tmp_path / "latest").read_text()
+    assert oct((tmp_path / "passes" / pid / "sessions.json").stat().st_mode & 0o777) == "0o600"
     assert data["sessions"][1]["audience"] == "unknown" and "fallback model" in data["sessions"][1]["flags"]
     assert cp.audience(("", "u-tester", ""), {"u-tester"}) == "internal"
     assert cp.audience(("x@team.io", "", ""), {"team.io"})
@@ -86,18 +93,26 @@ def test_window_follows_ledger_and_caps(tmp_path):
 
 def test_render_merges_verdicts_escapes_and_records(tmp_path, capsys):
     collected(tmp_path)
-    (tmp_path / "verdicts" / "a.json").write_text(json.dumps({
+    pdir = tmp_path / "passes" / (tmp_path / "latest").read_text()
+    (pdir / "verdicts" / "b.json").write_text("[]")
+    (pdir / "verdicts" / "c.json").write_text(json.dumps({S2: {"verdict": "good", "fix": "brain"}}))
+    (pdir / "verdicts" / "a.json").write_text(json.dumps({
         S1: {"verdict": "wrong", "headline": "<b>Missed the empty backup</b>", "problem": "p",
              "fix": {"place": "brain", "target": "skills/x.md", "change": "add rule"}},
         S2: {"verdict": "nonsense"},
         "99999999-0000-0000-0000-000000000009": {"verdict": "good"}}))
-    assert cp.main(["render", "--out", str(tmp_path), "--record"], now=NOW) == 0
-    page = (tmp_path / "report.html").read_text()
+    # S2 (unknown audience) has no valid verdict: recording would drop it silently
+    assert cp.main(["render", "--out", str(tmp_path), "--record"], now=NOW) == 1
+    assert not (tmp_path / "ledger.json").exists()
+    page = (pdir / "report.html").read_text()
     assert "&lt;b&gt;Missed" in page and "<b>Missed" not in page
     assert "Wrong answers (1)" in page and "Not judged yet (1)" in page and "Tests and internal (1)" in page
     assert "chat-pulse 11111111:" in page and "Fix in brain" in page
     err = capsys.readouterr().err
-    assert "verdict must be one of" in err and "unknown session" in err
+    assert "verdict must be one of" in err and "unknown session" in err and "must be one object" in err
+    assert "fix must be an object" in err and "unreviewed: 22222222" in err
+    (pdir / "verdicts" / "d.json").write_text(json.dumps({S2: {"verdict": "good"}}))
+    assert cp.main(["render", "--out", str(tmp_path), "--record"], now=NOW) == 0
     assert json.loads((tmp_path / "ledger.json").read_text())["last_pass_until"] == "2026-12-03T12:00:00+00:00"
 
 
