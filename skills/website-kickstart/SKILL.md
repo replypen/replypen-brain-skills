@@ -39,11 +39,13 @@ tenant-less mailbox. Never invent a tenant just to host a site.
 
 When sketching looks for a newly provisioned site, the [optional design references](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/design.md) offer photographic layouts, starting themes and design notes from recognizable sites.
 
-**KampAdmin sites carry a fixed credit line.** For a `kampadmin*` project the fill step adds "Website gemaakt
-met KampAdmin via Tippi" under every page ([`scripts/made_by.py`](scripts/made_by.py): include, CSS, layout,
-`AGENTS.md` rule, and a `build.sh` check that fails the deploy when it is missing, reworded or restyled). Other
-projects' sites get nothing. Existing site: `python3 scripts/made_by.py <repo>` on a branch → preview → owner's OK.
-Only KampAdmin lifts it for one site, with a `.made-by-exempt` file (reason inside; the chat agent cannot write dotfiles).
+**KampAdmin and DentAI sites carry a fixed credit line.** For a `kampadmin*` project the fill step adds "Website
+gemaakt met KampAdmin via Tippi", for `dentai*` "Gemaakt met ❤ door DentAI" (fr/en by the layout's `<html lang>`),
+under every page ([`scripts/made_by.py`](scripts/made_by.py): include, CSS, layout, `AGENTS.md` rule, and a
+`build.sh` check that fails the deploy when it is missing, reworded or restyled). Plain followable links: on the
+customer's domain they are backlinks. Other projects' sites get nothing. Existing site:
+`python3 scripts/made_by.py <repo> --project <p> [--lang fr]` on a branch → preview → owner's OK. Only the SaaS
+lifts it for one site, with a `.made-by-exempt` file (reason inside; the chat agent cannot write dotfiles).
 
 Repo + Worker = `site-<slug>`; live `https://site-<slug>.rootcause-sites.workers.dev`, previews
 `https://<branch>-site-<slug>.rootcause-sites.workers.dev`. Output: `✓/✗ step — detail` per step, then a
