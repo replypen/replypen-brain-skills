@@ -72,6 +72,8 @@ class MadeByCheckTest(unittest.TestCase):
         self.assertEqual(mb.line_for("dentai", "fr-BE").text, "Réalisé avec ❤ par DentAI")
         self.assertEqual(mb.line_for("dentai", "de").text, "Gemaakt met ❤ door DentAI")  # unknown → default
         self.assertFalse(mb.applies_to("acme"))
+        self.assertIn("background:transparent", mb.line_for("dentai").css)  # DentAI's own quiet look
+        self.assertIn("#f3f4f6", KA.css)
         for _, variants in mb.OWNERS.values():
             for html in variants.values():
                 self.assertNotIn("'", html)  # build.sh single-quotes it

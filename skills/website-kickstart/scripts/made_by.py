@@ -38,6 +38,14 @@ CSS_RULES = """.made-by{background:#f3f4f6;color:#6b7280;text-align:center;font-
 .made-by a{color:#6b7280;text-decoration:none;border-bottom:1px solid #d1d5db}
 .made-by a:hover{color:#374151;border-color:#374151}
 """
+# An owner may ask for its own look. DentAI: no band, small and light, so the practice's own footer stays the
+# end of the page; a plain link that underlines on hover.
+OWNER_CSS = {
+    "DentAI": """.made-by{background:transparent;color:#9ca3af;text-align:center;font-family:inherit;font-size:11px;line-height:1.4;padding:6px 16px 10px;margin:0}
+.made-by a{color:inherit;text-decoration:none}
+.made-by a:hover{text-decoration:underline}
+""",
+}
 
 
 class Line:
@@ -53,7 +61,7 @@ class Line:
     @property
     def css(self) -> str:
         return (f"/* {self.owner}-regel onder elke pagina (_includes/made-by.html). "
-                f"Identiek op elke site; build.sh controleert hem. */\n" + CSS_RULES)
+                f"Identiek op elke site; build.sh controleert hem. */\n" + OWNER_CSS.get(self.owner, CSS_RULES))
 
     @property
     def include(self) -> str:
