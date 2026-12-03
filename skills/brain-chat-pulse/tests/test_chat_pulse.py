@@ -63,6 +63,7 @@ def test_collect_groups_ranks_and_redacts(tmp_path):
     s1 = data["sessions"][0]
     assert s1["audience"] == "customer" and s1["runs"] == ["r0", "r1", "r2"]  # r0: chatted a month ago, rated in this window
     assert {"👎", "comment", "declined"} <= set(s1["flags"])
+    assert data["sessions"][1]["principal"] == {"user_id": "u-tester"}
     assert [t["in_window"] for t in s1["turns"]] == [True, True, True]
     blob = json.dumps(data)
     assert "@" not in blob.replace("[e-mail]", "") and "SECRET" not in blob

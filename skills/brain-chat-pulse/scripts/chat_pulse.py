@@ -112,16 +112,20 @@ def audience(who: tuple[str, str, str], internal: set[str]) -> str:
     return "internal" if email in internal or email.rsplit("@", 1)[-1] in internal else "customer"
 
 
-def principal(rc: Rc, run_id: str) -> tuple[str, str, str]:
-    """(e-mail, user id, principal kind) the host verified for this run, lowercased; empty when unreadable."""
+def principal(rc: Rc, run_id: str) -> dict:
+    """Who chatted, as the host verified it for this run; {} when unreadable. The e-mail is used only
+    for the audience check and never stored."""
     try:
         run = rc(["run", "trace", run_id, "--brief"]).get("run") or {}
     except RcError:
-        return "", "", ""
+        return {}
     scope = (run.get("guards") or {}).get("principal_scope") or {}
     claims = scope.get("claims") or {}
-    return ((claims.get("email") or "").lower(),
-            str(claims.get("user_id") or scope.get("external_id") or "").lower(), scope.get("kind") or "")
+    scoped = [k for k, v in claims.items() if k.endswith("_ids") and isinstance(v, list)]
+    return {"email": (claims.get("email") or "").lower(),
+            "user_id": str(claims.get("user_id") or scope.get("external_id") or "").lower(),
+            "kind": scope.get("kind") or "",
+            "scope": ", ".join(f"{len(claims[k])} {k[:-4]}" for k in scoped)}  # e.g. "5 backup"
 
 
 def signals(runs: list[dict], turns: list[dict], fb: dict[str, dict]) -> tuple[list[str], int]:
@@ -169,6 +173,7 @@ def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
 
     def one(sid: str) -> dict:
         srun = sorted(by_session[sid], key=lambda r: r["created_at"])
+        who = principal(rc, srun[0]["run_id"])
         try:
             raw = rc(["run", "thread", sid, "--transcript"]).get("turns") or []
             error = ""
@@ -182,7 +187,8 @@ def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
                                if t.get("run_id") in fb else None)} for i, t in enumerate(raw)]
         flags, rank = signals(srun, [t for t in turns if t["in_window"]], fb)
         return {"session_id": sid, "first_at": srun[0]["created_at"], "last_at": srun[-1]["created_at"],
-                "audience": audience(principal(rc, srun[0]["run_id"]), internal),
+                "audience": audience((who.get("email", ""), who.get("user_id", ""), who.get("kind", "")), internal),
+                "principal": {k: who[k] for k in ("user_id", "kind", "scope") if who.get(k)},
                 "runs": [r["run_id"] for r in srun], "turns": turns, "flags": flags, "rank": rank,
                 "transcript_error": error}
 
@@ -219,6 +225,7 @@ def find_session(data: dict, ref: str) -> dict:
 def show(s: dict) -> str:
     lines = [f"# Conversation {s['session_id']}", "",
              f"- audience: {s['audience']} · flags: {', '.join(s['flags']) or '-'}",
+             f"- principal: {' · '.join(s.get('principal', {}).values()) or 'unknown'}",
              f"- runs in window: {', '.join(RUN_BASE + r for r in s['runs'])}", ""]
     for t in s["turns"]:
         fb = t["feedback"]

@@ -37,7 +37,8 @@ $P render --title "Chat pulse" [--record]     # verdicts/*.json → report.html;
    ~6 conversations each, each writes `.replypen/chat-pulse/verdicts/<part>.json`. Per conversation:
    read it (`show`), then check the answer against live data and the source the way a production run
    would (`rp-debug` on the run, the brain's own scripts via `prod-console`), not against plausibility.
-   A flag is a reason to look, not a verdict.
+   A flag is a reason to look, not a verdict. `show` names the verified principal (user id, kind,
+   scope) to look the account up with; judge against what that principal could see.
 3. **Challenge** each `wrong`/`weak` with a fresh sub-agent that did not write it: is the chat really
    wrong, is the customer confused, is it deliberate, would the fix hurt other customers? It may
    downgrade to `good` or adjust the fix (its file sorts last, e.g. `zz-challenge.json`, and wins).
@@ -54,6 +55,9 @@ Verdict file (one object keyed by full session id; unknown ids and bad values ar
   "reply": "≤ 160 chars: suggested reply the owner pastes back (they edit it)",
   "evidence": ["what you actually checked: run, script output, source line"]}}
 ```
+
+One `fix.place` per card: the main home; name a second (e.g. platform behind a brain fix) in
+`change`. Asked to judge internal chats too: a verdict overrides the `test` fold.
 
 `wrong` = a false fact, a wrong action, or a missed account-specific answer the data had. `weak` =
 correct but unhelpful (vague, no link, asked for what it could look up, too long). `test` = internal.
