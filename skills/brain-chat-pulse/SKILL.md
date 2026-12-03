@@ -33,7 +33,7 @@ $P render --pass <id> --title "Chat pulse" [--record]   # verdicts → report.ht
 1. **Collect.** Prints its pass id (pass it to every later `show`/`render`, also in sub-agent briefs: a
    second collect must not redirect this review) and one line per conversation, riskiest first (👎, comment, failed run, fallback
    model, script errors, a declining answer, many turns, slow), internal/test accounts last. Zero
-   conversations → say so in one line, `render --record`, stop.
+   conversations → say so in one line, `render --pass <id> --record`, stop.
 2. **Judge** every customer conversation, plus internal ones only when asked. Sub-agents in parallel,
    ~6 conversations each, each writes `<pass>/verdicts/<part>.json` (the pass folder `collect`
    printed: `.replypen/chat-pulse/passes/<id>/`; each pass keeps its own verdicts and report). Per conversation:
@@ -44,7 +44,7 @@ $P render --pass <id> --title "Chat pulse" [--record]   # verdicts → report.ht
 3. **Challenge** each `wrong`/`weak` with a fresh sub-agent that did not write it: is the chat really
    wrong, is the customer confused, is it deliberate, would the fix hurt other customers? It may
    downgrade to `good` or adjust the fix (its file sorts last, e.g. `zz-challenge.json`, and wins).
-4. `render --record` (refuses while a customer conversation lacks a verdict or its transcript:
+4. `render --pass <id> --record` (refuses while a customer conversation lacks a verdict or its transcript:
    judge it, or re-run `collect` for a failed transcript); reply with the report path and ≤5 lines: counts per verdict, the worst case and
    its consequence, the fix places, any product decision the owner must take.
 

@@ -410,11 +410,16 @@ def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | No
             internal = ({d.lower().lstrip("@") for d in args.internal_domain}
                         | {x.lower() for x in args.internal_email + args.internal_user})
             data = collect(rc, window_start(out, now, args.days, args.since), now, internal)
-            pid, n = now.strftime("%Y-%m-%dT%H%M%S"), 1
-            while (out / "passes" / pid).exists():  # a retry never inherits another pass's verdicts
-                n += 1
-                pid = f"{now.strftime('%Y-%m-%dT%H%M%S')}-{n}"
-            (out / "passes" / pid / "verdicts").mkdir(parents=True)
+            (out / "passes").mkdir(exist_ok=True)
+            base, n = now.strftime("%Y-%m-%dT%H%M%S"), 1
+            while True:  # a fresh folder per collect: a retry never inherits another pass's verdicts
+                pid = base if n == 1 else f"{base}-{n}"
+                try:
+                    (out / "passes" / pid).mkdir()  # atomic claim, also against a parallel collect
+                    break
+                except FileExistsError:
+                    n += 1
+            (out / "passes" / pid / "verdicts").mkdir()
             (out / "passes" / pid / "sessions.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
             (out / "latest").write_text(pid)
             print(digest(data) + f"\n\npass {pid}: {out / 'passes' / pid}")
