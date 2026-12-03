@@ -85,13 +85,17 @@ Then re-point prod and follow [docs/migration-host.md](docs/migration-host.md).
 Every installed kit runs code only from a release tag SSH-signed by a key in `ALLOWED_SIGNERS`
 (`scripts/kit_update.py`, mirrored in `install.sh`; `check-release-coherence.sh` keeps them equal). The
 trust anchor is the installed copy, never the fetched release, and there is no env override: GitHub push
-or tag rights alone (a leaked token, a bot account) can no longer run code on brain machines. Pinned
-today: PJ's RSA key `SHA256:yaTYKWwRX2oyKCXbDgfKKY4p6bQDlTmcBVbcye8W7bw` (the pjmuller/skills
-`skills-refresh` pin).
+or tag rights alone (a leaked token, a bot account) can no longer run code on brain machines.
+
+> [!NOTE]
+> **Releasers today: PJ and Alexey.** Either can cut a release; nobody needs to wait for the other.
+> PJ: RSA key `SHA256:yaTYKWwRX2oyKCXbDgfKKY4p6bQDlTmcBVbcye8W7bw` (the pjmuller/skills `skills-refresh` pin).
+> Alexey (`bynov`): ed25519 `SHA256:KWWDtdTvND4Eqmve6z2ORYDYUlz3RpMavXazSsI08SE` at
+> `~/.ssh/replypen_kit_release` (passphrase; an agent asks for it and loads the key into `ssh-agent` briefly).
 
 - **Releaser setup:** either `git config --global gpg.format ssh`, `user.signingkey ~/.ssh/<key>.pub`,
   `tag.gpgSign true`, or (keeps GPG commit signing) `export RP_KIT_SIGNING_KEY=~/.ssh/<key>.pub`, which
-  `refresh-brains.sh` applies to the tag only. It signs with `git tag -s` and verifies the tag against **both**
+  `refresh-brains.sh` applies to the tag only (unset, it uses `~/.ssh/replypen_kit_release.pub` when present). It signs with `git tag -s` and verifies the tag against **both**
   this tree's pin and the releaser's installed kit's (`~/.replypen-brain-skills` on a clean release tag: what
   installed kits run) before publishing; an unverifiable tag is deleted locally and never pushed (the release
   commit is already on main; the error prints the resume commands).
