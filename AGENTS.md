@@ -155,6 +155,8 @@ Only these are first-class:
 - `brain-chat-debug` — one bad chat answer (share/run link, session id): case file, ownership
   decision, replay of the turn on a `dev/*` brain/mirror ref (`rp ask --replay-chat-run` when
   available, raw fallback), compare, widen to other tenants via devloop.
+- `brain-chat-pulse` — a window of real chat conversations (e.g. twice a week): rank by risk, judge each,
+  one HTML for the product owner with verdict + fix place per card; fixes go through `brain-chat-debug`.
 - Mailbox review (was `rp-mailbox-cockpit`) moved to `pjmuller/skills` `mailbox-review-core`; projects carry a copy + a `mailbox-review` wrapper.
 - `rp-health` — stale mirrors and dead-lettered runs.
 - `rp-fleet` — recent fleet and recurring failure patterns.

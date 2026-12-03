@@ -33,6 +33,7 @@ content** — the run agent cannot open it and will hallucinate around the gap.
 | "Does this change work on prod infra?" or "simulate this customer email" | `brain-ask` |
 | Debug one run/thread/session or pasted phone-lab run URL, read full trace, or explain why a draft/action happened | `rp-debug` |
 | Bad chat answer, a share/run link, replay a chat turn after an edit | [`brain-chat-debug`](../brain-chat-debug/SKILL.md) |
+| "How is the chat doing?", review a window of real chat conversations | [`brain-chat-pulse`](../brain-chat-pulse/SKILL.md) |
 | "Is anything broken?" stale mirrors or dead letters | `rp-health` |
 | "What keeps failing?" recent fleet/pattern review | `rp-fleet` |
 | "Why does this work for me but not for a parent/admin?", per-principal visibility or helper coverage | [`scope-check`](../scope-check/SKILL.md) |
