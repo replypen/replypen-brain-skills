@@ -165,6 +165,7 @@ def signals(runs: list[dict], turns: list[dict], fb: dict[str, dict]) -> tuple[l
 
 
 def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
+    now = now.replace(microsecond=0)  # one exclusive cutoff for runs, ratings and transcript turns
     runs = [r for r in rc(["fleet", "runs", "--kind", "chat", "--since", start.isoformat(timespec="seconds"),
                            "--until", now.isoformat(timespec="seconds")]).get("runs") or []
             if not r.get("simulation") and (r.get("session_id") or r.get("thread_id"))]
@@ -187,12 +188,15 @@ def collect(rc: Rc, start: datetime, now: datetime, internal: set[str]) -> dict:
         except RcError as exc:
             raw, error = [], redact(str(exc))[:200]
         in_window = {r["run_id"] for r in srun}
+        got = {t.get("run_id") for t in raw if not t.get("unavailable")}
+        if not error and (lost := in_window - got):
+            error = f"transcript incomplete: {len(lost)} of {len(in_window)} turns missing or unavailable"
         turns = [{"n": i + 1, "run_id": t.get("run_id"), "at": t.get("created_at"),
                   "in_window": t.get("run_id") in in_window, "question": clip(t.get("question")),
                   "answer": clip(t.get("answer")), "form_answer": bool(t.get("is_form_answer")),
                   "feedback": ({"score": fb[t["run_id"]].get("score"), "comment": redact(fb[t["run_id"]].get("comment"))}
                                if t.get("run_id") in fb else None)}
-                 for i, t in enumerate(raw) if not t.get("created_at") or parse_ts(t["created_at"]) <= now]
+                 for i, t in enumerate(raw) if not t.get("created_at") or parse_ts(t["created_at"]) < now]
         flags, rank = signals(srun, [t for t in turns if t["in_window"]], fb)
         return {"session_id": sid, "first_at": srun[0]["created_at"], "last_at": srun[-1]["created_at"],
                 "audience": audience((who.get("email", ""), who.get("user_id", ""), who.get("kind", "")), internal),
@@ -267,8 +271,9 @@ def load_verdicts(out: Path, known: set[str]) -> tuple[dict, list[str]]:
             elif fix is not None and not (isinstance(fix, dict) and fix.get("place", "none") in FIX_PLACES):
                 warnings.append(f"{path.name}: {sid[:8]} fix must be an object, fix.place one of {FIX_PLACES}")
             elif not all(isinstance(v.get(k, ""), str) for k in ("headline", "problem", "reply")) \
-                    or not isinstance(v.get("evidence", []), list):
-                warnings.append(f"{path.name}: {sid[:8]} headline/problem/reply must be text, evidence a list")
+                    or not all(isinstance(fix.get(k, ""), str) for k in ("target", "change") if fix) \
+                    or not (isinstance(v.get("evidence", []), list) and all(isinstance(x, str) for x in v.get("evidence", []))):
+                warnings.append(f"{path.name}: {sid[:8]} headline/problem/reply/fix fields must be text, evidence a list of text")
             else:
                 merged.setdefault(sid, {}).update(v)
     return merged, warnings
@@ -405,8 +410,11 @@ def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | No
             internal = ({d.lower().lstrip("@") for d in args.internal_domain}
                         | {x.lower() for x in args.internal_email + args.internal_user})
             data = collect(rc, window_start(out, now, args.days, args.since), now, internal)
-            pid = now.strftime("%Y-%m-%dT%H%M")
-            (out / "passes" / pid / "verdicts").mkdir(parents=True, exist_ok=True)
+            pid, n = now.strftime("%Y-%m-%dT%H%M%S"), 1
+            while (out / "passes" / pid).exists():  # a retry never inherits another pass's verdicts
+                n += 1
+                pid = f"{now.strftime('%Y-%m-%dT%H%M%S')}-{n}"
+            (out / "passes" / pid / "verdicts").mkdir(parents=True)
             (out / "passes" / pid / "sessions.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
             (out / "latest").write_text(pid)
             print(digest(data) + f"\n\npass {pid}: {out / 'passes' / pid}")
@@ -425,7 +433,10 @@ def main(argv: list[str] | None = None, rc: Rc | None = None, now: datetime | No
                 print(f"{pdir / 'report.html'}\nerror: not recorded, customer conversations unreviewed: "
                       f"{', '.join(missing)} (judge them, or re-run collect for a failed transcript)", file=sys.stderr)
                 return 1
-            (out / "ledger.json").write_text(json.dumps({"last_pass_until": data["until"]}))
+            ledger = out / "ledger.json"
+            last = json.loads(ledger.read_text()).get("last_pass_until") if ledger.exists() else None
+            if not last or parse_ts(data["until"]) > parse_ts(last):  # an older pass never re-opens a window
+                ledger.write_text(json.dumps({"last_pass_until": data["until"]}))
         judged = sum(1 for x in data["sessions"] if x["session_id"] in verdicts)
         print(f"{pdir / 'report.html'}\n{judged}/{len(data['sessions'])} judged"
               + (" · window recorded" if args.record else ""))

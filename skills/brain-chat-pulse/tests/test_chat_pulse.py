@@ -27,7 +27,7 @@ def fake_rc(calls):
              {"run_id": "r2", "question": "still?", "answer": "I can’t share that."},
              {"run_id": "r9", "question": "after cutoff", "answer": "x", "created_at": "2026-12-03T13:00:00Z"}],
         S2: [{"run_id": "r3", "question": "price?", "answer": "$10"}],
-        S3: [{"run_id": "r4", "question": "TEST hello", "answer": "hi"}],
+        S3: [{"run_id": "r4", "question": "TEST hello", "answer": "hi", "unavailable": True}],
     }
     emails = {"r0": "jane@customer.com", "r1": "jane@customer.com", "r3": None, "r4": "will@team.io"}
 
@@ -79,6 +79,7 @@ def test_collect_groups_ranks_and_redacts(tmp_path):
     assert cp.audience(("x@team.io", "", ""), {"team.io"})
     assert cp.audience(("", "", "dashboard_member"), set()) == "internal" == "internal"
     assert data["sessions"][2]["audience"] == "internal"
+    assert "incomplete" in data["sessions"][2]["transcript_error"] and not data["sessions"][0]["transcript_error"]
     assert (tmp_path / ".gitignore").read_text() == "*\n"
     assert any(a[:2] == ["fleet", "runs"] and "--until" in a for a in calls)
 
@@ -96,6 +97,8 @@ def test_render_merges_verdicts_escapes_and_records(tmp_path, capsys):
     pdir = tmp_path / "passes" / (tmp_path / "latest").read_text()
     (pdir / "verdicts" / "b.json").write_text("[]")
     (pdir / "verdicts" / "c.json").write_text(json.dumps({S2: {"verdict": "good", "fix": "brain"}}))
+    (pdir / "verdicts" / "c2.json").write_text(json.dumps({S2: {"verdict": "good", "evidence": [123],
+                                                               "fix": {"place": "brain", "target": 1}}}))
     (pdir / "verdicts" / "a.json").write_text(json.dumps({
         S1: {"verdict": "wrong", "headline": "<b>Missed the empty backup</b>", "problem": "p",
              "fix": {"place": "brain", "target": "skills/x.md", "change": "add rule"}},
@@ -121,3 +124,16 @@ def test_show_by_prefix(tmp_path, capsys):
     assert cp.main(["show", "22222222", "--out", str(tmp_path)]) == 0
     assert "price?" in capsys.readouterr().out
     assert cp.main(["show", "nope", "--out", str(tmp_path)]) == 1
+
+
+def test_retry_gets_own_pass_and_old_pass_never_rewinds_ledger(tmp_path):
+    collected(tmp_path)
+    first = (tmp_path / "latest").read_text()
+    collected(tmp_path)
+    second = (tmp_path / "latest").read_text()
+    assert first != second and not list((tmp_path / "passes" / second / "verdicts").iterdir())
+    (tmp_path / "ledger.json").write_text(json.dumps({"last_pass_until": "2027-01-01T00:00:00+00:00"}))
+    (tmp_path / "passes" / first / "verdicts" / "v.json").write_text(json.dumps(
+        {S1: {"verdict": "good"}, S2: {"verdict": "good"}}))
+    assert cp.main(["render", "--out", str(tmp_path), "--pass", first, "--record"], now=NOW) == 0
+    assert "2027-01-01" in (tmp_path / "ledger.json").read_text()

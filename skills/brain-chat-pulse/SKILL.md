@@ -26,11 +26,12 @@ description: "Take the pulse of a project's real in-app chat conversations over 
 ```bash
 P="uv run --no-project python .agents/skills/brain-chat-pulse/scripts/chat_pulse.py"
 $P collect --internal-domain example.com      # new pass; window: since the last recorded pass, else 7 days (max 31)
-$P show <id8>                                 # one conversation as Markdown (sub-agents read this)
-$P render --title "Chat pulse" [--record]     # verdicts → report.html; --record closes the window
+$P show <id8> --pass <id>                     # one conversation as Markdown (sub-agents read this)
+$P render --pass <id> --title "Chat pulse" [--record]   # verdicts → report.html; --record closes the window
 ```
 
-1. **Collect.** Prints one line per conversation, riskiest first (👎, comment, failed run, fallback
+1. **Collect.** Prints its pass id (pass it to every later `show`/`render`, also in sub-agent briefs: a
+   second collect must not redirect this review) and one line per conversation, riskiest first (👎, comment, failed run, fallback
    model, script errors, a declining answer, many turns, slow), internal/test accounts last. Zero
    conversations → say so in one line, `render --record`, stop.
 2. **Judge** every customer conversation, plus internal ones only when asked. Sub-agents in parallel,
