@@ -260,8 +260,10 @@ if [ -n "$RELEASE" ]; then
       echo "error: remote tag v$NEW appeared during release; refusing to replace it" >&2
       exit 1
     fi
-    # RP_KIT_SIGNING_KEY scopes SSH signing to this tag (a releaser who GPG-signs commits keeps that config).
-    SIGN=(); [ -z "${RP_KIT_SIGNING_KEY:-}" ] || SIGN=(-c gpg.format=ssh -c "user.signingkey=$RP_KIT_SIGNING_KEY")
+    # RP_KIT_SIGNING_KEY scopes SSH signing to this tag (a releaser who GPG-signs commits keeps that config);
+    # unset, the dedicated release key from RELEASING.md ("Adding a releaser") is used when present.
+    KEY="${RP_KIT_SIGNING_KEY:-}"; [ -n "$KEY" ] || [ ! -f "$HOME/.ssh/replypen_kit_release.pub" ] || KEY="$HOME/.ssh/replypen_kit_release.pub"
+    SIGN=(); [ -z "$KEY" ] || SIGN=(-c gpg.format=ssh -c "user.signingkey=$KEY")
     run git -C "$ROOT" ${SIGN[@]+"${SIGN[@]}"} tag -s -m "v$NEW" "v$NEW"   # signed: installed kits run only pinned-key tags
     # Every installed kit refuses a tag its pin rejects (scripts/kit_update.py verify_tag): never publish one.
     # Installed kits verify with the pin of the release they run, not this tree's: check this tree's pin and this
