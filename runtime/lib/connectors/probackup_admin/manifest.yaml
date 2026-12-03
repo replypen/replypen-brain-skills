@@ -19,8 +19,12 @@ read_endpoints:
   # The ONLY GETs the broker forwards: the admin API has legacy mutating GETs
   # (/backups/v1/emails/{email}/update), and reviewed staff runs keep this connector. Never a route that
   # returns a credential (google_token_json / google_decode / api_token hand out third-party bearers).
+  # One scoped exception: payment_update_link returns a pure HMAC link that only opens a Stripe
+  # card-setup page for that one account (no read, no login). The brain's payment_update_link.py
+  # hands it out only to a requester verified against the account (password_reset_link stays out).
   get:
     - /backups/v1/emails/*/context_dump
+    - /backups/v1/emails/*/payment_update_link
     - /backups/v1/emails/*/users
     - /backups/v1/users/*/context_dump
     - /oauth/v1/platforms/*/backups/*/dump
