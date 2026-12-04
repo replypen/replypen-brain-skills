@@ -22,13 +22,13 @@ flowchart LR
 ```
 
 > [!IMPORTANT]
-> **The site is the only source of facts.** Hours, addresses and links come from the site's data file, FAQ answers
+> **The site is the only source of facts**, for this chat and for the tenant's mail/phone runs too: [public-knowledge.md](public-knowledge.md). Hours, addresses and links come from the site's data file, FAQ answers
 > from the site's FAQ page. A new answer for the chat therefore also lands on the page, and the tenant approves it on
 > the preview like any edit. The chat never knows more than the site.
 >
 > A public project cannot read the tenant profile, connections or another brain: the host refuses public tokens
-> as soon as any of those exist. So "share facts with the main brain" means: both read the site, or you fix drift
-> by hand. Build a drift check only once several tenants feel the drift.
+> as soon as any of those exist. So the main project shares facts the other way round: its tenant reads the same
+> bundle as a tenant KB, and public facts move out of the profile ([public-knowledge.md](public-knowledge.md)).
 
 ## Who owns what
 

@@ -15,6 +15,7 @@ flowchart LR
 | Provision (repo, deploy, mirror) | [SKILL.md](SKILL.md) (`kickstart_site.py`), customer staff: [§ Self-service](SKILL.md#self-service-customer-team-members-own-logins) |
 | Build, look, preview inside a site repo | global skill [`website-dev`](https://github.com/replypen/replypen-skills/tree/main/skills/website-dev) + the site's `AGENTS.md` ([what belongs there](../../docs/website-context.md)) |
 | Website chat (anonymous FAQ assistant answering from the site's pages) | [chat.md](chat.md) + drop-in files in [chat/](chat/) |
+| Public knowledge: the site is the one copy of public facts, read by the website chat and the tenant's mail/phone runs | [public-knowledge.md](public-knowledge.md) |
 | Findability report | global skill [`findability-score`](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score) |
 | ReplyPen operator, once per customer (Cloudflare account, deploy tokens, SaaS zone, widget) | ReplyPen-internal tenant-sites playbook; customers ask ReplyPen, see [§ One-time setup](SKILL.md#one-time-setup-replypen-once-per-customer) |
 
