@@ -75,8 +75,8 @@ Files in [chat/](chat/) are drop-in. Copy them, don't fork logic per site; impro
    ```
 
    - Origins are comma-separated and exact; the preview host is printed by the deploy job ("Preview URL").
-   - Add **no** handover action, connection or tenant: any of them cuts public tokens, and an e-mail handover
-     invites personal data.
+   - Add **no** connection, tenant or code-running action: any of them cuts public tokens. The one allowed action
+     is the host-run e-mail handover (below).
    - The site host must be on the fleet Turnstile widget: the contact form already needs this, else
      `turnstile_domain.sh`.
 3. **Brain:**
@@ -91,6 +91,30 @@ Files in [chat/](chat/) are drop-in. Copy them, don't fork logic per site; impro
      layout after the footer
    - `chat/chat.css` → append to the stylesheet and set `--rp-chat-bg`
    - In `_headers`, add `https://app.replypen.com` to `script-src`, `connect-src` and `frame-src`.
+
+## Handover to the tenant's inbox (optional, Gmail only today)
+
+When the site does not answer, or the visitor wants a person, the chat offers to pass the question on. On the
+visitor's confirmation ReplyPen files it in the tenant's own inbox, From "Website visitor (unverified)" <the
+address they typed>, with a staff note above it. Staff press Reply as usual, and ReplyPen never drafts on that
+thread. Mechanics and limits: replypen `chat/handover.md`.
+
+```bash
+# operator: the tenant's mailbox lives in the main project; bind this public project to exactly that tenant
+rp --project $P project settings behavior set handover.via_project=<main project> handover.via_tenant=<t> \
+  handover.mailbox=<that tenant's mailbox slug>           # rp --project <main> --tenant <t> project mailbox ls
+rp --project $P project action-settings set actions_enabled=true action_mode=hosted action_autonomy_max=human
+```
+
+- **Brain:** a `runtime: host` action with `customer_email` `format: email`, `subject`, `question` and
+  `staff_context` (`audience: staff`). Copy `actions/hand_over_to_practice/` from `dentai-de-kies-public` and adapt
+  the wording. `AGENTS.md` adds a "Hand over" section (ask once for the reply address, the card is the consent,
+  once per conversation) and may ask for an e-mail address only for this.
+- **Test without a customer's inbox:** point `via_tenant` + `mailbox` at a test tenant's Gmail first, run one real
+  handover in the widget (confirm the card by coordinates), check the mail + note, then point it back. On the real
+  inbox, checking that the chat offers the handover is enough: decline the card.
+- **Outlook and IMAP inboxes** cannot receive a handover yet (the provider needs `InboundInserter` +
+  `NoteInjector`).
 
 ## Verify
 
