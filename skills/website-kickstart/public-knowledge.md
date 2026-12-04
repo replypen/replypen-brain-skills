@@ -29,6 +29,11 @@ flowchart LR
   first De Kies check found one fact only in the profile and one link different in each.
 - **Keep a field in the profile when a playbook or script branches on it** (a fee amount the late-cancel script
   computes, an urgency number the urgency flow quotes). Behaviour is data in the profile; prose is on the site.
+  When such a value is also public and visitors ask for it, show it on the site too, as a data-file value whose
+  comment names the profile key ("also in `latecancel_amount`: change both"). That is the one allowed copy.
+- **Find the gaps once per tenant:** list the profile keys a visitor could ask about (contact, hours, access,
+  emergency, fees, new patients) and check each against the site. Internal leniency (a first cancellation free,
+  exceptions staff apply) stays internal.
 - **The website wins for public facts.** When the site and the profile disagree, fix the profile; edit the site
   only with the tenant's OK on the preview.
 - **Order for a move:**
