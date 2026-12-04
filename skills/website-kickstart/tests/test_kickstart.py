@@ -371,23 +371,26 @@ class KickstartTest(unittest.TestCase):
         self.assertIn("deploy run  https://github.com/dentai-org/site-test/actions/runs/", out)
         self.assertIn("Pas op de website", out)
 
-    def test_kampadmin_sites_get_the_fixed_credit_line_and_others_do_not(self):
+    def test_kampadmin_and_dentai_sites_get_their_own_fixed_credit_line(self):
         code, out, _ = self.kick("kampadmin", project="kampadmin-support")
         self.assertEqual(code, 0, out)
         files = self.world.repos["kampadmin/site-test"]["files"]
-        self.assertIn(ks.made_by.HTML, files["_includes/made-by.html"])
-        self.assertEqual(files["assets/made-by.css"], ks.made_by.CSS)
+        ka = ks.made_by.line_for("kampadmin")
+        self.assertIn(ka.html, files["_includes/made-by.html"])
+        self.assertEqual(files["assets/made-by.css"], ka.css)
         self.assertIn('{% include "made-by.html" %}', files["_layouts/default.html"])
         self.assertIn(ks.made_by.LINK + "\n</head>", files["_layouts/default.html"])
-        self.assertIn(ks.made_by.MARKER, files["build.sh"])
+        self.assertIn(ka.marker, files["build.sh"])
         self.assertIn("## KampAdmin-regel", files["AGENTS.md"])
 
         self.world, self.tmp = World(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        code, out, _ = self.kick()  # dentai: another ReplyPen project, no KampAdmin credit
+        code, out, _ = self.kick()  # dentai: DentAI's own line, nothing of KampAdmin's
         self.assertEqual(code, 0, out)
-        self.assertFalse(any("made-by" in rel or "made-by" in text
-                             for rel, text in self.world.repos["dentai-org/site-test"]["files"].items()))
+        files = self.world.repos["dentai-org/site-test"]["files"]
+        self.assertIn("Gemaakt met ❤ door", files["_includes/made-by.html"])
+        self.assertIn("# DentAI-regel", files["build.sh"])
+        self.assertFalse(any("KampAdmin" in text for text in files.values()))
 
     # ---- self-service: a colleague's own gh + rp logins, no operator token on the machine ----
 
