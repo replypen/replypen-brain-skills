@@ -1,0 +1,16 @@
+{%- comment -%}
+  Website chat launcher (kit: website-kickstart/chat/). Copy to _includes/chat.html, include it in the layout after
+  the footer ({% include "chat.html" %}), and fill the data attributes + the three texts in the site's language.
+  data-project = the flat public ReplyPen project; data-brand = the site's main colour; data-name = panel header.
+  Credit line: the wrapper's house rule (e.g. "Powered by DentAI" → dentai.be); drop the <a> when none.
+  .rp-chat-down shows only when the chat fails: the site's own phone/e-mail, from its data file.
+{%- endcomment -%}
+<div id="rp-chat" class="rp-chat" data-project="PROJECT" data-brand="#193669" data-name="Digital assistant" data-locale="en">
+  <button type="button" class="rp-chat-btn" aria-label="Ask our digital assistant a question">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Ask a question</span>
+  </button>
+  <a class="rp-chat-credit" href="https://www.example.com/" target="_blank" rel="noopener">Powered by Example</a>
+  <p class="rp-chat-down" role="status">Chat is unavailable right now. Call <a href="tel:{{ site.phone_e164 }}">{{ site.phone }}</a> or e-mail <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+</div>
+<script src="/assets/chat.js?v=1" defer></script>

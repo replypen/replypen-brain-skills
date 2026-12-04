@@ -14,6 +14,7 @@ flowchart LR
 |---|---|
 | Provision (repo, deploy, mirror) | [SKILL.md](SKILL.md) (`kickstart_site.py`), customer staff: [§ Self-service](SKILL.md#self-service-customer-team-members-own-logins) |
 | Build, look, preview inside a site repo | global skill [`website-dev`](https://github.com/replypen/replypen-skills/tree/main/skills/website-dev) + the site's `AGENTS.md` ([what belongs there](../../docs/website-context.md)) |
+| Website chat (anonymous FAQ assistant answering from the site's pages) | [chat.md](chat.md) + drop-in files in [chat/](chat/) |
 | Findability report | global skill [`findability-score`](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score) |
 | ReplyPen operator, once per customer (Cloudflare account, deploy tokens, SaaS zone, widget) | ReplyPen-internal tenant-sites playbook; customers ask ReplyPen, see [§ One-time setup](SKILL.md#one-time-setup-replypen-once-per-customer) |
 
@@ -31,6 +32,7 @@ A company wrapper holds only these, plus its house rules and prices:
 | Tenant slug source | where `T` and the tenant's current site URL come from |
 | Embeds | the SaaS's booking/agenda/registration include, its demo mode, its `shoot.py --hook` file |
 | House rules | credit line, favicon, link targets, password gate, wording rules |
+| Website chat | domain rules for the brain (e.g. no medical advice), chat credit line, golden-questions file ([chat.md](chat.md)) |
 | Domain path | [A: CNAME](#a-tenant-keeps-its-dns-cname-default) or [B: we run the zone](#b-we-run-the-tenants-dns-zone) |
 
 ## 1. Zoom in on a tenant
