@@ -7,6 +7,10 @@ It is ReplyPen's anonymous public chat (replypen `chat/widget.md` §"Anonymous p
 project per site. Your company wrapper adds the domain rules (medical, child data, …), the credit line and its
 golden questions.
 
+The public posture is text only and one conversation: no "+" (no photos, files or page screenshot), no history or
+New; reopening within a day shows the visitor's last conversation, later it starts fresh. Nothing to configure.
+`data-rc-uploads="on"` on the loader tag brings the "+" back; the brain still never assesses a photo.
+
 First live use: DentAI De Kies (`dentai-de-kies-public`, `dentai-org/site-de-kies`). Earlier: ProBackup
 (`pro-backup-public`, an Astro site with a help-center bundle).
 
@@ -110,8 +114,6 @@ Files in [chat/](chat/) are drop-in. Copy them, don't fork logic per site; impro
 
 ## Limits (not built)
 
-- **Uploads stay on:** public chat has no switch for photo/file uploads, so the brain is told never to assess a
-  photo.
 - **No widget-level credit option:** the site's own launcher carries the "Powered by" link.
 - **Page changes reload the page:** a static site does a full load and the chat reopens. Turbo Drive on the site
   would make it seamless, but it costs Turnstile/script re-init care; it is not worth it on a light site.
