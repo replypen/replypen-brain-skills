@@ -11,7 +11,6 @@ inventory. It needs the host app's source checkout and a local dev instance; it 
 
 Output: a provisional inventory in the brain's operator-only `_internal/ui-guidance/` (excluded from runs)
 until the project's guidance format is live; the brain then documents **ids and workflows**, never CSS.
-Worked example (KampAdmin, Avo/Rails): `replypen-brain-kampadmin-support/_internal/ui-guidance/`.
 
 ## 1. Help center first: what users already needed pointing to
 

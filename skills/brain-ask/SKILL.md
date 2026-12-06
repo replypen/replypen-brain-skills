@@ -67,7 +67,7 @@ only a reply that never arrived.
 the new run with a digest of the prior turns' *command labels* ("ran: search_patient …; outcome:
 Draft+Note") — never the sender's words, the offered options, or the previous draft. Prompt-mode runs
 also never open the thread-coherence / sender-history prompt sections; those need a real ingested mailbox
-thread. Consequences seen in prod: a bare follow-up ("Doe maar 21 september om 15u05") arrives with *no*
+thread. Consequences seen in prod: a bare follow-up ("Monday 21 September at 3:05 pm works") arrives with *no*
 thread context, and the grounding step may fill the vacuum with a journal file from an unrelated
 earlier run — same-evening test runs about the same patient are the classic trap — silently steering
 intent.
@@ -77,14 +77,14 @@ would, with the new reply on top:
 
 ```bash
 rp ask "$(cat <<'MAIL'
-Doe maar 21 september 2026 om 15u05. Mvg, Thomas
+Monday 21 September at 3:05 pm works. Thanks, Sam
 
-> Op ma 31 aug schreef Team De Kies:
-> Beste Thomas, voor een vulling bij Mia kan je kiezen uit: 1) ma 21 sep 15u05 …
->> Op ma 31 aug schreef Thomas Bollen:
->> Ik zou graag een vulling laten doen bij Mia …
+> On Mon 31 Aug, Acme Support wrote:
+> Hi Sam, for the filling with Mia you can choose: 1) Mon 21 Sep 3:05 pm …
+>> On Mon 31 Aug, Sam Doe wrote:
+>> I would like to book a filling with Mia …
 MAIL
-)" --subject "Re: Afspraak vulling"
+)" --subject "Re: Appointment filling"
 ```
 
 Use `--session` only for *investigation* continuity (which scripts already ran), never for thread

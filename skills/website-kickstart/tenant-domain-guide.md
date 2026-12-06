@@ -18,9 +18,9 @@ certificate; your old website is then no longer online.
 
 <details><summary>For whoever builds the site</summary>
 
-- First `rp --project <p> --tenant <t> project site domain add www.<domain>` (prepares the hostname),
-  then send this guide, then rerun `add` until `live: true`; then `url:` in `_data/site.yml`.
-- The bare domain can't point at us directly: that needs Cloudflare Enterprise (apex proxying).
+- Order and commands: [playbook.md § A](playbook.md#a-tenant-keeps-its-dns-cname-default) (run `domain add`
+  first, it prints `<target>`). The bare domain can't point at us directly (apex proxying needs Cloudflare
+  Enterprise), hence the forwarding.
 - Until the certificate is issued (HTTP validation, starts only after the CNAME) `www` can briefly show a
   certificate error: switch outside peak hours.
 </details>

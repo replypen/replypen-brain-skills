@@ -3,16 +3,12 @@
 A visitor asks practical questions on a tenant's public site. The chat answers **only from that site's own
 pages**, links the page, and otherwise sends the visitor to the organisation's phone or e-mail.
 
-It is ReplyPen's anonymous public chat (replypen `chat/widget.md` §"Anonymous public website chat"), one flat
-project per site. Your company wrapper adds the domain rules (medical, child data, …), the credit line and its
-golden questions.
+It is ReplyPen's anonymous public chat (replypen `.agents/skills/chat/widget.md` § "Anonymous public website
+chat"), one flat project per site. Your company wrapper adds the domain rules (medical, child data, …), the credit
+line and its golden questions.
 
-The public posture is text only and one conversation: no "+" (no photos, files or page screenshot), no history or
-New; reopening within a day shows the visitor's last conversation, later it starts fresh. Nothing to configure.
+The public posture is text only and one conversation (no "+", no history or New); nothing to configure.
 `data-rc-uploads="on"` on the loader tag brings the "+" back; the brain still never assesses a photo.
-
-First live use: DentAI De Kies (`dentai-de-kies-public`, `dentai-org/site-de-kies`). Earlier: ProBackup
-(`pro-backup-public`, an Astro site with a help-center bundle).
 
 ```mermaid
 flowchart LR
@@ -22,13 +18,13 @@ flowchart LR
 ```
 
 > [!IMPORTANT]
-> **The site is the only source of facts**, for this chat and for the tenant's mail/phone runs too: [public-knowledge.md](public-knowledge.md). Hours, addresses and links come from the site's data file, FAQ answers
-> from the site's FAQ page. A new answer for the chat therefore also lands on the page, and the tenant approves it on
-> the preview like any edit. The chat never knows more than the site.
+> **The site is the only source of facts** (home: [public-knowledge.md](public-knowledge.md)). A new answer for
+> the chat therefore lands on a page first, approved by the tenant on the preview like any edit. The chat never
+> knows more than the site.
 >
 > A public project cannot read the tenant profile, connections or another brain: the host refuses public tokens
-> as soon as any of those exist. So the main project shares facts the other way round: its tenant reads the same
-> bundle as a tenant KB, and public facts move out of the profile ([public-knowledge.md](public-knowledge.md)).
+> as soon as any of those exist. The main project shares facts the other way round: its tenant reads the same
+> bundle as a tenant KB.
 
 ## Who owns what
 
@@ -97,7 +93,7 @@ Files in [chat/](chat/) are drop-in. Copy them, don't fork logic per site; impro
 When the site does not answer, or the visitor wants a person, the chat offers to pass the question on. On the
 visitor's confirmation ReplyPen files it in the tenant's own inbox, From "Website visitor (unverified)" <the
 address they typed>, with a staff note above it. Staff press Reply as usual, and ReplyPen never drafts on that
-thread. Mechanics and limits: replypen `chat/handover.md`.
+thread. Mechanics and limits: replypen `.agents/skills/chat/handover.md`.
 
 ```bash
 # operator: the tenant's mailbox lives in the main project; bind this public project to exactly that tenant

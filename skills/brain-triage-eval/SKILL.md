@@ -8,7 +8,7 @@ description: "Prove a triage change before it ships: keep a linted corpus of syn
 Triage is the cheap gate before the main agent: it decides whether a mail is worth a run. Its wording
 lives in two places that compose into one prompt: the scoped **triage policy** (`rp project triage
 policy get`, editable by the owner) and every brain doc tagged `include_in: [triage]` (by convention
-`triage.md`). Edit either and you can lose a patient mail silently. This skill makes that measurable.
+`triage.md`). Edit either and you can lose a customer mail silently. This skill makes that measurable.
 
 Keep **one** home per scope. A project with a brain puts its triage rules in `triage.md` and leaves
 the project policy empty; the policy stays the home for brain-less projects and for tenant- or
@@ -21,16 +21,15 @@ mailbox-specific rules (the triage step reads only the project brain, never a te
 # from the brain checkout (project comes from .replypen.toml)
 git push origin HEAD:dev/shorter-triage            # the candidate wording
 rp project triage eval --brain-ref dev/shorter-triage --baseline HEAD --repeat 2
-rp project triage eval --only akkoord-op-voorgesteld-moment,bedankt-na-sociale-afsluiting   # a subset
-rp --tenant <slug> project triage eval              # tenant policy, rules and persona language
+rp project triage eval --only accepts-proposed-slot,thanks-after-social-close   # a subset
+rp --tenant <slug> project triage eval              # tenant policy, rules and persona language (--mailbox <id> likewise)
 rp project triage eval -o json                      # raw attempts + provenance
 ```
 
-What runs, server-side: the real prefilter (live hard rules), the live policy text, the triage docs
-**of `--brain-ref`**, persona language, the email-type gate and the project's model. Cases come from
-`--cases-ref` (default `HEAD`, the synced main); `--baseline` pins the candidate to the baseline's
-exact cases commit, so a branch can never grade itself against its own edited answer key. Nothing is
-ingested, drafted, sent or executed; each case costs one cheap model call per `--repeat`.
+What runs server-side and what it costs: `rp project triage eval --help`. Only the triage docs come
+from `--brain-ref`; policy, rules and persona are live. `--baseline` grades both refs on the
+baseline's exact cases commit, so a branch can never grade itself against its own edited answer key.
+Nothing is ingested, drafted, sent or executed.
 
 Read the output worst first: **false_skip** (a mail that needed work was dropped) > **flaky** (repeats
 disagree) > **failed_open** (classifier error, not a judgment) > **extra_process** (a needless draft a
@@ -45,42 +44,41 @@ with [`brain-simulate`](../brain-simulate/SKILL.md) or a real `rp ask --simulati
 ## Case format
 
 One file per case in `_internal/triage/cases/<id>.md` (run-hidden: `/_internal/` must be in
-`.replypenignore`, or a run could read the answer key).
+`.replypenignore`, or a run could read the answer key). The full schema (allowed keys, caps,
+optional `expect.archive`, message `to`) is the linter: `local-brain-work/scripts/triage_cases.py`.
 
 ```markdown
 ---
-id: akkoord-op-voorgesteld-moment          # = file name, [a-z0-9-]
-subject: "Re: Herinnering afspraak"        # the thread subject
+id: accepts-proposed-slot                  # = file name, [a-z0-9-]
+subject: "Re: Appointment reminder"        # the thread subject
 status: proposed                           # proposed | approved (owner sign-off; see Labels and review)
 expect: {process: true, needs_action: true, needs_patient_text: true}
-why: "The practice proposed a slot and asked to confirm; the acceptance still has to be booked."
+why: "We proposed a slot and asked to confirm; the acceptance still has to be booked."
 tags: [acceptance, same-last-text]
-# channel: whatsapp                        # optional: the thread's source channel (conversation, whatsapp, ticket, …); omit for email
-# follow_up_from: m4                       # optional: first message of the current turn on an already-handled thread (follow-up check)
+# channel: whatsapp                        # optional: source channel (conversation, whatsapp, ticket, …); omit for email
+# follow_up_from: m4                       # optional: first message of the current turn on an already-handled thread
 messages:                                  # oldest first; the LAST one is the current turn (inbound)
-  - {id: m1, direction: outbound, from: "Praktijk <info@praktijk.example>", date: 2026-10-06T11:40:00+02:00}
+  - {id: m1, direction: outbound, from: "Office <info@office.example>", date: 2026-10-06T11:40:00+02:00}
   - id: m2
     direction: inbound
-    from: "An Vermeulen <an@example.com>"
+    from: "Alex Example <alex@example.com>"
     date: 2026-10-06T12:05:00+02:00
     headers: {auto-submitted: auto-replied}  # optional, lowercase names, as the provider stores them
     attachments: [media]                     # optional: media | calendar | document
-    html: true                               # optional: the body section is the HTML part
-    spam: true                               # optional, inbound only
 ---
 
 ## m1
 
-Mogen we de afspraak naar dinsdag 14/10 om 16:00 verplaatsen?
+Could we move your appointment to Tuesday 14/10 at 16:00?
 
 ## m2
 
-Bedankt, akkoord!
+Thanks, fine by me!
 ```
 
-- `process` must equal `needs_action OR needs_patient_text`. Keep the two apart: an acceptance of a
-  proposed slot needs an action even when no extra text to the patient is owed; a first "duidelijk,
-  bedankt" may need only text.
+- `process` must equal `needs_action OR needs_patient_text` (`needs_patient_text` = text owed to the
+  sender, whatever the project's domain). Keep the two apart: an acceptance of a proposed slot needs
+  an action even when no extra text is owed; a first "clear, thanks" may need only text.
 - A chat case (`channel: conversation|whatsapp|sms|…`) gets the host's live-chat rules (openers with no
   question of their own are skipped; the next message is). Pair each opener with its real-question
   sibling, plus an email control with the same text.
@@ -100,15 +98,14 @@ Bedankt, akkoord!
 
 ## Lint
 
-`brain_hygiene.py` (the pre-push gate) runs the `triage-cases` rule whenever a case changes; by hand:
+`brain_hygiene.py` (the managed pre-commit and pre-push gates) runs the `triage-cases` rule whenever
+a case changes; by hand, from the brain checkout:
 
 ```bash
-uv run --no-project --with pyyaml python "$KIT/skills/local-brain-work/scripts/triage_cases.py"
+uv run --no-project --with pyyaml python .agents/skills/local-brain-work/scripts/triage_cases.py
 ```
 
-It mirrors the host parser exactly (unknown fields, ids, RFC 3339 dates in order, last message
-inbound, one `## <id>` section per message, `expect` consistency, caps). The host refuses the whole
-corpus when one file is invalid.
+It mirrors the host parser; the host refuses the **whole** corpus when one file is invalid.
 
 ## Labels and review
 

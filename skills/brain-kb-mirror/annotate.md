@@ -17,8 +17,8 @@ M describe-todo <name> --batch-dir /tmp/kbm-<name>   # batch-001.jsonl ...: {"sh
    `batch-NNN.out.jsonl`.
 3. Spot-check 3–5 rows per batch against the image (literal labels, no invented steps). Re-run tiny or
    `UNREADABLE` rows yourself with the `original` path (full resolution, when present) or a crop.
-4. `M describe-apply <name> /tmp/kbm-<name>/*.out.jsonl` rejects the whole merge unless every assigned sha is
-   answered exactly once with its assigned path, single-line, no markdown, ≤50 words; then re-renders.
+4. `M describe-apply <name> /tmp/kbm-<name>/*.out.jsonl` merges all or nothing (one bad row rejects the batch
+   set; the error names it), then re-renders offline.
 
 ## Worker prompt
 
@@ -45,9 +45,9 @@ Every sha in the input exactly once. Write the file, then reply only "done <coun
 ## Video summaries + chapters (prompt `s1`)
 
 Same protocol, keyed by video id: `M video-todo <name> --batch-dir /tmp/kbm-<name>-video` → one cheapest-model
-worker per batch → `M video-apply <name> /tmp/kbm-<name>-video/*.out.jsonl`. The apply step snaps every chapter
-onto the nearest transcript segment start (≤10 s away, inside the video) and rejects the merge otherwise; long
-videos (≥5 min) need 3–8 chapters. Spot-check a few summaries against their transcript before applying.
+worker per batch → `M video-apply <name> /tmp/kbm-<name>-video/*.out.jsonl` (snaps chapters onto transcript
+segment starts, all or nothing; limits: `SNAP_TOLERANCE_S`, `LONG_VIDEO_S` in the script). Spot-check a few
+summaries against their transcript before applying.
 
 Replace `<LANGUAGE>` with `annotation_language` and `<LEAD>` with the profile's proposal phrase in that
 language (nl: `Stel deze video voor wanneer`, en: `Propose this video when`).

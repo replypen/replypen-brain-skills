@@ -1,9 +1,9 @@
 # brain-grounding-intake: files and contracts
 
 One output directory per intake: `$OUT = .replypen/grounding-intake/<date>/`. Python writes the
-evidence tier, you write four small things, `validate.py` assembles `intake.json`, `render.py`
-turns it into `report.html`. Both halves of the evidence are optional on their own (a project can
-have a database and no readable code, or the reverse) but at least one must be there.
+evidence tier, you write four small things, `validate.py` (rules in `scripts/validate.py`)
+assembles `intake.json`, `render.py` turns it into `report.html`. Code or database may be absent,
+not both.
 
 Locators, everywhere a file asks for one:
 
@@ -18,7 +18,7 @@ Locators, everywhere a file asks for one:
 | File | Tier | Content |
 |---|---|---|
 | `context.md` | read whole | what a production run receives before it reads anything: the database descriptions (`rp project database ls`), the source mirrors and their description lines (`rp project repo ls`), the brain's file list with line counts. The agent's chair, written down |
-| `scan.md` | read whole (≤ 300 lines) | per repo and per app root: framework guesses with the marker that proved them, then one block per area (entry · routes · config · models · mail · jobs · integrations · migrations · tests) listing ≤ 12 candidate paths with line counts; the mapping `<name> → <local path>`; extension tally per top-level dir; the table mapping summary when a schema was present |
+| `scan.md` | read whole | per repo and per app root: framework guesses with the marker that proved them, then one block per area (entry · routes · config · models · mail · jobs · integrations · migrations · tests) listing ≤ 12 candidate paths with line counts; the mapping `<name> → <local path>`; extension tally per top-level dir; the table mapping summary when a schema was present |
 | `scan.json` | drill by key | the same, machine-shaped: `repos[]{name, root, mode: local|listing, files, apps[]{root, frameworks[]{name, marker}, areas{<area>: [{path, lines}]}, deps[]}}` plus `tables[]` |
 | `tables.tsv` | read whole | only when a schema was present (or `--tables FILE`): `table \t model_files \t mentions \t guess`; `model_files` = files declaring that table, `mentions` = files in model/migration areas containing the bare word, `guess` = a model file whose class name matches the table. Unmatched tables are listed last |
 | `schema.md` | read whole | header (engine, version, database, table/column/FK counts, tenant candidates, tables lacking the tenant column), then one line per base table sorted by rows: `name · rows (exact when counted) · MB · role · tenant column · flags`; then views, the query budget and the skipped list |
@@ -36,12 +36,12 @@ columns, all `*_id`) · `lookup` (at most 200 rows) · `core`. Flags: `soft-dele
 
 ## You write (judgement)
 
-### `proposal/` — the brain files, as they should read after this intake
+### `proposal/`: the brain files after this intake
 
-The tree mirrors the brain: `proposal/codebase/INDEX.md` plus `proposal/codebase/<area>.md` for
-the code map, `proposal/databases/<db>.md` for the data map. First intake: write them. Later
-intake: copy in only the brain files you change and edit them there, so the diff is the delta. Rules the
-validator enforces on every file:
+The tree mirrors the brain: `proposal/codebase/INDEX.md` (routing customer symptom → area file →
+first path to open) plus `proposal/codebase/<area>.md` for the code map, `proposal/databases/<db>.md`
+for the data map. First intake: write them. Later intake: copy in only the brain files you change
+and edit them there, so the diff is the delta. Rules the validator enforces on every file:
 
 - YAML frontmatter with `description:` on every file (the brain's skill contract).
 - Every backtick token that starts with `/mirrors/<name>/` must exist in that repo's listing
@@ -81,11 +81,11 @@ Q5	refunds	human		money leaves the account, a person decides
   `human` (a write, money, or a judgement call: support prepares, a person decides).
 - `where`: `;`-separated locators. `grounded` needs ≥ 1, `ambiguous` ≥ 2, `knowledge` takes
   `brain:` locators only (or none), `missing` and `human` none.
-- `note`: for `ambiguous` and `missing`, what exactly is unknown. That sentence becomes the dev
-  question.
+- `note`: required for `ambiguous` and `missing`: what exactly is unknown. That sentence seeds the
+  dev question.
 
-The tally is the acceptance number: the `grounded` share of real questions, and how many
-`ambiguous` and `missing` clusters remain.
+The tally is the acceptance number: the `grounded` share, and how many `ambiguous` and `missing`
+clusters remain.
 
 ### `devquestions.tsv`
 
@@ -108,8 +108,7 @@ D2	data	Is `users` the salon (tenant) table? Where is the end-customer table?	(?
 - `evidence`: `;`-separated benchmark cluster slugs or locators; every `ambiguous` and `missing`
   cluster must be cited by at least one question (validator error otherwise).
 - `impact`: required. One sentence: what a run gets wrong today without the answer, in the
-  customer's terms. The developer reads this to decide whether fifteen seconds of theirs is worth
-  it; you read it to decide whether the question belongs in the list at all.
+  customer's terms.
 - ≤ 40 questions, a warning above 25.
 
 ### `headline.txt`
@@ -135,5 +134,4 @@ Verdict: confirmed
 Answer: yes; `customers` holds end-customers, `users` is one row per salon login (a salon can have several)
 ```
 
-Paste that into the agent thread. Denied or corrected proposals are rewritten in the proposal files
-before they move into the brain; a question without an answer stays `(?)` in the brain.
+What happens next: [SKILL.md step 4](SKILL.md#step-4-write-the-answers-into-the-brain).

@@ -25,8 +25,8 @@ flowchart LR
 | Source mirror | how the product really works | main-project runs |
 
 - **Move, don't copy.** Once a public fact is on the site and synced, delete it from the profile or tenant
-  brain. The project brain's playbook reads `/kb/tenant/` whenever a profile field is empty. Two copies drift: the
-  first De Kies check found one fact only in the profile and one link different in each.
+  brain. The project brain's playbook reads `/kb/tenant/` whenever a profile field is empty. Two copies drift (a
+  real first check found a fact only in the profile and a link that differed between the two).
 - **Keep a field in the profile when a playbook or script branches on it** (a fee amount the late-cancel script
   computes, an urgency number the urgency flow quotes). Behaviour is data in the profile; prose is on the site.
   When such a value is also public and visitors ask for it, show it on the site too, as a data-file value whose
@@ -53,4 +53,4 @@ rp --project <p> --tenant <t> --scope tenant project knowledge sync run --wait  
 rp --project <p> --tenant <t> ask --simulation "<a question only the site answers>"  # the draft cites the page
 ```
 
-The bundle itself and the public chat: [chat.md](chat.md). First use: DentAI De Kies (2026-12).
+The bundle itself and the public chat: [chat.md](chat.md).

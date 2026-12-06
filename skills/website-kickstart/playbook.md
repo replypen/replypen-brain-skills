@@ -48,7 +48,7 @@ rp --project $P --tenant $T project site domain status www.<domain>   # own doma
 ```
 
 Mirror but no repo, or a repo whose `wrangler.jsonc` names another Worker: stop and sort ownership first
-([SKILL.md § Ownership](SKILL.md#deploy-pipeline)). Everything present: skip to [§ 3](#3-edit-loop-chat).
+(SKILL.md [§ Deploy pipeline](SKILL.md#deploy-pipeline), **Ownership**). Everything present: skip to [§ 3](#3-edit-loop-chat).
 
 ## 2. Teaser preview: their own site, refreshed
 
@@ -56,13 +56,13 @@ Mirror but no repo, or a repo whose `wrangler.jsonc` names another Worker: stop 
 with what matters to us", built before they ask. No CMS, no Cloudflare login for anyone at the tenant.
 
 1. **Ask once:** "which 2-3 things should this site do better?" (the tenant, or the account owner for them; not a
-   gate). No answer → pick them from the capture: booking only by phone or off-site, offer hard to find, no search,
-   a cramped phone view. These fixes are what the Loom shows.
+   gate). No answer → pick them from the capture (booking only by phone, offer hard to find, no search, cramped
+   phone view). These fixes are what the Loom shows.
 2. **Capture** the current site (text per page, images, colours/fonts, 390 + 1280 screenshots):
    `uv run python $KIT/scripts/capture_site.py <url> --out /tmp/site-capture/$T`. Large site: menu pages first.
 3. **Kickstart** the repo, Worker and chat mirror: [SKILL.md § Self-service](SKILL.md#self-service-customer-team-members-own-logins)
    (`kickstart_site.py $ORG $T --self-service --project $P --tenant $T --name "…"`). `--dry-run` shows the shared
-   account's URLs (it cannot read `hosting.json` before the repo exists); trust the real run's `hosting` line.
+   account's URLs; trust the real run's `hosting` line.
 4. **Rebuild recognisably** on a branch with `website-dev`:
    - **Keep:** their copy verbatim (fix typos only), menu labels and order, **the same URLs** (also odd ones; a
      removed page gets a `_redirects` 301), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
@@ -135,8 +135,8 @@ Only after the tenant agrees. Before any switch:
 - **Old URLs:** `python3 -I $KIT/scripts/old_urls.py <old sitemap> https://site-$T.$SUB.workers.dev` → every page
   200 or a 301 in `_redirects`.
 - **Form bot check:** the domain goes on the account's Turnstile widget **before** the form shows there, else the
-  form cannot be sent: `$KIT/scripts/turnstile_domain.sh <apex>` (the account's token; `TURNSTILE_ACCOUNT` /
-  `TURNSTILE_SITEKEY` pick the widget, no argument lists its hosts). `project site domain add` names it as a step.
+  form cannot be sent: `$KIT/scripts/turnstile_domain.sh <apex>` (wrangler OAuth login; a customer's own widget:
+  usage in the script header). `project site domain add` names it as a step.
 - **Replacing WordPress?** `rp --project $P project knowledge sync get`: a `supporthero` (WordPress REST) source on
   that domain breaks the daily KB sync; publish a WP-shaped feed from the new site first.
 
@@ -180,7 +180,7 @@ Same day as the switch:
   noindex, adds `Sitemap:` to `robots.txt`, makes canonical/Open Graph URLs absolute. Remove any test banner and
   password gate.
 - `rp --project $P --tenant $T project repo set site live_url=https://www.<domain>` if `domain add` did not;
-  later kickstart reruns need `--live-url https://www.<domain>` or they reset the mirror to workers.dev.
+  later kickstart reruns need `--live-url https://www.<domain>` (SKILL.md **After**).
 - `*.workers.dev` stays noindex (absolute-URL rule in `_headers`). Never `workers_dev: false`: it kills the preview
   URLs the chat publish flow uses.
 - Verify: `curl -sI https://www.<domain>/ | grep -i robots` empty, no robots meta, `robots.txt` has the sitemap,
@@ -188,9 +188,9 @@ Same day as the switch:
 - Cookies: what the live site stores is listed (`website-dev` `consent.md`); anything not strictly necessary gets
   the banner or click-to-load first.
 - Search Console, analytics, Google Business: the tenant's own accounts. On request, add their verification TXT.
-- **Visitor statistics:** the template ships `stats: baseline` (ReplyPen's own counter, no cookies; kickstart fills
-  `stats_endpoint`; `/cookies` shows the privacy text). A site made before December 2026 lacks the pieces: copy them
-  now. A site with its own privacy page gets the same text
+- **Visitor statistics:** the template ships `stats: baseline` (ReplyPen's own cookieless counter; its
+  `stats_endpoint` gets the template placeholders filled). An older site lacks the pieces: copy them from
+  `replypen/site-template` now; a site with its own privacy page gets the same text
   ([website-dev `references/stats.md`](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/stats.md)).
   Check the website mirror's `live_url` is the real domain (beacons from any other origin are dropped), then set
   `traffic: {source: replypen, replypen: {project: $P, tenant: $T}}` in the site repo's `.findability/site.yml`
@@ -198,6 +198,5 @@ Same day as the switch:
 
 ## 6. Teardown
 
-A throwaway preview: `kickstart_site.py … --teardown site-$T` (add `--self-service` for a customer account). It
-disables the deploy workflow first, then removes the mirror, Worker and deploy secret and archives the repo;
-details in [SKILL.md](SKILL.md#deploy-pipeline) (**Throwaway**).
+A throwaway preview: `kickstart_site.py … --teardown site-$T` (add `--self-service` for a customer account);
+what it removes and in which order: SKILL.md [§ Deploy pipeline](SKILL.md#deploy-pipeline), **Throwaway**.

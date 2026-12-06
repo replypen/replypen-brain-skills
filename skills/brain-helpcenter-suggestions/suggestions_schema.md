@@ -1,11 +1,10 @@
 # The files you write
 
-All inside `$OUT` (the collect output directory). `validate.py $OUT` checks them against
-`evidence.json` and `raw/articles/`, prints one line per problem prefixed with the file
-(`suggestions/S3.md: edit.old: not found verbatim in raw/articles/A22.md`), and when clean assembles
-`suggestions.json` (the internal contract, `scripts/schema.py`) for `render.py`. Fix the one file an
-error names; never regenerate everything. `warn:` lines are steering, not failure. Report chrome is
-English; titles, texts and quotes stay in the customer's language.
+All inside `$OUT`. `validate.py $OUT` checks them against `evidence.json` and `raw/articles/`
+(rules in `scripts/schema.py`), prints one line per problem prefixed with the file, and when clean
+assembles `suggestions.json` for `render.py`. Fix the one file an error names; never regenerate
+everything. `warn:` lines are steering, not failure. Titles, texts and quotes stay in the
+customer's language.
 
 ## `classification.tsv` (pass 1)
 
@@ -25,11 +24,9 @@ hs:1000000002	not_kb	-	-
   `topics` is the join key: a suggestion's score and its "N conversations" come from the rows that
   list its topic.
 - `article_ids`: the `evidence.articles[].id`s you judged against (may be `-`).
-- The first line binds the file to the `evidence.json` it was written against; a re-collect changes
-  the sha and the validator prints the current one.
+- The first line binds the file to the `evidence.json` sha; the validator prints the current one.
 
-The validator accepts this file alone ("pass 1: classification only") so you can checkpoint before
-drilling bodies.
+The validator accepts this file alone, so you can checkpoint before drilling bodies.
 
 ## `suggestions/S<n>.md` (pass 2), one file per suggestion
 
@@ -100,11 +97,10 @@ Zero to five bullets: `- <target>: <observation> -> <proposed change>`, target o
 
 ## Computed for you, never typed
 
-Rank and score (distinct conversations in the topic weighted missing 3 · partial 2 · recipe 2 ·
-wrong_title 1 · uncertain 1; ties go to the cheaper kind), the summary tiles, the per-tenant table,
-the top topics, and the per-card bot block (`replypen: helpcenter/v1` front matter with the
-provider-native article handles plus your `## Edit` text) that the markdown tab and its copy button
-carry.
+Rank and score (`schema.py`: `WEIGHT` per distinct conversation in the topic, missing 3 · partial 2
+· recipe 2 · wrong_title 1 · uncertain 1; ties go to the cheaper kind, `KIND_COST`), the summary
+tiles, the per-tenant table, and the per-card bot block (`render.py:bot_block`, the
+`replypen: helpcenter/v1` input of [`brain-helpcenter-publish`](../brain-helpcenter-publish/SKILL.md)).
 
 ## Worked example
 

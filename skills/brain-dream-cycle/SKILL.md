@@ -8,20 +8,17 @@ description: "Operator-driven learning pass for a ReplyPen project from a brain 
 Run from a project or tenant brain checkout: gather evidence, drill only where it can justify an edit,
 put the lesson in its one durable home, verify, publish.
 
-Two dream cycles exist and share evidence, not machinery. ReplyPen's own hosted consolidation cron
-groups recurring human signal (sent-vs-drafted edits, feedback, clarify answers) and commits durably on its
-own when enabled — you never drive it. This skill is the
-**operator-driven** pass: a human decides between brain files, persona, triage policy and triage rules.
-
-Public-CLI only: no ReplyPen source, host shell, SSM, raw registry SQL, or operator scripts. If the
-read/write you need is not exposed through `rp`, finish with a support request through
+ReplyPen's hosted consolidation cron learns from the same signal on its own when enabled; this skill
+is the **operator-driven** pass: a human decides between brain files, persona, triage policy and
+triage rules. Public `rp` only; a read/write `rp` does not expose ends as a support request through
 [`brain-publish`](../brain-publish/SKILL.md).
 
 ## Required context
 
 - [docs/brain-model.md](../../docs/brain-model.md) — what belongs in a brain.
-- [docs/rp-cli.md](../../docs/rp-cli.md) — command surface, esp. § Dream Evidence and § Persona And
-  Triage. Commands below are the shape of the pass, not a flag reference.
+- [docs/rp-cli.md § Dream Evidence](../../docs/rp-cli.md#dream-evidence) and
+  [§ Persona And Triage](../../docs/rp-cli.md#persona-and-triage). Commands below are the shape of
+  the pass, not a flag reference.
 - [docs/side-effects.md](../../docs/side-effects.md) — before `rp ask` or an action.
 - [docs/support-boundary.md](../../docs/support-boundary.md) — when the surface you need is missing.
 - [`rp-debug`](../rp-debug/SKILL.md) drilling one run · [`brain-ask`](../brain-ask/SKILL.md) verifying ·
@@ -32,8 +29,9 @@ read/write you need is not exposed through `rp`, finish with a support request t
 1. **Scope first**, so a wrong project/tenant fails before you read evidence: `rp auth status`,
    `git status --short --branch`, `git pull --ff-only`. Preserve local work. In a tenant checkout keep
    tenant lessons tenant-side unless they clearly generalize. If `rp dev brain status -o json` shows
-   `status.brain_source.read_only == true`, stop — learning for a read-only brain alias happens only from the source project;
-   consumer runs are QA evidence, not learning input. Two skill paths are used throughout:
+   `status.brain_source.read_only == true`, stop: a
+   [read-only brain alias](../../docs/brain-model.md#read-only-brain-alias) learns only from its
+   source project. Two skill paths are used throughout:
 
    ```bash
    DREAM_SKILL=<absolute path to skills/brain-dream-cycle>
@@ -48,9 +46,9 @@ read/write you need is not exposed through `rp`, finish with a support request t
    rp fleet patterns --days 30
    ```
 
-   Weight: explicit human feedback > sent-vs-proposed deltas > repeated run patterns > journal/debug
-   traces. `rp dev learning evidence` ranks feedback by sharpest criticism and deltas by strongest human
-   rewrite; shadow is a verdict-neutral recent sample instead. Stop here if the corpus is empty or thin
+   Weight: explicit human feedback > sent-vs-proposed deltas > repeated run patterns > debug traces.
+   Feedback and deltas come ranked (sharpest criticism, strongest rewrite); shadow is a verdict-neutral
+   sample instead. Stop here if the corpus is empty or thin
    — report "no durable lesson" with the commands run rather than inventing a rule.
 
 3. **Read live deltas as edits, not JSON.**
@@ -60,12 +58,10 @@ read/write you need is not exposed through `rp`, finish with a support request t
      --annotations .replypen/dream/notes.json --conclusion .replypen/dream/conclusion.md
    ```
 
-   One evidence call, two files under gitignored `.replypen/dream/`: **read the `.md`** (agent-facing,
-   `[-removed-]`/`{+added+}`); **hand the `.html` to the human**, don't read it yourself. `--from-json -`
-   reuses evidence already in hand; `--annotations` (`{"<delta-id>": "why"}`) and `--conclusion` land in
-   both files so evidence and reasoning ship together. Cite delta ids and run ids in the final report.
-   Both files embed raw customer mail: never commit, never paste bodies into brain files, delete when
-   done.
+   Two files under gitignored `.replypen/dream/` (flags: `--help`): **read the `.md`**; **hand the
+   `.html` to the human**, don't read it yourself. Cite delta ids and run ids in the final report.
+   **Privacy:** both files embed raw customer mail: never commit, never paste bodies into brain files,
+   delete when done.
 
    Reading rules the report cannot enforce:
    - Group on the server's **delta category** (`factual | tone | policy | omission | addition | other`,
@@ -102,10 +98,10 @@ read/write you need is not exposed through `rp`, finish with a support request t
      by the reviewer before sending — judge them as executed. A `proposed` action status in a shadow trace
      is expected (nothing executes), not a false claim. The real miss is asking the **customer** to confirm
      instead of proposing the action or leaving a `👀` task.
-   - **Rubric before traces.** `rp run debug` lists the prompt sections the run was actually given; a
-     worker who reads only traces calls convention-correct drafts "false claims". The human's send is
-     strong evidence, not ground truth — the verdict is about the customer outcome. When splitting
-     classification across workers, fix the taxonomy up front and canonicalize theme slugs on merge.
+   - **Rubric before traces.** Read the prompt sections the run was given (`rp run debug`) first, or
+     convention-correct drafts look like "false claims". The human's send is strong evidence, not
+     ground truth — the verdict is about the customer outcome. Splitting across workers: fix the
+     taxonomy up front, canonicalize theme slugs on merge.
    - An unpaired shadow run usually means the human has not answered yet — check the thread before
      assigning quality meaning.
 
@@ -148,7 +144,7 @@ read/write you need is not exposed through `rp`, finish with a support request t
    private data, generic ReplyPen behavior.
 
 7. **Change settings only after reading them** (`… get -o json`, `rules ls -o json`); command shapes in
-   [docs/rp-cli.md § Persona And Triage](../../docs/rp-cli.md). Tenant and mailbox scopes have their own
+   [docs/rp-cli.md § Persona And Triage](../../docs/rp-cli.md#persona-and-triage). Tenant and mailbox scopes have their own
    `settings get/set`. Keep persona and triage short — once guidance turns into product knowledge or a
    runbook it belongs in the brain. Delete any temporary verification rule (`rp project triage rules rm
    <id>`) before finishing.
@@ -167,7 +163,7 @@ read/write you need is not exposed through `rp`, finish with a support request t
 
    ```bash
    uv run "$LOCAL_SKILL/scripts/brain_test.py"
-   git push origin dev/<branch>
+   git push origin HEAD:refs/heads/dev/<branch>
    rp ask "<case that previously failed>" --brain-ref dev/<branch>
    rp run debug <new-run-id>
    ```
@@ -184,4 +180,4 @@ read/write you need is not exposed through `rp`, finish with a support request t
 - Never promote a single anecdote unless it is high-impact explicit human feedback.
 - Never hide write policy in persona: draft/no-draft is triage, confirmed mutations are actions.
 - `rp dev console database` is for verifying a brain script or project fact, never for ReplyPen
-  internals; private `db.py`, raw production SQL, host scripts and support credentials are out of scope.
+  internals.

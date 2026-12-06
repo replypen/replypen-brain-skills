@@ -20,15 +20,10 @@ an ambient branch, an unverified push, or an implicit remote tip. Everything bel
 that, or to prove afterwards that the intended ref really moved.
 
 Assumes a current `rp` (`brain-dev-upgrade` before debugging odd routing or missing subcommands).
-`scripts/brain_publish.py` owns the order, the gates and the proof; command syntax lives in the
-replypen-cli README.
-
-## Required Context
-
-Background for actions and side effects, not needed for a routine publish. Paths are relative to this installed skill (`.agents/docs/` in a brain checkout, `docs/` in the kit):
-[brain-model](../../docs/brain-model.md), [side-effects](../../docs/side-effects.md),
-[support-boundary](../../docs/support-boundary.md), plus [actions](../../docs/actions.md) when
-publishing `actions/<id>/`.
+`scripts/brain_publish.py` owns the order, the gates and the proof; command syntax: `rp dev brain
+<cmd> --help`. Background, not needed for a routine publish: [brain-model](../../docs/brain-model.md),
+[side-effects](../../docs/side-effects.md), [support-boundary](../../docs/support-boundary.md),
+[actions](../../docs/actions.md) when publishing `actions/<id>/`.
 
 ## Which repository
 
@@ -52,10 +47,9 @@ uv run --no-project python .agents/skills/brain-publish/scripts/brain_publish.py
   --commit-message '<msg>'        # omit when nothing is staged
 ```
 
-It runs lint + `brain_test.py --mode docker` (rerun after every merge), `brain_git_sync.py`, the
-server preflight for every tenant on the channel, the edge/stable gate below, `rp dev brain publish
---sha <SHA brain_git_sync verified at origin/main>`, and proves `resolved_sha` from status. The receipt's
-first line is the outcome, its last line the exit code:
+It runs the manual steps below in order (lint + docker tier rerun after every merge, git sync, server
+preflight, edge/stable gate, publish, proof). The receipt's first line is the outcome, its last line the
+exit code:
 
 | Exit | Receipt | Do |
 |---|---|---|
@@ -64,15 +58,17 @@ first line is the outcome, its last line the exit code:
 | 2 | `BLOCKED at <stage>` | Nothing published. `classify`: wrong repo/project (kit → `./refresh-brains.sh --release patch`). `git-sync`: a check, hygiene or local file needs fixing. `preflight`: fix the listed tenants. `edge-gate`: report the channel SHAs as the human decision. |
 | 1 | `FAILED at publish/proof` | Not live; [Support handoff](#support-handoff). |
 
-Flags: `--dry-run` (no commit/push/promote; preflights origin/main, ~10 s) · `--channel edge` (canary:
-publish edge, observe, later rerun for stable) · `--verify-command '<cmd>'` adds a check, e.g. `'uv run
---no-project python .agents/skills/local-brain-work/scripts/brain_paths.py'` when the change cites
-`/brain`, `/tenant`, `/mirrors` or `/kb` paths ·
-`--skip-docker-tier` only when Docker cannot run (prints a lower-fidelity warning) · `--json`.
-`--detached`: publish a sibling worktree `../<repo>-wt-<task>` (Docker-shared, relative mirror paths resolve; not `/tmp`) at `origin/main` plus your commit,
-when the shared `main` holds other agents' local commits. Run from a kit source checkout, the script
-re-execs the brain's installed release kit (`RC_KIT_DEV=1` keeps the source kit), and `brain_test.py
---mode docker` stops with `KIT_RUNTIME_MISMATCH` when the kit's `runtime/` isn't the released image's.
+Flags: `--help`. Worth knowing:
+
+- `--channel edge` is the canary: publish edge, observe, later rerun for stable.
+- `--verify-command` adds a check, e.g. `brain_paths.py` when the change cites `/brain`, `/tenant`,
+  `/mirrors` or `/kb` paths.
+- `--skip-docker-tier` only when Docker cannot run; say the publish ran at lower fidelity.
+- `--detached` when the shared `main` holds other agents' local commits: it publishes a sibling
+  worktree at `origin/main` plus your commit (sibling, not `/tmp`, so relative mirror paths resolve).
+- Run from a kit source checkout, the script re-execs the brain's installed release kit
+  (`RC_KIT_DEV=1` keeps the source kit); the docker tier stops with `KIT_RUNTIME_MISMATCH` when the
+  kit's `runtime/` isn't the released image's.
 
 Optional, before it: `rp dev brain render --project <p> --tenant <slug> --sha <sha>` to read 1–2
 representative tenants' view; `rp ask --brain-ref dev/<branch>` for production-infra confidence
@@ -85,10 +81,9 @@ Use the steps the script automates only when it is unavailable or one step needs
 
 - **`--project <p>` explicitly and `--scope project` on every `rp dev brain` call.** In a tenant
   context status answers about the tenant overlay, not the project channels.
-- Laptop traps: spell interpreters `uv run --no-project … python`, never bare `python3` (inside
-  `brain_git_sync.py` it is a dependency-less venv and the sync aborts after commit+merge); Docker
-  import smoke whenever `docker info` succeeds, else say loudly it was skipped; declare local source
-  checkouts in `.replypen.toml [mirrors]`; name skipped laptop DB/network checks.
+- Spell interpreters `uv run --no-project … python`, never bare `python3`: inside `brain_git_sync.py`
+  that is a dependency-less venv and the sync aborts after commit+merge. Run the docker tier whenever
+  `docker info` succeeds, else say it was skipped; name skipped laptop DB/network checks.
 
 1. Local checks from `local-brain-work`, passed as `--verify-command`s to the sync.
 2. `brain_git_sync.py --json`; take `$SHA` only when `ancestry_verified` is true and `origin/main`

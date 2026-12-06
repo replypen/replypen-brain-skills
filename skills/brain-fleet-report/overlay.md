@@ -22,7 +22,7 @@ already is in most brains). The report output (`.replypen/`) is gitignored.
 | `display_name` | human label used in report identity |
 | `timezone` | day boundaries (default `Europe/Brussels`, DST-correct) |
 | `[[members]]` | `project` — one report over 1..n projects; `channel_label` labels the half (read by you, not by the scripts) |
-| `[owner]` | `name`, `email`, `lang` — who the owner half is written for. `lang` is an **explicit override only**, no default: the owner language normally comes from the host's `persona.language` (project, and per tenant), resolved by `collect.py` into `manifest.owner_lang` + `manifest.owner_lang_by_tenant`. Set it only to overrule the host everywhere. The `*_nl` field names stay as they are; they mean "owner language" |
+| `[owner]` | `name`, `email`, `lang` — who the owner half is written for. `lang` is an override only, no default: normally the host's `persona.language` decides ([owner language](report_schema.md)); set it only to overrule the host everywhere |
 | `dev_tenants` | tenant slugs that are test beds, excluded and counted |
 | `noise_topics` | case-insensitive substrings of the run topic that are never support work |
 | `noise_senders` | same, on the sender |
@@ -32,7 +32,7 @@ already is in most brains). The report output (`.replypen/`) is gitignored.
 
 TOML has no globs: enumerate tenant overlay repos explicitly, one `[[repos]]` row per tenant. A tenant
 brain without a GitHub repo (`rp dev brain status` → `remote_mode: none`) has no local clone: give the
-row `project` + `tenant` instead of `path` (`id = "dentai/de-kies"`, `plane = "tenant_brain"`), and
+row `project` + `tenant` instead of `path` (`id = "acme/tenant-a"`, `plane = "tenant_brain"`), and
 `correlate.py` reads its history through a throwaway `rp dev brain clone --temp` checkout it deletes
 again. A row whose `path` no longer exists is skipped silently, so convert rows when a brain is switched.
 `relevant_paths` matters on the host repo — without it every host commit becomes a candidate.
@@ -58,10 +58,9 @@ An overlay `drill` that reads a live project database must stamp its output `as 
 answers as of now, not as of the run, and the difference between "the agent misread the agenda" and
 "the human moved it afterwards" is exactly that stamp.
 
-`ctx` keys are documented in `scripts/drill.py`'s module docstring: `rp` (the disk-cached read-only
-`fr_common.Rc`) + `rc_args`, `show`, `thread`, `actions`, `trace`, `steps`, `deltas`, `feedback`,
-`tz`, `brain_root`, `privacy`, `fr`. Everything you emit must pass through `ctx["privacy"]`.
-Import nothing from the kit — use `ctx["fr"]` if you need a helper.
+`ctx` keys are documented in `scripts/drill.py`'s module docstring (`ctx["rc"]` is the disk-cached
+read-only CLI wrapper, `ctx["rc_args"]` its base args). Everything you emit must pass through
+`ctx["privacy"]`. Import nothing from the kit — use `ctx["fr"]` if you need a helper.
 
 ## `OVERLAY.md` — the *Owner reach* table
 
@@ -81,18 +80,16 @@ legacy dispositions once before removing the old file.
 
 ## Two worked examples
 
-**kampadmin — one report over two projects.** `kampadmin` (parent/participant e-mail) and
-`kampadmin-support` (admin Embassy tickets + chat) are two `[[members]]` with `channel_label`s, one
-`report_id = "kampadmin"`, one owner. They share a mirror repo, so one `[[repos]]` row with
-`plane = "mirror"` explains symptoms in both halves at once; findings carry `members[]` so the
-technical page can say which channel bled.
+**One report over two projects.** `acme` (end-customer e-mail) and `acme-support` (admin tickets +
+chat) are two `[[members]]` with `channel_label`s, one `report_id = "acme"`, one owner. They share a
+mirror repo, so one `[[repos]]` row with `plane = "mirror"` explains symptoms in both halves at once;
+findings carry `members[]` so the technical page can say which channel bled.
 
-**dentai — a DSN-backed drill.** `overlay.py`'s `drill` hook reconstructs every
-`search_availability.py` invocation from the trace steps, then reads the practice's real agenda live
-through the public guarded primitive:
+**A DSN-backed drill.** `overlay.py`'s `drill` hook reconstructs every booking-helper invocation
+from the trace steps, then reads the tenant's real agenda live through the public guarded primitive:
 
 ```python
-rc.json(*ctx["rc_args"], "dev", "console", "database", "query", "DENTAI_DSN", sql)
+ctx["rc"].json(*ctx["rc_args"], "dev", "console", "database", "query", "ACME_DSN", sql)
 # -> {"columns": [...], "rows": [[...]]}
 ```
 

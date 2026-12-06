@@ -34,8 +34,7 @@ Script: `scripts/website_scout.py` (`plan | scrape | run`, `--help` for flags). 
 
 1. **Protect the capture.** Preserve unrelated work and prove the run directory is ignored — raw capture
    must never sit under a committed brain path. If `rp dev brain status -o json` shows
-   `status.brain_source.read_only == true`, stop — learning for a read-only brain alias happens only from the source project;
-   consumer runs are QA evidence, not learning input.
+   `status.brain_source.read_only == true`, stop ([read-only brain alias](../../docs/brain-model.md#read-only-brain-alias)).
    ```bash
    git status --short --branch
    OUT=.replypen/website-scout/<domain>-<YYYY-MM-DD>

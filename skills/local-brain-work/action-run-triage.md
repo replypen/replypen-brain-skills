@@ -1,20 +1,19 @@
 # Action/run triage after `rp ask`
 
-Use when a prod run looks like it booked, moved, deleted, or otherwise changed customer state. Goal:
-decide whether the run only drafted text, *proposed* an action, or actually *executed* one.
+Use when a prod run looks like it changed customer state: did it only draft text, *propose* an action,
+or actually *execute* one?
 
 ## Proposed ≠ not executed
 
-Every eligible action goes through the `action` tool, but the autonomy path decides what that means.
 Human autonomy records a proposal for a reviewer. **`auto` / `policy` autonomy may execute mid-loop** —
-a real mutation during the run, no reviewer confirm. Always read the autonomy path before concluding
-nothing happened: an `action` tool event plus an `action_run` whose `approved_by` is `autonomy:auto` or
-`policy:<digest>` means the write already landed.
+a real mutation, no reviewer confirm. An `action` tool event plus an `action_run` whose `approved_by` is
+`autonomy:auto` or `policy:<digest>` means the write already landed.
 
 ## Read the evidence
 
 ```bash
 rp run events <run_id>        # look around preflight / policy / action / reply
+rp run actions <run_id>       # action lifecycle history
 rp run brain-diff <run_id>
 ```
 
@@ -44,8 +43,7 @@ adapt or escalate, never claim success.
 | `policy.py` (`autonomy: policy`) | host-side one-shot per invocation, fail-closed to `deny` | grounding, read-only | `brain_action.py <id> --params … --policy-only` |
 | `script.py` / `script.rb` | only after confirm or dev-trigger | action plane, write credentials | `brain_action.py` dry-run (Python only) |
 
-Ruby/Embassy bodies have no faithful local dry run — use `rp dev console action preflight` / `run`
-against a safe target.
+Ruby/Embassy bodies have no local dry run: [Embassy Ruby actions](SKILL.md#hosted-python-actions).
 
 Usual root causes: **not proposed** → brain content (action description, playbook altitude, draft logic
 after a failed preflight). **Preflight failed** → read-plane data/schema/permission/param grounding.

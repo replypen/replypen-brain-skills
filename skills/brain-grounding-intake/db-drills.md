@@ -2,13 +2,14 @@
 
 The grounding database is production, or a restore of it, shared with real users. A wrong query
 does not return an error, it stalls the box for everyone. `lib.db` caps every statement with a
-server-side timeout and a read-only transaction, and `query.py` refuses the obvious mistakes, but
-the caps are a seatbelt, not a licence: a statement that times out has already burned that time.
-The same caps apply to a production run, so anything slow for you is impossible for a run, and the
-brain must say so (which table is expensive, which indexed path to use).
+server-side timeout and a read-only transaction, and `query.py:guard` refuses the obvious mistakes
+(non-read verbs, missing or large `LIMIT`), but the caps are a seatbelt, not a licence: a statement
+that times out has already burned that time. The same caps apply to a production run, so anything
+slow for you is impossible for a run, and the brain must say so (which table is expensive, which
+indexed path to use).
 
-Budget: `schema.md` whole, then at most 20 drills. Every drill goes through
-`uv run "$GI/scripts/query.py" --db <key> "SQL"` so it lands in `drills.log`.
+Every drill goes through `query.py` so it lands in `drills.log`; the drill budget lives in
+[SKILL.md step 1](SKILL.md#step-1-orientation-bounded).
 
 ## Before any query on a table
 

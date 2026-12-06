@@ -1,6 +1,6 @@
 ---
 name: mirror-try
-description: Try a read-only Python helper change from a mirror checkout against real scoped production data, comparing base and proposed bytes without changing the live mirror ref.
+description: Try a read-only Python helper change from a mirror checkout against real scoped production data, comparing base and proposed bytes without changing the live mirror ref. Use before merging a mirror helper fix, when a helper behaves differently in production than locally, or to prove a fix on one tenant's real data.
 ---
 
 Run from a brain checkout with `rp` login. Inspect the helper and its imports for read-only behavior
@@ -27,7 +27,7 @@ imports form the closure. Only the helper and the closure files whose bytes diff
 into a per-invocation `/tmp/try/<repo>-<pid>-*` dir (parallel runs are safe); unchanged imports resolve from the
 live mirror (`/mirrors/<repo dir name>`, override `--mirror PATH`), and the box hashes each of them against the base
 bytes before the helper starts: a mismatch stages those files from git instead and reruns both sides (reported as
-`restaged N` on stderr, `restaged` in `--json`), never silently mixing. `--stage-all` ships the whole closure (old behaviour). Use repeated `--path relative/file` for runtime data or
+`restaged N` on stderr, `restaged` in `--json`), never silently mixing. `--stage-all` ships the whole closure. Use repeated `--path relative/file` for runtime data or
 dynamic imports. Both versions run with identical arguments and scope; scratch is removed afterwards. A brand-new
 helper: `--no-base` skips the base run (it can only fail). After failure exits nonzero; transport/truncation failures
 are not helper evidence.
@@ -40,7 +40,7 @@ Dynamic imports and runtime path manipulation are not inferred. Data may change 
 CLI stdin and the API body allow 256 KiB, but the host runs the command as one shell-quoted workspace argument and
 refuses it over 120 KiB (122,880 bytes). The compressed payload is checked against that before any production call
 and reported on stderr as `payload before 61 KiB · after 61 KiB of 120 KiB`. Over budget names every staged
-file with the import path that pulled it in (`leader_evaluations_to_md.py 24 KB ← leader_to_md ← lookup_person`): split
+file with the import path that pulled it in (`report_to_md.py 24 KB ← to_md ← lookup_person`): split
 the heavy import or narrow the change (`--ref <branch> --base <sha>`, `--diff --only <path>`); never silently omit dependencies.
 Explicit/imported hidden files and actions, plus symlinks and submodules, are refused. Output uses the fleet report's heuristic
 privacy reducer, not a PII guarantee: prefer aggregate/identifier-only commands and inspect before

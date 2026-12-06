@@ -16,12 +16,12 @@ uv run "$FR/scripts/collect.py" --date YYYY-MM-DD
 # Read OUT/digest.md; drill evidence.
 uv run "$FR/scripts/drill.py" --date YYYY-MM-DD --run RUN_ID
 # Write OUT/report.json; copy collector kpis/manifest verbatim.
-uv run "$FR/scripts/validate.py" "$OUT/report.json" --evidence "$OUT/evidence.json"
+uv run "$FR/scripts/validate.py" "$OUT/report.json" --evidence "$OUT/evidence.json"  # --kpis/--manifest too
 uv run "$FR/scripts/publish.py" "$OUT/report.json" --write
 ```
 
-Before production writes, verify migrated review columns exist; otherwise use `--dsn` locally.
-Print the owner/technical review URLs. Members use their project sessions; tenants
+Publishing refuses before any write when the review-queue columns are missing
+(`queue_db.require_schema`); use `--dsn` locally then. Print the owner/technical review URLs. Members use their project sessions; tenants
 use tenant owner sessions; technical twins remain on project sessions. No ClickUp. After a human decision, use
 the host checkout's `.agents/skills/review-implement/SKILL.md`: commit, ship, production-test.
 
@@ -32,22 +32,14 @@ the host checkout's `.agents/skills/review-implement/SKILL.md`: commit, ship, pr
 4. `unchanged` inherits text/ask/prompt; counts alone do not. `changed` supplies full fields
    and delta. Owner/both supply 1–4 real options, including unchanged.
 5. Fixes name diagnosed edits; investigations name checks/stop/output. Open every target path today.
-   Prototype Python helper fixes/new capabilities via [helper-prototype.md](helper-prototype.md)
-   while judging: use [mirror-try](../mirror-try/SKILL.md) for mirror repos; brain content
-   uses a dev channel with [simulation](../brain-ask/SKILL.md). Decisions authorize merge/ship; implementation owns final production verification,
-   at most two fix/ship/test rounds.
-6. Owner = reachable task, in the owner language, named recipient. Use Owner reach;
-   shared findings need a distinct owner ask. Only brain-content fixes expose prompts.
-   Owner asks about one practice/tenant use tenant scope (FAQ/profile/master data included);
-   project scope is for asks crossing tenants. Supply title_nl in the owner language.
-   Owner language = digest "Owner language" line / `manifest.owner_lang` (a tenant-scoped finding
-   uses its `owner_lang_by_tenant` entry); the host resolves it, never assume Dutch.
-   Ask one direct question or concrete task naming each fill-in item. Options name owner actions
-   (“Prijzen invullen”, “Regel bevestigen”); admin instructions are fill-in templates, decisions
-   contain concrete policy text. Never “Done in dashboard” or bare Ja/Nee/Ok.
-   Drill writes details/excerpts-<uuid>.json via evidence_excerpts(run_id): shorten those originals
-   into evidence.entries, stripping greeting/footer with … omissions. Include manual feedback only
-   from the feedback feed; omit unavailable fields. Keep evidence.json beside report.json.
+   Prototype Python helper fixes/new capabilities while judging ([helper-prototype.md](helper-prototype.md)).
+   Decisions authorize merge/ship; implementation owns final production verification, at most two
+   fix/ship/test rounds.
+6. Owner = reachable task, in the owner language (digest "Owner language" line; never assume
+   Dutch), named recipient. Use the overlay's Owner reach; shared findings need a distinct owner
+   ask. Asks about one tenant (FAQ/profile/master data included) use tenant scope; project scope is
+   for asks crossing tenants. Ask/option wording and verbatim evidence excerpts:
+   [schema guide](report_schema.md#owner-cards).
 7. Read every available manual feedback comment before ranking. Group repeated corrections, including
    terminology and reply style: an explicit instruction needs implementation, not another owner
    question. Record each theme as queued, already covered (with evidence), or deferred with reason

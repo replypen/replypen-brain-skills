@@ -21,16 +21,16 @@ silently including it.
 
 The script keeps retry accounting and protected remote tips inside Git metadata
 (`.git/brain-git-sync-state.json`, `refs/brain-git-sync/`), not the worktree. Rerun the same workflow
-so it can preserve the original report and clear that state on success ("Resuming an unfinished sync
-(N days old)" says one is pending); never delete it by hand: the rewritten-remote case below is the
+so it can preserve the original report and clear that state on success ("Resuming an unfinished
+sync" says one is pending); never delete it by hand: the rewritten-remote case below is the
 scripted way out.
 
 ## Rewritten remote (status `rewritten`, exit 2)
 
 `origin/main` was force-updated and no longer holds a remote commit this checkout remembers (its
 tracking ref or a pending sync's state). Merging that commit back would republish the replaced history
-(2026-10-30: `journal/` stripped from every brain's history; a remembered tip would have re-added 1092
-journal commits), so the script stops before merging or pushing, and keeps stopping on reruns.
+(e.g. re-add every commit of a path deliberately stripped from history), so the script stops before
+merging or pushing, and keeps stopping on reruns.
 
 - **Intended rewrite** (the project owner rewrote history): rerun with `--rewritten-remote accept`.
   Commit intended uncommitted work first. The old HEAD is kept at `refs/brain-git-sync-rescue/<time>`,
@@ -54,7 +54,5 @@ unresolvable managed-cache divergence is a concise ReplyPen support request, not
 
 ## Evidence
 
-Use `--json` for handoff or publish integration. Preserve `initial_local_sha`, `initial_remote_sha`,
-`initial_topology`, `final_sha`, `local_commits`, `remote_commits`, `committed_files`,
-`observed_remote_shas`, `push_attempts`, and `ancestry_verified`. Exit `0` plus
-`ancestry_verified: true` is the publication precondition.
+Hand off the whole `--json` result object unchanged; exit `0` plus `ancestry_verified: true` is the
+publication precondition.

@@ -35,19 +35,13 @@ never overwrite it.
    ```
    Omit `--commit-message` when nothing is staged. Each `--verify-command` reruns after every merge and
    before push, so a merged tree is never published untested. Files deliberately left uncommitted cause
-   a safe stop — report them rather than hiding them. Before any mutation the primitive checks
-   `rp dev brain status` (`--project` explicit, else the checkout's `.replypen.toml`); a project whose
-   `status.brain_source.read_only` is true (a read-only brain alias) is refused outright — sync from
-   the source project's own checkout instead.
+   a safe stop — report them rather than hiding them. A read-only brain alias (per
+   `rp dev brain status`) is refused before any mutation: sync from the source project's checkout.
 
-   **Built-in hygiene gate (brains only, no flag):** before every push the script runs
-   `local-brain-work/scripts/brain_hygiene.py`'s gate on the merged HEAD and blocks (exit 2, nothing
-   pushed) on what it adds over the remote tip: conflict markers, projection `{{ }}`, `/Users/` paths,
-   customer-copy em dashes, changed mermaid blocks `mmdc` rejects, lint FAILs, dead links and
-   unreachable routed files tree-wide. Debt already on the remote never blocks (except conflict
-   markers, `/Users/` paths); `brain_hygiene.py --all` shows it. Born from the 2026-09-25 DentAI
-   publish of `<<<<<<<` markers. `install.sh` runs the same gate as managed `pre-commit` and `pre-push`
-   hooks: [which gate runs what](../../docs/specs/brain-lint-gates.md).
+   **Built-in hygiene gate (brains only, no flag):** before every push the script runs the
+   `brain_hygiene.py` gate on the merged HEAD and blocks (exit 2, nothing pushed) on what the merge
+   adds over the remote tip. What it checks, and which debt never blocks:
+   [which gate runs what](../../docs/specs/brain-lint-gates.md).
 
 4. **Exit 3 = conflicts.** Resolve with repository context, preserving both sides' intent; never take
    ours/theirs wholesale just to finish. Stage each resolved path, run the focused tests, rerun the same
@@ -64,7 +58,7 @@ never overwrite it.
 
 ## Landing from a shared checkout
 
-Parallel agents share one checkout (a mirror like `kampadmin-replypen-common`, this kit): never
+Parallel agents share one checkout (a shared mirror repo, this kit): never
 commit, amend or stash there. `scripts/git_land.py` lands only your change via a throwaway detached
 worktree at `origin/main` (hooks run, push retried on a race, never forced, worktree always removed):
 
@@ -74,13 +68,11 @@ uv run --no-project python "<skills>/brain-git-sync/scripts/git_land.py" --repo 
   --also stable --refresh-mirror <mirror-name>   # mirrors only
 ```
 
-`--refresh-mirror` alone runs `rp dev mirror publish`: every project mirroring the repo is refreshed at
-its tracked branch and verified, so exit 0 means the next runs read the commit. `--project p` (repeatable)
-narrows it to per-project `rp dev mirror refresh`.
-
-Reruns are safe: when `main` already has the bytes the status is `noop`, yet `--also` branches still
-fast-forward and mirrors still refresh. `--dry-run` builds the commit and pushes nothing. Exit 2 = blocked (hook, secret/ignored path,
-`stable` not behind `main`), 3 = cherry-pick conflict (nothing landed), 4 = a mirror refresh failed.
+`--refresh-mirror` (`rp dev mirror publish`; with `--project`, per-project `rp dev mirror refresh`)
+verifies every consumer mirror, so exit 0 means the next runs read the commit. Reruns are safe
+(`noop` still fast-forwards `--also` branches and refreshes mirrors). Exit 2 = blocked (hook,
+secret/ignored path, an `--also` branch that would need a force), 3 = cherry-pick conflict (nothing landed), 4 = a
+mirror refresh failed. Flags: `--help`.
 
 ## Hard rules (data loss if violated)
 

@@ -38,33 +38,21 @@ Public `rp` only; scope comes from `.replypen.toml` + the OAuth login
 
 ## Phone-lab run URLs
 
-`…/projects/{project}/phone-lab/runs/{uuid}` → `rp run debug '<url>'`.
-This uses your project-level developer login, including from another brain checkout; it is not a
-share-token link. Bare ID: `rp run debug <uuid> --phone-lab --project <project>`.
-Do not use `rp run thread` first: phone-lab runs have their own event store.
-
-List recent calls: `rp run list --phone-lab --project <project> --limit 5` (JSON: raw `items`).
-Read the returned Markdown index: anomalies → transcript turns → event timeline. Adjacent JSON keeps
-the API response; JSONL preserves each full event with its original array index.
-`--out-dir <dir>` chooses the artifact directory; JSON stdout is the artifact manifest.
+`…/projects/{project}/phone-lab/runs/{uuid}` → `rp run debug '<url>'` (your project developer
+login, not a share token). Bare id: `rp run debug <uuid> --phone-lab --project <project>`. Do not use
+`rp run thread` first: phone-lab runs have their own event store. A quick read of one call as a
+dialogue: `rp run calls` → `rp run call <run> --steps`.
 
 For model rounds, tool stdout/exit/duration, stalled lookups, stale commentary or voicemail,
 read [phone-lab queries and offline helper](references/phone-lab.md).
 
 ## Files in a chat session
 
-The files a chat user uploaded (any turn) stay in the session, but their bytes expire 30 days after
-upload; text lives as long as the session. List and stream-download them with your own login (admin
-tier on that project/tenant; never an end-user chat token):
-
-- `rp run attachments <session_id|run_id>`: list (origin, size, available). `rp run thread <id> --transcript` shows them too.
-- `--download` (user uploads; `--include-generated`, `--id <attachment_id>`, `--dir`) streams to
-  `.replypen/attachments/<session_id>/`, sha256-verified, never overwriting. Images come as uploaded
-  when the original was kept; older ones only as the processed 1536px JPEG.
-- From a record an action created, e.g. a support ticket: `rp run attachments --resource support_ticket:<uuid>`.
-  This host-proven link outlives the action ledger's 14-day params scrub; a ticket's own session
-  hint is unverified, never use it as the source.
-- `expired` = bytes past 30 days; the text and metadata remain.
+`rp run attachments <session_id|run_id>` lists and (`--download`) fetches a chat session's uploads
+with your own admin login (flags: `--help`). Bytes expire 30 days after upload (`expired`); text and
+metadata stay. From a record an action created (e.g. a support ticket), use `--resource
+<kind>:<uuid>`: that host-proven link outlives the action ledger's 14-day params scrub, while a
+ticket's own session hint is unverified, never use it as the source.
 
 ## Drill
 
@@ -116,8 +104,9 @@ jq -r 'select(.seq>=4000000).args | .before, .after, .rejected_diff' "$F"  # dra
 Root cause or best hypothesis · trace/file evidence · the smallest proposed brain change, naming each
 file it creates or edits as a clickable absolute-path link (new file: its absolute target directory) ·
 a verification plan: prove the fix on the failing run itself with `rp ask --replay-run <run id>
---brain-ref dev/<branch>` (same thread, mailbox contract and PII seed as a simulation, diffed against
-the original; live data, so state changed since shows as changed) · the publish path (`brain-publish`).
+--brain-ref dev/<branch>` (email run or chat turn; a side-effect-free simulation diffed against the
+original, on live data, so state changed since shows as changed; details: `rp ask --help`) · the
+publish path (`brain-publish`).
 
 Edit files only when the user explicitly asks to implement. Then verify with `local-brain-work` /
 `brain-ask` and finish through `brain-publish`.

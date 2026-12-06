@@ -25,11 +25,9 @@ CC="$PWD/.agents/skills/brain-chat-debug/scripts/chat_case.py"   # run from the 
 uv run --no-project python "$CC" open '<share link | run link | session id | run id>' --expected "<what the user expected>"
 ```
 
-Writes `.replypen/chatdebug/<session8>/case.md` + `case.json`: header (project, tenant, surface,
-principal, feedback), Expected verbatim, every turn's Q/A, and per run the brain/mirror refs it ran on,
-relevant prompt sections that were off, commands with exit + stdout head, files read, flags. Traces
-land in `.replypen/debug/` (`rp run debug`, skipped when present; `--force` refetches).
-A share/run link needs no login but withholds feedback and principal; logged in, `open` adds both.
+Writes `.replypen/chatdebug/<session8>/case.md` + `case.json` (what it gathers: `chat_case.py
+--help`). A share/run link needs no login but withholds feedback and principal; logged in, `open`
+adds both.
 
 - **0 runs** ("No answer exists in this shared chat…"): a spawned child chat nobody asked anything in.
   Say so, find the real chat with `rp run sessions search --contains "<words>" --since <date>`, never
@@ -56,18 +54,18 @@ Fix at the highest layer that generalizes; nothing lower papers over a higher-la
 | Tone, language, signature; process vs skip | persona / triage settings | `rp` settings, not brain prose. Settings have no dev ref: when a persona line is read too broadly, scope it with a brain rule you can replay and propose the settings edit separately |
 | The customer's app computes or shows the wrong thing | the customer's app | report to its developers; the brain explains, never hides it |
 
-When the brain keeps a repository/settings map (e.g. under `_internal/`), route through it. Propose the smallest change, then stop unless the user asked to fix it. Name every
-file the change touches as a clickable absolute-path link: an existing file as
-`[skills/cases/x.md](/abs/path/skills/cases/x.md:42)` (line of the anchor when known), a new file as
-its proposed name in its absolute target directory, followed by the added text quoted (or a small
-`diff` block for a replaced line). The user sees the delta without opening git.
+When the brain keeps a repository/settings map (e.g. under `_internal/`), route through it. Propose
+the smallest change, then stop unless the user asked to fix it. Name every file the change touches as
+a clickable absolute-path link (`[skills/cases/x.md](/abs/path/skills/cases/x.md:42)`; a new file in
+its absolute target directory), followed by the added text quoted or a small `diff` block, so the
+user sees the delta without opening git.
 
 ## 4. Edit on a dev ref
 
 Brain: `git push origin HEAD:refs/heads/dev/<branch>`. Tenant brain (the fix belongs in `/tenant`):
 `rp dev brain push -m …` from a throwaway checkout ([tenant-brain recipe](../../docs/tenant-brain.md));
-the same `git push` only if its `remote_mode` is still `github`. Mirror: the same in the mirror repo (a worktree on a shared
-checkout). Nothing moves `main`/`stable`.
+the same `git push` only if its `remote_mode` is still `github`. Mirror: the same in the mirror repo
+(a worktree on a shared checkout). Nothing moves `main`/`stable`.
 
 A rule that states a count or carries a query: run that exact SQL on production first
 ([prod-console](../prod-console/SKILL.md): `database schema` before `query`, tenant-scoped) and keep
@@ -82,30 +80,25 @@ uv run --no-project python "$CC" replay <session8> --turn N --brain-ref dev/<bra
 uv run --no-project python "$CC" replay <session8> --turn N --tenant-brain-ref dev/<branch>  # tenant brain fix
 ```
 
-Replays may run in parallel (each claims its own file); a failed run exits 1 with its error.
+Replays may run in parallel; each costs a real LLM run. Mode selection and flags: `chat_case.py
+replay --help`. An inbound-email draft replays with `rp ask --replay-run <run id>` instead
+([rp-debug § Stop with](../rp-debug/SKILL.md#stop-with)).
 
-- **Email sibling:** a bad inbound-email draft replays with `rp ask --replay-run <run id>` (same
-  simulation, real thread + PII seed, diffed against the original); not this skill.
-- **Chat-faithful first.** When `rp ask --help` lists `--replay-chat-run`, `replay` uses it: the
-  stored chat turn with chat framing, prior turns (text only, no attachments) and the session's own
-  principal, as a simulation test run. `--prompt-override` swaps the question text.
-- **Raw fallback = grounding-only probe** (`--mode raw|email`, or an older rp): `rp ask --scenario raw
-  --simulation` with prior turns embedded in the question and the case principal. Not
-  chat-equivalent (no persona, confidentiality floor, chat output contract, record links): judge
-  facts, grounding and helper pickup, not prose; it can never close a privacy/rendering regression.
-  `--mode raw --dry-scope` previews the principal scope without LLM spend.
-- **Tenant brain fix:** `--tenant-brain-ref dev/<branch>` (rp ≥ 1.70) mounts the candidate at
-  `/tenant` (`--brain-ref` is always the project brain). The replay md's Refs show
-  `tenant brain: <ref> @ <sha>`; check it names your ref. Never copy tenant text into a project-brain branch to
-  test it: different mount, different precedence.
+- **Chat-faithful vs raw fallback.** The default replays the stored turn with chat framing, prior
+  turns and the session's own principal. The raw fallback (`--mode raw`, or an older rp) is a
+  grounding-only probe: no persona, confidentiality floor, chat output contract or record links, so
+  judge facts, grounding and helper pickup, never prose, and it can never close a privacy/rendering
+  regression. `--mode raw --dry-scope` previews the principal scope without LLM spend.
+- **Tenant brain fix:** `--tenant-brain-ref` mounts the candidate at `/tenant` (`--brain-ref` is
+  always the project brain); check the replay md's Refs name your ref. Never copy tenant text into a
+  project-brain branch to test it: different mount, different precedence.
 - **Prior turns are text only**: a turn that builds on an earlier file asks for it again. Prove file
   output (columns, rows) with a fresh `--prompt-override` question and read the code that wrote it.
-- Baseline first when unsure whether the bad answer is flaky. Each replay costs a real LLM run.
+- Baseline first (no refs) when unsure whether the bad answer is flaky.
 
-`replays/<ts>-<label>.md`: refs actually mounted (`override` = your mirror ref), **Expected check**
-with an empty `verdict:` you fill (pass / still wrong / partial; the script never judges), then
-historical vs latest baseline vs this replay: answers, commands, files read. `compare <session8> <a>
-<b>` sets any two replays side by side. One turn proves a fix; a claim that a change is better or
+`replays/<ts>-<label>.md` carries an **Expected check** with an empty `verdict:` you fill (pass /
+still wrong / partial; the script never judges). `compare <session8> <a> <b>` sets two replays side
+by side. One turn proves a fix; a claim that a change is better or
 worse *in general* needs many turns, reps and a blind judge: [docs/ab-eval.md](../../docs/ab-eval.md).
 
 ## 6. Widen
@@ -116,7 +109,7 @@ When the fix touches a shared mirror or the project brain, check 5–10 other te
 uv run --no-project python "$CC" widen <session8> --tenants a,b,c [--as <roster label>] [--brain-ref dev/<branch>]
 ```
 
-It writes `questions-<tag>.tsv` and prints the [devloop](../brain-helper-devloop/SKILL.md) `ask` +
+It writes a questions file and prints the [devloop](../brain-helper-devloop/SKILL.md) `ask` +
 `report` commands (no spend itself). Edit rows whose record ids or names do not exist in that tenant.
 
 ## 7. Ship

@@ -1,14 +1,14 @@
 # Phone-lab evidence
 
 ```bash
+rp run calls --project <project> --since 24h          # readable list; rp run call <run> --steps for one call
 rp run list --phone-lab --project <project> --limit 5 -o table
 rp run debug <run_id> --phone-lab --project <project> --out-dir .replypen/debug
 # A dashboard phone-lab URL supplies project + id too.
 ```
 
-Uses the public API and a project developer login; tenant-pinned logins cannot read lab calls.
-`--tenant <slug>` filters a project developer's listing. JSON listing keeps the raw `items` response;
-it is the last N calls, not an exhaustive history export.
+Needs a project developer login; tenant-pinned logins cannot read lab calls (`--tenant <slug>`
+filters a developer's listing). The listing is the last N calls, not a history export.
 
 Read the Markdown index first: anomalies → transcript turns → full event timeline. The JSON is the
 original API response. JSONL has one `{"type":"phone_run","run":{…}}` header (events excluded), then
@@ -16,16 +16,12 @@ original API response. JSONL has one `{"type":"phone_run","run":{…}}` header (
 unknown fields survive. Files are private (0600). Tool rows can be replaced in place: array order is
 not chronological. `t` is elapsed milliseconds; tool `t` marks start, `exec_ms` duration.
 
-The offline helper works with either format, from any brain:
+The offline helper selects from either format without loading the whole dump (filters: `--help`):
 
 ```bash
 Q=.agents/skills/rp-debug/scripts/phone_events.py
 F=.replypen/debug/phone-<run_id>.jsonl
-uv run --no-project python "$Q" "$F" --kind model --kind tool
-uv run --no-project python "$Q" "$F" --after-ms 80000 --before-ms 130000
-uv run --no-project python "$Q" "$F" --delegation <id>
-uv run --no-project python "$Q" "$F" --kind tool --min-exec-ms 2001
-uv run --no-project python "$Q" "$F" --index 24
+uv run --no-project python "$Q" "$F" --kind tool --min-exec-ms 2001   # slow tool calls
 ```
 
 Direct JSONL queries:
