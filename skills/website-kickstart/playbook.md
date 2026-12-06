@@ -188,6 +188,13 @@ Same day as the switch:
 - Cookies: what the live site stores is listed (`website-dev` `consent.md`); anything not strictly necessary gets
   the banner or click-to-load first.
 - Search Console, analytics, Google Business: the tenant's own accounts. On request, add their verification TXT.
+- **Visitor statistics:** the template ships `stats: baseline` (ReplyPen's own counter, no cookies; kickstart fills
+  `stats_endpoint`; `/cookies` shows the privacy text). A site made before December 2026 lacks the pieces: copy them
+  now. A site with its own privacy page gets the same text
+  ([website-dev `references/stats.md`](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/stats.md)).
+  Check the website mirror's `live_url` is the real domain (beacons from any other origin are dropped), then set
+  `traffic: {source: replypen, replypen: {project: $P, tenant: $T}}` in the site repo's `.findability/site.yml`
+  (findability-service `references/data.md` § Traffic). Next day: `rp project site stats --project $P --tenant $T`.
 
 ## 6. Teardown
 
