@@ -74,6 +74,13 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    - **Change (the 2026 touch):** sticky header with one accent CTA, full-bleed hero, task cards for what visitors
      come for, tokens in `:root`, softer radii, `<details>` FAQ and mobile menu, carousel + `<dialog>` lightbox
      (`website-dev` `interactions.md`). Keep one signature detail of theirs.
+   - **No AI tells** (they make a proposal look generated): no emoji as UI icons (draw icons or use one set; emoji
+     in the tenant's own copy stay), no thick coloured edge on the left or top of cards, no 01-02-03 numbering
+     where counting means nothing (say "eight locations", show something useful such as the postcode), no
+     sections that explain our own design requirements to the visitor.
+   - **Finish:** nothing touching a container edge, labels and badges clear of other text, cards with an edge or
+     fill and a hover state, a countdown shows seconds. Several pages, not a one-pager: menu items and the finder
+     open their own page instead of scrolling down.
    - **The pain point, solved on the page:** usually the SaaS's own embed where the visitor decides (below).
 5. **Embeds (generic hook):** the company wrapper owns the include (booking widget, agenda, registration iframe),
    its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
