@@ -90,7 +90,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
    mode** and never touches real customer systems; live only after the tenant agreed. Every button goes somewhere
    real and safe (a dead button hurts a demo more than a missing feature). A demo is never the filled primary
-   action: the real way to book (call) gets the button, the demo a labelled link (every council judge flagged it). Embeds that load API images lazy-load
+   action: the real way to book (call) gets the button, the demo a labelled link (every council judge flagged it). The
+   words before it follow the same order: the call sentence first, then "see how it works in the example agenda,
+   nothing gets booked"; copy that promises a real booking was flagged by every judge. Embeds that load API images lazy-load
    them. Put the embed's rule in the site's `AGENTS.md`: the chat agent reads only that file.
 6. **Prelaunch, not findable:** `noindex` in a meta tag **and** an `X-Robots-Tag` header from one flag that is
    true only when `url:` in `_data/site.yml` is the real domain. `robots.txt` stays **without** `Disallow` (a
