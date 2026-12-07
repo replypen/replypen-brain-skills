@@ -73,8 +73,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
      reviews; facts live once in `_data/site.yml`.
    - **Keep the look and feel too:** header and menu style (alignment, case, weight, button shapes), hero
      composition (photo crop, where and how big the title sits, its shape), section order and rhythm, type scale,
-     signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots) and write our own CSS that
-     reproduces them; never paste their stylesheet. The inner-page frame counts as much as the home (photo band,
+     signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots), write the numbers down
+     first (a short look note in the PR body: header behaviour, hero geometry, palette, type scale, shapes) and build
+     against it; never paste their stylesheet. Measurements stop template drift better than any warning. The inner-page frame counts as much as the home (photo band,
      title position, sidebar card, round photos, list bullets), and a hero photo keeps its own aspect: a CSS
      `cover` with a tall `min-height` zooms it into a blurred crop on phones (Molaar, 2026-12).
    - **Change only what is objectively better on today's web**, each change a fix you can name: legibility and
@@ -109,14 +110,16 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    is a bug. Then build the **standard deliverable** from it, one row per changed section with drawn callouts, header
    and footer once: [before-after.md](before-after.md). It is the evidence for step 9 and the Loom.
 9. **UI council on the first build, always** (`ui-council` § New site or marketing pages, latitude **low**):
-   A = the live old site, B = the preview; Opus builds, other providers judge, blind, on the before/after shots
-   **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
+   A = the live old site, B = the preview; Opus builds, other providers judge, blind, on **unannotated** section
+   shots of both **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
    row, "recognisably the same practice and brand, only better in the details"; a judge that wants a redesign is
    overruled by that row. The brief also names the embed as the pain point that stays visible (labelled as a demo,
    never the filled primary action), else judges spend their items asking to hide it every round. Fix must/should,
    re-run step 8.
 10. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
-   ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)); fixes it
+   ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)). An old
+   score far below what the site looks like, or 0-1 pages crawled: check the crawl really fetched it (bot filter,
+   user agent) before quoting a number; quote it as an audit result, not as proven search traffic. Fixes it
    finds follow `website-dev` `seo-geo.md`.
 11. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. For a site not public
     yet, `main` on `https://site-$T.$SUB.workers.dev` *is* the demo URL (noindex). Recheck it with `shoot.py`.
