@@ -37,3 +37,22 @@ def test_shoot_hook_contract(tmp_path):
     bad.write_text("x = 1\n")
     with pytest.raises(SystemExit, match="defines no check"):
         shoot.load_hook(bad)
+
+
+def test_publish_report_builds_a_noindex_page_with_webp_images(tmp_path):
+    pytest.importorskip("PIL")
+    from PIL import Image
+    pub = _load("publish_report")
+    report = tmp_path / "r"
+    (report / "before").mkdir(parents=True)
+    Image.new("RGB", (2000, 100), "red").save(report / "before" / "1-hero.png")
+    (report / "index.html").write_text('<!doctype html><meta charset="utf-8"><img src="before/1-hero.png">'
+                                       '<img src="before/1-hero.png"><img src="data:image/png;base64,x">')
+    assert pub.build(report, report / "web") == 1  # the same image twice: converted once
+    page = (report / "web" / "index.html").read_text()
+    assert 'name="robots" content="noindex, nofollow"' in page and page.count('src="img/before-1-hero.webp"') == 2
+    with Image.open(report / "web" / "img" / "before-1-hero.webp") as im:
+        assert im.width == 1600
+    assert "X-Robots-Tag: noindex" in (report / "web" / "_headers").read_text()
+    assert "Disallow" not in (report / "web" / "robots.txt").read_text()
+    assert pub.worker_name(report, "De Kies!").startswith("report-de-kies-")
