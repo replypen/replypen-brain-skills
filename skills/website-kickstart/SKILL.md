@@ -38,7 +38,9 @@ invent a tenant just to host a site.
 > The chosen style becomes the site, the rest is deleted.
 
 A refresh of an existing site starts from that site's own look, never from the template's
-([playbook § 2](playbook.md#2-teaser-preview-their-own-site-refreshed)); to compare treatments of one element in
+([playbook § 2](playbook.md#2-teaser-preview-their-own-site-refreshed)), and every such proposal ships an old-vs-new
+report ([before-after.md](before-after.md): the live site vs the preview, one row per changed section); to compare
+treatments of one element in
 place, and for a site with no old version, see `website-dev`'s
 [design references](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/design.md).
 

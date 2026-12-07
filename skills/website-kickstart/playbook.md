@@ -106,7 +106,8 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    and 390 (`ui-before-after`: `ui-shoot` on both base URLs, `ui-compare` → `before-after.html`) and walk every
    pair. Each visible difference is either a named improvement or reverted; broken composition (cramped columns,
    words stacked one per line, overlapping text and photo, a button squeezed into a column, a lost signature shape)
-   is a bug. Keep the report: it is the evidence for step 9 and the Loom.
+   is a bug. Then build the **standard deliverable** from it, one row per changed section with drawn callouts, header
+   and footer once: [before-after.md](before-after.md). It is the evidence for step 9 and the Loom.
 9. **UI council on the first build, always** (`ui-council` § New site or marketing pages, latitude **low**):
    A = the live old site, B = the preview; Opus builds, other providers judge, blind, on the before/after shots
    **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
@@ -119,7 +120,8 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
     yet, `main` on `https://site-$T.$SUB.workers.dev` *is* the demo URL (noindex). Recheck it with `shoot.py`.
 12. **Show the edit loop once** ([§ 3](#3-edit-loop-chat)): a small visible change that invents nothing (a button
     label), left open for the tenant to publish or decline.
-13. **Hand-off** to the account owner: preview URL, the old-vs-new report, the 2-3 fixes, a Loom script (old vs new side by side → each fix
+13. **Hand-off** to the account owner: preview URL, the old-vs-new report ([before-after.md](before-after.md); the tenant may get it next to the findability
+    report), the 2-3 fixes, a Loom script (old vs new side by side → each fix
     on screen → the embed/search/map → phone view → one chat edit → publish), and what still needs the tenant.
     Keep the capture and the teaser internal: no tenant screenshots in public material.
 
