@@ -82,5 +82,7 @@ names of our tools or vendors' internals; the tenant's own product names as they
 | Old dropdown parked off-screen (`top:-999999px`) | position it under its menu item in the `eval` before marking |
 | Badge covers neighbouring text | move each badge to a free spot beside its ring in an `eval` after the marks; never mark a whole column when one button changed |
 | Fixed-height old footer: content overflows the crop | add the footer's columns as extra `targets` |
+| Old site rate-limits (429 after one page a minute) | `ui-shoot --pause 70` between scenes; a blocked scene reruns alone with `--only` (shots merge) |
+| A section fades in on scroll and shoots blank | force it visible in an `eval` (`opacity:1; transform:none` on the animated blocks) on both sides; check slowly before calling an old-site block missing |
 
 Look at every compact image yourself: each callout on the right element, each crop showing its section whole.

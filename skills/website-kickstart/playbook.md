@@ -121,7 +121,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    score far below what the site looks like, or 0-1 pages crawled: check the crawl really fetched it (bot filter,
    user agent) before quoting a number; quote it as an audit result, not as proven search traffic. Fixes it
    finds follow `website-dev` `seo-geo.md`.
-11. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. For a site not public
+11. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. A first push that starts no
+    run (or a dispatch stuck in the queue): `wrangler preview --name <branch>` with the deploy token is the same
+    command CI runs. For a site not public
     yet, `main` on `https://site-$T.$SUB.workers.dev` *is* the demo URL (noindex). Recheck it with `shoot.py`.
 12. **Show the edit loop once** ([§ 3](#3-edit-loop-chat)): a small visible change that invents nothing (a button
     label), left open for the tenant to publish or decline.
