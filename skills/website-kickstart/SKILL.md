@@ -37,7 +37,9 @@ invent a tenant just to host a site.
 > in-your-face chooser linking `/voorstellen/<style>/`; site already public → the same under an unlinked path.
 > The chosen style becomes the site, the rest is deleted.
 
-Design starting points for a new site: `website-dev`'s
+A refresh of an existing site starts from that site's own look, never from the template's
+([playbook § 2](playbook.md#2-teaser-preview-their-own-site-refreshed)); to compare treatments of one element in
+place, and for a site with no old version, see `website-dev`'s
 [design references](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/design.md).
 
 **KampAdmin sites carry a fixed credit line** ([`scripts/made_by.py`](scripts/made_by.py)): for a `kampadmin*`

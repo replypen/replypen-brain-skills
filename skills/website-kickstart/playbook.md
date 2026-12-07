@@ -63,18 +63,26 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
 3. **Kickstart** the repo, Worker and chat mirror: [SKILL.md § Self-service](SKILL.md#self-service-customer-team-members-own-logins)
    (`kickstart_site.py $ORG $T --self-service --project $P --tenant $T --name "…"`). `--dry-run` shows the shared
    account's URLs; trust the real run's `hosting` line.
-4. **Rebuild recognisably** on a branch with `website-dev`:
+4. **Rebuild recognisably** on a branch with `website-dev`. **Start from the old site, not from the template:** the
+   template is plumbing (build, deploy, form, stats, SEO tags, embeds), never the look. The owner must think "this
+   is still our brand, only better in the details", with as little change management as possible.
    - **Keep:** their copy verbatim (fix typos only), menu labels and order, **the same URLs** (also odd ones; a
      removed page gets a `_redirects` 301), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
      ≤ 1600 px), colours and fonts self-hosted (a paid font gets a free stand-in behind one CSS token). Every
      language the old site has gets its twin (`website-dev` `multilingual.md`). Never invent facts, prices or
      reviews; facts live once in `_data/site.yml`.
-   - **Don't copy a web builder's design 1:1:** texts, photos, logo, colours and URLs are the tenant's; layout and
-     CSS made by their agency are not. Same content and order, our own form within their style.
-   - **Change (the 2026 touch):** sticky header with one accent CTA, full-bleed hero, task cards for what visitors
-     come for, tokens in `:root`, softer radii, `<details>` FAQ and mobile menu, carousel + `<dialog>` lightbox
-     (`website-dev` `interactions.md`). Keep one signature detail of theirs.
-   - **The pain point, solved on the page:** usually the SaaS's own embed where the visitor decides (below).
+   - **Keep the look and feel too:** header and menu style (alignment, case, weight, button shapes), hero
+     composition (photo crop, where and how big the title sits, its shape), section order and rhythm, type scale,
+     signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots) and write our own CSS that
+     reproduces them; never paste their stylesheet.
+   - **Change only what is objectively better on today's web**, each change a fix you can name: legibility and
+     contrast, a phone layout that works, speed and image weight, a clear way to book or call, an urgent-help path,
+     accessible menu and focus, `<details>` FAQ, `<dialog>` lightbox (`website-dev` `interactions.md`). A sticky
+     header, task cards or a new hero only where the old site fails at that job, never as a house style.
+   - **No family resemblance:** every site from this kit must look like its own old site, not like its siblings.
+     Put the new home next to two other kit-built sites: same header, same card trio, same hero → redo it.
+   - **The pain point, solved on the page:** usually the SaaS's own embed where the visitor decides (below), styled
+     in the site's own look.
 5. **Embeds (generic hook):** the company wrapper owns the include (booking widget, agenda, registration iframe),
    its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
    mode** and never touches real customer systems; live only after the tenant agreed. Every button goes somewhere
@@ -90,17 +98,25 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
      --out /tmp/$T-shots [--map /locaties] [--gallery] [--hook <wrapper>/scripts/<embed>_check.py]
    ```
    Look at the PNGs yourself. Turnstile's 400 on `localhost` is expected (the widget knows real hostnames only).
-8. **Small UI council:** one round, one or two opposite-model judges on before/after screenshots **and** the HTML
-   (a judge given only PNGs misses dead links, contrast and focus loss): recognisable? credible refresh? asks
-   visibly fixed? phone? Fix must/should, reshoot. A paying site gets the full `ui-council`.
-9. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
+   `shoot.py` passing proves nothing about looks: a hero title wrapping one word per line passes every gate.
+8. **Old vs new, side by side, every page:** shoot the live old site and the preview with the same scenes at 1280
+   and 390 (`ui-before-after`: `ui-shoot` on both base URLs, `ui-compare` → `before-after.html`) and walk every
+   pair. Each visible difference is either a named improvement or reverted; broken composition (cramped columns,
+   words stacked one per line, overlapping text and photo, a button squeezed into a column, a lost signature shape)
+   is a bug. Keep the report: it is the evidence for step 9 and the Loom.
+9. **UI council on the first build, always** (`ui-council` § New site or marketing pages, latitude **low**):
+   A = the live old site, B = the preview; Opus builds, other providers judge, blind, on the before/after shots
+   **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
+   row, "recognisably the same practice and brand, only better in the details"; a judge that wants a redesign is
+   overruled by that row. Fix must/should, re-run step 8.
+10. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
    ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)); fixes it
    finds follow `website-dev` `seo-geo.md`.
-10. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. For a site not public
+11. **Ship the preview:** PR → `Website deploy` green → check the branch preview → merge. For a site not public
     yet, `main` on `https://site-$T.$SUB.workers.dev` *is* the demo URL (noindex). Recheck it with `shoot.py`.
-11. **Show the edit loop once** ([§ 3](#3-edit-loop-chat)): a small visible change that invents nothing (a button
+12. **Show the edit loop once** ([§ 3](#3-edit-loop-chat)): a small visible change that invents nothing (a button
     label), left open for the tenant to publish or decline.
-12. **Hand-off** to the account owner: preview URL, the 2-3 fixes, a Loom script (old vs new side by side → each fix
+13. **Hand-off** to the account owner: preview URL, the old-vs-new report, the 2-3 fixes, a Loom script (old vs new side by side → each fix
     on screen → the embed/search/map → phone view → one chat edit → publish), and what still needs the tenant.
     Keep the capture and the teaser internal: no tenant screenshots in public material.
 
