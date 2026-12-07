@@ -46,7 +46,8 @@ gets no numbers; a row without callouts gets one plain sentence.
   `"targets": ["[data-t]"], "region": ["[data-t]"]`. A phone crop then shows the moved block and its neighbour,
   not three screens of unchanged text.
 - A phone-only element (a menu button) gets its tag only on the phone run; the desktop run skips the mark.
-- Open state: `eval` opens the submenu / phone menu / a `<details>` before the shot, on both sides.
+- Open state: `eval` opens the submenu / phone menu / a `<details>` before the shot, on both sides. With a full-screen
+  phone menu open, hide `main` and the footer in the same `eval`, so the crop ends where the screen does.
 
 </details>
 

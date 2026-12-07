@@ -67,7 +67,8 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    template is plumbing (build, deploy, form, stats, SEO tags, embeds), never the look. The owner must think "this
    is still our brand, only better in the details", with as little change management as possible.
    - **Keep:** their copy verbatim (fix typos only), menu labels and order, **the same URLs** (also odd ones; a
-     removed page gets a `_redirects` 301), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
+     removed page gets a `_redirects` 301; run `old_urls.py` already for the preview: language prefixes (`/nl/…`) and an old
+     privacy page are the usual misses, and an old privacy text may describe tracking the new site no longer does), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
      ≤ 1600 px), colours and fonts self-hosted (a paid font gets a free stand-in behind one CSS token). Every
      language the old site has gets its twin (`website-dev` `multilingual.md`). Never invent facts, prices or
      reviews; facts live once in `_data/site.yml`.
@@ -75,7 +76,8 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
      composition (photo crop, where and how big the title sits, its shape), section order and rhythm, type scale,
      signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots), write the numbers down
      first (a short look note in the PR body: header behaviour, hero geometry, palette, type scale, shapes) and build
-     against it; never paste their stylesheet. Measurements stop template drift better than any warning. The inner-page frame counts as much as the home (photo band,
+     against it; never paste their stylesheet. Measurements stop template drift better than any warning. Re-measure on
+     every rework, also on a site once built as the reference: it can have drifted into the template since. The inner-page frame counts as much as the home (photo band,
      title position, sidebar card, round photos, list bullets), and a hero photo keeps its own aspect: a CSS
      `cover` with a tall `min-height` zooms it into a blurred crop on phones (Molaar, 2026-12).
    - **Change only what is objectively better on today's web**, each change a fix you can name: legibility and
