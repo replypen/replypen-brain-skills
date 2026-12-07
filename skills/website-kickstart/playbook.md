@@ -74,7 +74,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    - **Keep the look and feel too:** header and menu style (alignment, case, weight, button shapes), hero
      composition (photo crop, where and how big the title sits, its shape), section order and rhythm, type scale,
      signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots) and write our own CSS that
-     reproduces them; never paste their stylesheet.
+     reproduces them; never paste their stylesheet. The inner-page frame counts as much as the home (photo band,
+     title position, sidebar card, round photos, list bullets), and a hero photo keeps its own aspect: a CSS
+     `cover` with a tall `min-height` zooms it into a blurred crop on phones (Molaar, 2026-12).
    - **Change only what is objectively better on today's web**, each change a fix you can name: legibility and
      contrast, a phone layout that works, speed and image weight, a clear way to book or call, an urgent-help path,
      accessible menu and focus, `<details>` FAQ, `<dialog>` lightbox (`website-dev` `interactions.md`). A sticky
@@ -86,7 +88,8 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
 5. **Embeds (generic hook):** the company wrapper owns the include (booking widget, agenda, registration iframe),
    its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
    mode** and never touches real customer systems; live only after the tenant agreed. Every button goes somewhere
-   real and safe (a dead button hurts a demo more than a missing feature). Embeds that load API images lazy-load
+   real and safe (a dead button hurts a demo more than a missing feature). A demo is never the filled primary
+   action: the real way to book (call) gets the button, the demo a labelled link (every council judge flagged it). Embeds that load API images lazy-load
    them. Put the embed's rule in the site's `AGENTS.md`: the chat agent reads only that file.
 6. **Prelaunch, not findable:** `noindex` in a meta tag **and** an `X-Robots-Tag` header from one flag that is
    true only when `url:` in `_data/site.yml` is the real domain. `robots.txt` stays **without** `Disallow` (a
