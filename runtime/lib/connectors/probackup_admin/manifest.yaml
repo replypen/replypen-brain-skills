@@ -66,6 +66,7 @@ read_endpoints:
     - /data/v1/recent_collections
     - /data/v1/user_active_records
     - /data/v1/platforms/*/dashboard_types
+    - /data/v1/clickup/docs/lookup
     - /restore/v1/capabilities
     - /restore/v1/requests/*/status
     - /warnings/v1/active
