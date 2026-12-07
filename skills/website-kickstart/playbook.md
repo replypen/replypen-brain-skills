@@ -112,7 +112,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    A = the live old site, B = the preview; Opus builds, other providers judge, blind, on the before/after shots
    **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
    row, "recognisably the same practice and brand, only better in the details"; a judge that wants a redesign is
-   overruled by that row. Fix must/should, re-run step 8.
+   overruled by that row. The brief also names the embed as the pain point that stays visible (labelled as a demo,
+   never the filled primary action), else judges spend their items asking to hide it every round. Fix must/should,
+   re-run step 8.
 10. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
    ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)); fixes it
    finds follow `website-dev` `seo-geo.md`.

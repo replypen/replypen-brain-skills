@@ -30,7 +30,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15"  # an outdated Chrome string is dropped by SiteGround-style bot filters
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SKIP_EXT = re.compile(r"\.(pdf|zip|docx?|xlsx?|mp4|mp3)(\?|$)", re.I)
 IMG_EXT = re.compile(r"\.(jpe?g|png|svg|webp|gif|avif)(\?|$)", re.I)
