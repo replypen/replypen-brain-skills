@@ -56,3 +56,7 @@ def test_publish_report_builds_a_noindex_page_with_webp_images(tmp_path):
     assert "X-Robots-Tag: noindex" in (report / "web" / "_headers").read_text()
     assert "Disallow" not in (report / "web" / "robots.txt").read_text()
     assert pub.worker_name(report, "De Kies!").startswith("report-de-kies-")
+    single = tmp_path / "score.html"
+    single.write_text('<!doctype html><meta charset="utf-8"><p>81 → 99</p>')
+    assert pub.build(tmp_path, tmp_path / "web2", single) == 0
+    assert "noindex" in (tmp_path / "web2" / "index.html").read_text()

@@ -67,6 +67,8 @@ names of our tools or vendors' internals; the tenant's own product names as they
   An unlisted, noindex Worker on the company's sites account (`report-$T-<random>.$SUB.workers.dev`), images as
   separate lazy-loaded WebP (a phone shows the first rows at once). A republish keeps the address
   (`published.json` in the report dir); `--teardown` takes it down. `before-after.html` stays the offline copy.
+  The findability page goes the same way (`publish_report.py <page>.html --slug $T-vindbaarheid`): the mail
+  carries links, no HTML attachments.
 - Working files (scenes, shots) stay with the proposal (owner's machine or the company's shared drive), not in the
   site repo and not in public material. `compact.html` renders inline in chat for a quick review.
 

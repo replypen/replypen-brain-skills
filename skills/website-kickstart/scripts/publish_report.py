@@ -8,6 +8,7 @@
     uv run $KIT/scripts/publish_report.py <report dir> --org dentai-org --slug iserna   # prints the URL
     … --dry-run      # only build <report dir>/web/ (look at it locally)
     … --teardown     # delete the Worker; the address stops working
+    uv run $KIT/scripts/publish_report.py <page.html> --org dentai-org --slug iserna-vindbaarheid   # one self-contained page
 
 One Cloudflare Worker per report on the company's sites account (hosting.json, same deploy token as the sites):
 `report-<slug>-<random>.<SUB>.workers.dev`. The random part is the only secret: nothing links to it, workers.dev
@@ -45,9 +46,10 @@ def webp(src: Path, dst: Path) -> None:
         im.save(dst, "WEBP", quality=QUALITY, method=6)
 
 
-def build(report: Path, web: Path) -> int:
-    """<report>/index.html (relative image links) → web/index.html + web/img/*.webp; returns the image count."""
-    page = (report / "index.html").read_text()
+def build(report: Path, web: Path, page_file: Path | None = None) -> int:
+    """<report>/index.html (relative image links) → web/index.html + web/img/*.webp; returns the image count.
+    page_file: one self-contained page (a findability report) instead of a ui-compare folder."""
+    page = (page_file or report / "index.html").read_text()
     shutil.rmtree(web, ignore_errors=True)
     (web / "img").mkdir(parents=True)
     done: dict[str, str] = {}
@@ -95,7 +97,7 @@ def worker_name(report: Path, slug: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("report", type=Path, help="ui-compare --out directory (holds index.html)")
+    ap.add_argument("report", type=Path, help="ui-compare --out directory (holds index.html), or one self-contained .html page")
     ap.add_argument("--org", required=True, help="hosting.json key, e.g. dentai-org or kampadmin")
     ap.add_argument("--slug", required=True, help="tenant slug, part of the address")
     ap.add_argument("--dry-run", action="store_true")
@@ -104,6 +106,10 @@ def main() -> int:
 
     org = json.loads(HOSTING.read_text())[args.org]
     report = args.report.resolve()
+    page_file = report if report.is_file() else None
+    if page_file:  # state and the built folder sit next to the page, named after it
+        report = report.parent / f"{report.stem}.published"
+        report.mkdir(exist_ok=True)
     name = worker_name(report, args.slug)
     url = f"https://{name}.{org['workers_subdomain']}.workers.dev/"
     env_name = org["deploy_token_env"]
@@ -120,7 +126,7 @@ def main() -> int:
         return 0
 
     web = report / "web"
-    count = build(report, web)
+    count = build(report, web, page_file)
     print(f"built {web} ({count} images)")
     if args.dry_run:
         return 0
