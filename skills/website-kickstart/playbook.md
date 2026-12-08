@@ -91,11 +91,12 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
 5. **Embeds (generic hook):** the company wrapper owns the include (booking widget, agenda, registration iframe),
    its data source and its `--hook` check. Rules for every embed: an unsolicited preview runs it in **demo/test
    mode** and never touches real customer systems; live only after the tenant agreed. Every button goes somewhere
-   real and safe (a dead button hurts a demo more than a missing feature). A demo is never the filled primary
-   action: the real way to book (call) gets the button, the demo a labelled link (every council judge flagged it). The
-   words before it follow the same order: the call sentence first, then "see how it works in the example agenda,
-   nothing gets booked"; copy that promises a real booking was flagged by every judge. Embeds that load API images lazy-load
-   them. Put the embed's rule in the site's `AGENTS.md`: the chat agent reads only that file.
+   real and safe (a dead button hurts a demo more than a missing feature). **A demo looks real:** no "demo",
+   "example" or "nothing gets booked" label in the embed or the copy around it (the owner must not erase words in
+   their head; the preview is unlisted and noindex, and the honest "nothing is booked yet" goes in the hand-off mail).
+   It writes nothing and its last step sends the visitor to the real channel ("online booking opens soon, call to
+   secure this time"), never claims a booking. The real way to book (call) keeps the filled primary button and the
+   copy before the embed leads with it. Embeds that load API images lazy-load them. Put the embed's rule in the site's `AGENTS.md`: the chat agent reads only that file.
 6. **Prelaunch, not findable:** `noindex` in a meta tag **and** an `X-Robots-Tag` header from one flag that is
    true only when `url:` in `_data/site.yml` is the real domain. `robots.txt` stays **without** `Disallow` (a
    blocked crawler never sees the noindex). Optional: a visible test banner, removed at go-live.
@@ -117,8 +118,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
    A = the live old site, B = the preview; Opus builds, other providers judge, blind, on **unannotated** section
    shots of both **and** the HTML (a judge given only PNGs misses dead links, contrast and focus loss). Add a `Direction fit`
    row, "recognisably the same practice and brand, only better in the details"; a judge that wants a redesign is
-   overruled by that row. The brief also names the embed as the pain point that stays visible (labelled as a demo,
-   never the filled primary action), else judges spend their items asking to hide it every round. Fix must/should,
+   overruled by that row. The brief also names the embed as the pain point that stays visible, unlabelled on
+   purpose on a noindex preview (it books nothing and ends at "call to secure this time"), else judges spend their
+   items asking to hide or label it every round. Fix must/should,
    re-run step 8.
 10. **Findability score:** old site vs the preview, one plain nl/en page for the Loom
    ([findability-score](https://github.com/replypen/replypen-skills/tree/main/skills/findability-score)). An old
