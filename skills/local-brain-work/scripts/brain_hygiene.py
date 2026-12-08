@@ -59,6 +59,10 @@ and dev-tooling dot-dirs are judged for conflict markers only):
                    change (≤6000 or absent at the base: HEAD for --staged, else `--base`, also for
                    --all); bash shows such a read as a 2000+1000-char preview. Already-over docs stay
                    silent; no resolvable base skips the rule.
+  * history      — NOTICE only: a commit/run hash (7–40 hex chars, letters and digits) in run-visible
+                   Markdown outside code. A run cannot open git history and reads only the brain as it
+                   is now: state the current rule, not how it got there (docs/brain-writing.md).
+                   Changelogs and incident ids belong in commits or `_internal/`.
   * tool-markup  — tool-call/transcript tags (`</invoke>`, `</content>`, `<parameter name=`, `antml:`)
                    leaked into run-visible Markdown outside code; a run reads them verbatim.
 
@@ -123,6 +127,8 @@ STARTUP_TOTAL_NOTICE = 12000
 # 2026-09): the agent later reads them back verbatim. Matched outside code spans/fences only.
 TOOL_MARKUP_RE = re.compile(r"</(?:content|invoke|parameter|function_calls)>|<invoke\b|<parameter\s+name="
                             r"|<function_calls>|</?antml:[a-z_]+")
+# A hex token with a letter and a digit, not inside a UUID, URL, path, `#colour` or `sha256:` value.
+HISTORY_HASH_RE = re.compile(r"(?<![\w/#:.=-])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![\w/-])")
 MERMAID_SYNTAX_RE = re.compile(r"(Parse|Lexical|Syntax) error|No diagram type detected", re.I)
 NEVER_BASELINED = ("conflict:", "abs-path:")  # merge junk and laptop paths block even when already at base
 ZERO_SHA = re.compile(r"0+")
@@ -896,6 +902,11 @@ def check(root: Path, files: list[str] | None = None, base: str | None = None, *
                 if m := TOOL_MARKUP_RE.search(line):
                     add("tool-markup", f"leaked tool-call markup {m.group(0)!r} a run reads verbatim; "
                                        "delete it", rel, lineno)
+                if m := HISTORY_HASH_RE.search(line):
+                    findings.append(bs.Finding(
+                        "hygiene", f"history: hash {m.group(0)!r} in run-visible text; a run cannot open git "
+                        "history, so state the current rule only (docs/brain-writing.md)",
+                        path=rel, line=lineno, severity="NOTICE"))
             desc = (bs.parse_frontmatter(text) or {}).get("description", "").strip().strip("\"'")
             if rel.startswith("skills/") and len(desc) > DESCRIPTION_MAX:
                 add("description", f"frontmatter description is {len(desc)} chars (max "

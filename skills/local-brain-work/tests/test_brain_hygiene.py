@@ -853,3 +853,15 @@ def test_chat_inspiration_prompt_key_unique_across_split_set() -> None:
         ("chat_inspiration/10-a.md", HEADER + "## A\n- **One** {#k} \u2014 a\n"),
         ("chat_inspiration/20-b.md", HEADER + "## B\n- **Two** {#k} \u2014 b\n")])
     assert any("duplicate prompt key" in f.message and f.path == "chat_inspiration/20-b.md" for f in found)
+
+
+def test_history_hash_is_a_notice(tmp_path: Path) -> None:
+    root = make_brain(tmp_path, {
+        "playbooks/a.md": "Zoek vanaf vandaag, zoals voor 1a0a9a2.\n"
+                          "Run `abc1234def` in code, id 52263dd5-1111-2222-3333-444455556666,\n"
+                          "colour #a1b2c3d, url https://x.test/a1b2c3d4e5 and plain words deadbeef.\n",
+        "_internal/log.md": "Fixed in 9f9d999.\n",
+    })
+    found = [(f.path, f.line, f.severity) for f in brain_hygiene.check(root)
+             if f.message.startswith("history:")]
+    assert found == [("playbooks/a.md", 1, "NOTICE")]

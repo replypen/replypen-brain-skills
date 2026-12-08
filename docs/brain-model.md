@@ -91,6 +91,8 @@ local CLI orchestration stays in this kit.
 
 ## Author For Navigation
 
+How to word brain text (current state only, literal instructions for a small model): [brain-writing.md](brain-writing.md).
+
 Brains work best when the first useful file routes by the customer's words, then points to concrete
 evidence. Keep routing docs short and usually read-only for orientation: they should tell the run what
 to open next, but the selected/baked context should normally be the exact runbook, action doc, source

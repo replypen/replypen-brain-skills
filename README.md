@@ -8,7 +8,8 @@ A brain is `replypen/replypen-brain-<project>`: committed markdown knowledge, pl
 grounding scripts, tests, projection templates, and optional actions. Production mounts committed
 brain refs read-only at `/brain`; local `.env`, installed skills, and `.replypen/` artifacts never
 reach a run. Source mirrors (`/mirrors/<name>`), optional knowledge-base sync (`/kb`), live grounding
-data, and actions are separate runtime inputs. Start with [docs/brain-model.md](docs/brain-model.md).
+data, and actions are separate runtime inputs. Start with [docs/brain-model.md](docs/brain-model.md);
+before changing brain text, read [docs/brain-writing.md](docs/brain-writing.md).
 
 Cross-project file-format skills (xlsx/csv/pdf) are mounted read-only at `/skills` in every run
 container — don't reinvent file parsing in brains. Their libraries (openpyxl, pandas, pypdf,
