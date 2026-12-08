@@ -55,6 +55,10 @@ Mirror but no repo, or a repo whose `wrangler.jsonc` names another Worker: stop 
 **Intent:** a preview good enough for a Loom in which the tenant thinks "that's our site, the same, yet fresher and
 with what matters to us", built before they ask. No CMS, no Cloudflare login for anyone at the tenant.
 
+> [!TIP]
+> **Which ask is it?** "A copy of our site, only better" → this section. "Two or three styles to propose" → build
+> this one first as direction A, then [§ 2b](#2b-design-proposals-several-directions).
+
 1. **Ask once:** "which 2-3 things should this site do better?" (the tenant, or the account owner for them; not a
    gate). No answer → pick them from the capture (booking only by phone, offer hard to find, no search, cramped
    phone view). These fixes are what the Loom shows.
@@ -137,6 +141,33 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
     report), the 2-3 fixes, a Loom script (old vs new side by side → each fix
     on screen → the embed/search/map → phone view → one chat edit → publish), and what still needs the tenant.
     Keep the capture and the teaser internal: no tenant screenshots in public material.
+
+## 2b. Design proposals (several directions)
+
+**Intent:** the tenant picks a style from two or three real, clickable options. A = the [§ 2](#2-teaser-preview-their-own-site-refreshed)
+refresh (familiar); B and C take more liberty for the visitor's jobs, one notch above the best sites in the
+tenant's field, still classy. The wrapper sets the depth (home only, or the main pages) and the audience.
+
+- **Really different:** layout, type and structure, not only colour. Siblings in one batch (several tenants, one
+  night) differ too: keep a one-line-per-direction log the builders read before they start.
+- **Their brand in every direction:** logo colours, their photos and icons, their utility bar (phone, mail, socials)
+  visible top, side or footer. Their copy and facts are locked: never invented reviews, prices or claims. Mostly
+  familiar; one direction may be playful.
+- **An agency-designed old site:** borrow brand assets, never the agency's layout, fonts or hero; a direction close to
+  it says "only if allowed". Self-built: no note.
+- **Show, don't explain:** no blocks naming our own requirements. A metaphor may shape the style (tickets, tags),
+  never the copy.
+- **Finish:** useful decoration only, full rows (as many tiles as the columns hold), readable sans, hero content above
+  the fold, no large empty areas, no AI tells (UI emoji, thick accent edges, meaningless numbering, countdowns with
+  seconds, edge-touching blocks); cards get an edge or fill and a hover. A visibly AI-inspired direction says so in its minuses.
+- **Branches, not copies:** one branch per direction (`variant-b`, `variant-c`) from `main`, previewed at
+  `https://variant-b-site-$T.$SUB.workers.dev`; `main` stays A. Rebase before the final shots.
+- **Council** at latitude **medium**, A scored on the same rubric so scores compare; the demo embed stays unlabelled
+  (§ 2 step 5).
+- **Chooser page:** one card per direction: letter + short name, desktop shot with the phone shot overlapping, one
+  line "waar komt dit vandaan" (the reference idea, never a competitor's name on the site), 2-3 honest pluses and
+  minuses, council score, open link. Published unlisted with `publish_report.py`. Reference: `kampadmin/site-woesh`
+  tag `voorstellen-abc-2026-12` (`voorstellen/index.html`).
 
 ## 3. Edit loop (chat)
 
