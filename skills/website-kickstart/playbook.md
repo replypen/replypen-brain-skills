@@ -148,6 +148,11 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
 refresh (familiar); B and C take more liberty for the visitor's jobs, one notch above the best sites in the
 tenant's field, still classy. The wrapper sets the depth (home only, or the main pages) and the audience.
 
+- **One lead job per direction, from the tenant's own facts:** first list what the home must answer for this
+  audience (urgent help, who may come as a new client, people, place, price terms the tenant states) and lift those
+  facts verbatim from inner pages; then give each direction a job only this tenant can answer ("everything under one
+  roof", "new patients welcome again"). Generic leads (faces, tasks) come out as colour swaps. Every hero button must
+  serve who its destination serves (an agenda for existing clients is not a new-client button).
 - **Really different:** layout, type and structure, not only colour. Siblings in one batch (several tenants, one
   night) differ too: keep a one-line-per-direction log the builders read before they start.
 - **Their brand in every direction:** logo colours, their photos and icons, their utility bar (phone, mail, socials)
@@ -161,9 +166,11 @@ tenant's field, still classy. The wrapper sets the depth (home only, or the main
   the fold, no large empty areas, no AI tells (UI emoji, thick accent edges, meaningless numbering, countdowns with
   seconds, edge-touching blocks); cards get an edge or fill and a hover. A visibly AI-inspired direction says so in its minuses.
 - **Branches, not copies:** one branch per direction (`variant-b`, `variant-c`) from `main`, previewed at
-  `https://variant-b-site-$T.$SUB.workers.dev`; `main` stays A. Rebase before the final shots.
-- **Council** at latitude **medium**, A scored on the same rubric so scores compare; the demo embed stays unlabelled
-  (§ 2 step 5).
+  `https://variant-b-site-$T.$SUB.workers.dev`; `main` stays A. Bring `main` in with a merge, never a rebase of a pushed branch (force-push is
+  refused).
+- **Council** at latitude **medium**, A scored blind on the same rubric so scores compare (the faithful A lands 2-4
+  points under B/C: an honest number for the tenant); the demo embed stays unlabelled (§ 2 step 5). Measure contrast
+  before accepting a judge's contrast item. One builder per tenant, ~2 h for B + C with two council rounds.
 - **Chooser page:** one card per direction: letter + short name, desktop shot with the phone shot overlapping, one
   line "waar komt dit vandaan" (the reference idea, never a competitor's name on the site), 2-3 honest pluses and
   minuses, council score, open link. Published unlisted with `publish_report.py`. Reference: `kampadmin/site-woesh`
