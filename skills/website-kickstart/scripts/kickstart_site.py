@@ -587,8 +587,19 @@ class Kickstart:
 
     def step_github_app(self):
         if self.self_service:
-            # An org member cannot list or edit the org's App installations; the mirror refresh below is the
-            # proof, and its error names the owner's settings page when the App cannot see the repo.
+            # Self-service assumes the App sees All repositories: only an owner can add one repo, and only in
+            # the web UI (the API wants a classic PAT, which orgs may forbid). An owner's login checks it here,
+            # before chat edits fail later (dentai-org 2026-12: two site repos sat unseen for weeks).
+            try:
+                inst = self.installation()
+            except StepFailed as e:
+                if e.status != 403:
+                    raise
+                inst = None  # a plain member: the mirror refresh below is the proof
+            if inst and inst.get("repository_selection") != "all":
+                raise StepFailed(f"{REPLYPEN_APP} on {self.a.org} sees selected repositories only, so chat edits on "
+                                 f"new sites fail: an org owner selects All repositories once at https://github.com/"
+                                 f"organizations/{self.a.org}/settings/installations/{inst['id']}, then rerun")
             return (f"{REPLYPEN_APP} App access is checked by the mirror refresh (the org owner selects "
                     "All repositories once, or adds this repo)")
         inst = self.installation()
@@ -618,8 +629,8 @@ class Kickstart:
                 raise
             # No token may list or edit app repos here (org forbids classic PATs; gh's OAuth token is
             # refused by /user/installations). An owner adds the repo by hand; the mirror refresh proves it.
-            return (f"{REPLYPEN_APP} {inst['id']}: unverifiable, add {self.repo_name} by hand at "
-                    f"https://github.com/organizations/{self.a.org}/settings/installations/{inst['id']}")
+            return (f"{REPLYPEN_APP} {inst['id']}: unverifiable, add {self.repo_name} by hand (or select All "
+                    f"repositories once) at https://github.com/organizations/{self.a.org}/settings/installations/{inst['id']}")
         if present:
             return f"{REPLYPEN_APP} {inst['id']}: already"
         self.gh("PUT", f"/user/installations/{inst['id']}/repositories/{repo_id}", pat=True)

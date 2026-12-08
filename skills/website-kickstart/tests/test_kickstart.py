@@ -61,6 +61,7 @@ class World:
         self.rc_repos = []
         self.org_vars, self.org_secrets = {}, set()  # org-level Actions settings shared with every repo
         self.org_admin_reads = True  # False: a plain org member (403 on the org's installations)
+        self.selection = "selected"  # the ReplyPen App's repository_selection on the org
         self.redirects = {}  # old full_name -> new (GitHub keeps answering renamed repos)
         self.fail_once = set()  # (method, path prefix) answered 503 once
         self.writes = []
@@ -225,7 +226,7 @@ class World:
         if re.fullmatch(r"/orgs/[^/]+/installations", path):
             return js({"installations": [
                 {"id": 99, "app_slug": "other-app", "app_id": 1, "repository_selection": "all"},
-                {"id": self.install[0], "app_slug": "replypen", "app_id": 4006321, "repository_selection": "selected",
+                {"id": self.install[0], "app_slug": "replypen", "app_id": 4006321, "repository_selection": self.selection,
                  "permissions": self.perms or {"checks": "read", "statuses": "read"}}]})
         if m := re.fullmatch(r"/user/installations/(\d+)/repositories(?:/(\d+))?", path):
             if self.no_user_installations:
@@ -440,6 +441,17 @@ class KickstartTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn(f"updated {clone}", out)
         self.assertNotIn("POST /repos/replypen/site-template/generate", self.names(writes))
+
+    def test_self_service_by_an_owner_stops_while_the_app_sees_selected_repos_only(self):
+        self.org_setup()
+        self.world.org_admin_reads = True  # an org owner's gh login can read the installation
+        _, (code, out, _) = self.self_service()
+        self.assertEqual(code, 1)
+        self.assertIn("sees selected repositories only", out)
+        self.assertIn("settings/installations/", out)
+        self.world.selection = "all"
+        _, (code, out, _) = self.self_service()
+        self.assertEqual(code, 0, out)
 
     def test_self_service_reads_the_token_from_the_saved_env_file(self):
         self.org_setup()
