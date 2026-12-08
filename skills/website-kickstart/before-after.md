@@ -56,6 +56,9 @@ gets no numbers; a row without callouts gets one plain sentence.
 In the tenant's language, plain words, one line per callout: what changed and why it is better for a visitor
 ("Urgent help now sits at the top with a call button; before it was at the bottom of the page"). No jargon, no
 names of our tools or vendors' internals; the tenant's own product names as they know them.
+The manifest's `labels` too: `"before": "Nu (<old domain>)", "after": "Nieuw", "missing": "Niet in deze versie",
+"whole": "Volledige schermafbeeldingen"`. `ui-compare` lines every section up with its twin on its own (a section
+the other site lacks gets a "missing" cell; "whole" shows the pair unsplit).
 
 ## Who sees it, where it lives
 
