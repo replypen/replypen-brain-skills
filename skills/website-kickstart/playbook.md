@@ -153,6 +153,8 @@ tenant's field, still classy. The wrapper sets the depth (home only, or the main
   facts verbatim from inner pages; then give each direction a job only this tenant can answer ("everything under one
   roof", "new patients welcome again"). Generic leads (faces, tasks) come out as colour swaps. Every hero button must
   serve who its destination serves (an agenda for existing clients is not a new-client button).
+  A limit (a client stop, short phone hours) is stated plainly, the hard "no" first and the exceptions after, and can
+  become a direction's signature visual (an hours chart); a row of years or steps says what each number means.
 - **Really different:** layout, type and structure, not only colour. Siblings in one batch (several tenants, one
   night) differ too: keep a one-line-per-direction log the builders read before they start.
 - **Their brand in every direction:** logo colours, their photos and icons, their utility bar (phone, mail, socials)
