@@ -6,6 +6,7 @@ waits for human confirmation.
 
 Start with [what runs where and which verdicts block](action-boundaries.md) for the read/write
 boundary and preflight/policy sequence. Read [side effects](side-effects.md) before reporting results.
+A chat → human handover route (`purpose: handover`) and its optional `HANDOVER.md`: [handover](handover.md).
 
 ## Product Flow
 
