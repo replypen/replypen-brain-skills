@@ -575,12 +575,13 @@ summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color
 details[open] summary::after{content:"\\2212"}
 .det{padding:0 0 4px}
 dialog{border:0;padding:0;border-radius:12px;width:min(1300px,96vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(15,20,30,.7)}
-dialog .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
+dialog .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;background:#fff;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
 dialog .bar-r{display:flex;gap:8px;flex:none}
 dialog .sm-btn{font-size:15px;padding:6px 14px;min-height:40px}
 dialog .close{font:inherit;border:1px solid var(--edge);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
-dialog .scroll{overflow:auto;max-height:calc(92vh - 62px)}
+dialog .scroll{overflow:auto;flex:1 1 auto;min-height:0}  /* the rest of the dialog, however tall its bar wraps */
 dialog .scroll.phone{background:var(--tint);padding:16px}
 dialog .scroll.phone img{width:390px;max-width:100%%;margin:0 auto;border-radius:22px;border:3px solid #1c2430}
 dialog .views{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--tint)}
@@ -602,6 +603,7 @@ footer{color:var(--soft);font-size:14px;padding:48px 0 40px;border-top:1px solid
   .tv strong{font-size:24px}
   .zoom{left:18px;bottom:10px;font-size:12px}
   dialog .bar>span:first-child{display:none}
+  dialog .bar-r{margin-left:auto}
   .hero-head .btn.big,.hero-head .btn-alt.big{width:100%%;justify-content:center}
 }
 """
