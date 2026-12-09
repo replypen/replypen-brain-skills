@@ -1,4 +1,0 @@
-interface:
-  display_name: "Website Kickstart"
-  short_description: "Start and operate a chat-editable tenant website: playbook plus one-command provisioning"
-  default_prompt: "Use $website-kickstart to provision a new tenant website (repo, GitHub Actions deploy, ReplyPen mirror) and report the live URL and screenshots."
