@@ -75,8 +75,9 @@ class MadeByCheckTest(unittest.TestCase):
             # A reworded rule refreshes the AGENTS.md section in place, keeping later sections.
             (root / "AGENTS.md").write_text((root / "AGENTS.md").read_text() + "\n## Later\n\nblijft.\n")
             self.assertEqual(mb.apply(root), [])
-            with unittest.mock.patch.object(mb, "AGENTS", mb.AGENTS.replace(mb.TEXT, "Nieuwe tekst")):
-                self.assertEqual(mb.apply(root), ["AGENTS.md"])
+            # a reworded line changes every fragment that carries the text; the AGENTS.md one refreshes in place
+            with unittest.mock.patch.dict(mb.COMPANIES["kampadmin"], {"text": "Nieuwe tekst"}):
+                self.assertIn("AGENTS.md", mb.apply(root))
             agents = (root / "AGENTS.md").read_text()
             self.assertEqual(agents.count(mb.AGENTS_HEADING), 1)
             self.assertIn("Nieuwe tekst", agents)
@@ -85,8 +86,7 @@ class MadeByCheckTest(unittest.TestCase):
             self.assertNotIn("Nieuwe tekst", (root / "AGENTS.md").read_text())
 
             new_css = mb.CSS.replace("#f3f4f6", "#eeeeee")
-            new_check = mb.CHECK.replace(mb.CSS.rstrip(), new_css.rstrip())  # before CSS is patched
-            with unittest.mock.patch.object(mb, "CSS", new_css), unittest.mock.patch.object(mb, "CHECK", new_check):
+            with unittest.mock.patch.dict(mb.COMPANIES["kampadmin"], {"css": new_css}):
                 self.assertEqual(sorted(mb.apply(root)), ["assets/made-by.css", "build.sh"])
                 build = (root / "build.sh").read_text()
                 self.assertEqual(build.count(mb.MARKER + " "), 1)

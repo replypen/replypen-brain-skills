@@ -45,11 +45,13 @@ treatments of one element in
 place, and for a site with no old version, see `website-dev`'s
 [design references](https://github.com/replypen/replypen-skills/blob/main/skills/website-dev/references/design.md).
 
-**KampAdmin sites carry a fixed credit line** ([`scripts/made_by.py`](scripts/made_by.py)): for a `kampadmin*`
-project the fill step adds it under every page, and a `build.sh` check fails the deploy when it is missing,
-reworded or restyled. Other projects' sites get nothing. Existing site: `python3 scripts/made_by.py <repo>` on a
-branch → preview → owner's OK. Only KampAdmin lifts it for one site, with a `.made-by-exempt` file (reason
-inside; the chat agent cannot write dotfiles).
+**Company sites carry a fixed credit line** ([`scripts/made_by.py`](scripts/made_by.py) `COMPANIES`): KampAdmin's
+("Website gemaakt met KampAdmin via Tippi") on `kampadmin*` projects, DentAI's ("Gemaakt met ❤ door DentAI") on
+`dentai*`. The fill step adds it under every page, and a `build.sh` check fails the deploy when it is missing,
+reworded or restyled; a proposal page (`proposal_page.py` `credit`) carries it too. Other projects' sites get
+nothing. Existing site: `python3 scripts/made_by.py <repo> --company dentai` on a branch → preview → owner's OK.
+Only the company lifts it for one site, with a `.made-by-exempt` file (reason inside; the chat agent cannot write
+dotfiles).
 
 Repo + Worker = `site-<slug>`; live `https://site-<slug>.rootcause-sites.workers.dev`, previews
 `https://<branch>-site-<slug>.rootcause-sites.workers.dev`. Output: `✓/✗ step — detail` per step, then a

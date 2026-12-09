@@ -26,16 +26,17 @@ proposal.json (paths relative to the file):
                                   # "Waarom deze versie"
   "directions": [{"letter": "A", "name": "Vertrouwd", "url": "https://…", "pitch": "…", "origin": "…",
                   "plus": ["…"], "minus": ["…"], "desktop": "a-desktop.jpg", "phone": "a-phone.jpg",
-                  "full": "a-desktop-full.jpg"}],
-  "before_after": {"url": "https://…", "before_desktop": "…png", "after_desktop": "…png",
-                   "before_phone": "…png", "after_phone": "…png", "old_label": "molaar.be",
+                  "full": "a-desktop-full.jpg",          # whole page, computer (2560 px wide = sharp at 2x)
+                  "phone_full": "a-phone-full.jpg"}],    # optional: whole page, phone; the zoom gets Computer | Gsm
+  "before_after": {"url": "https://…", "before_desktop": "…png", "after_desktop": "…png", "old_label": "molaar.be",
                    "note": "…",                                  # optional: under the home pair (what stayed the same)
                    "changes": [{"title": "…", "note": "…", "row": 2}],   # optional: first 4 shown; row = the report's
                                                                    # row number → deep link url#r<row>
                    "where": "Startpagina"},                      # optional; the whole block is optional
   "findability": {"scores": "scores.json", "url": "https://…"},   # optional: findability-score's scores.json [old, new]
   "credit": {"html": "<div class=\"made-by\">…</div>", "css": "/assets/made-by.css"},   # optional: the company's
-                                  # required credit line (trusted markup, inserted as-is before </body>)
+                                  # required credit line (trusted markup, inserted before </body>; template comments
+                                  # such as a site include's {%- comment -%} are dropped: this page is not rendered)
   "text": {"title": "…"}          # optional overrides of the strings below
 }
 """
@@ -44,6 +45,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -59,6 +61,10 @@ TEXT = {
         "better": "Wat er beter wordt",
         "why": "Waarom deze versie",
         "open": "Open de nieuwe website",
+        "ba_cta": "Bekijk voor en na",
+        "view_desktop": "Computer",
+        "view_phone": "Gsm",
+        "zoom_phone": "Vergroot de gsm-versie",
         "open_short": "Open deze versie",
         "close": "Sluiten",
         "origin": "Waar komt dit vandaan",
@@ -80,7 +86,6 @@ TEXT = {
         "details": "Sterk en let op",
         "new_tab": "(opent in een nieuw venster)",
         "ba_home": "Startpagina",
-        "ba_phone": "Op de gsm",
         "ba_now": "Nu",
         "ba_new": "Nieuw",
         "ba_more": "Alle pagina's naast elkaar, met wat er veranderde en waarom",
@@ -121,6 +126,10 @@ TEXT = {
         "better": "What gets better",
         "why": "Why this version",
         "open": "Open the new website",
+        "ba_cta": "See before and after",
+        "view_desktop": "Computer",
+        "view_phone": "Phone",
+        "zoom_phone": "Enlarge the phone version",
         "open_short": "Open this version",
         "close": "Close",
         "origin": "Where this comes from",
@@ -142,7 +151,6 @@ TEXT = {
         "details": "Strong points and caveats",
         "new_tab": "(opens in a new window)",
         "ba_home": "Home page",
-        "ba_phone": "On a phone",
         "ba_now": "Now",
         "ba_new": "New",
         "ba_more": "Every page side by side, with what changed and why",
@@ -239,22 +247,40 @@ def shots(d: dict, imgs: Images, t: dict, title: str, eager: bool = False) -> tu
     L = d["letter"].lower()
     desk = imgs.put(d.get("desktop"), f"{L}-desktop", DESKTOP)
     phone = imgs.put(d.get("phone"), f"{L}-phone", PHONE, width=780)
-    full = imgs.put(d.get("full"), f"{L}-full")
-    full_h = imgs.size[1] if full else 0
+    full = imgs.put(d.get("full"), f"{L}-full", width=2560)  # sharp on a 2x screen
+    full_size = imgs.size if full else (0, 0)
+    pfull = imgs.put(d.get("phone_full"), f"{L}-phone-full", width=780) if full else None
+    pfull_size = imgs.size if pfull else (0, 0)
     did = f"full-{L}"
     lazy = "" if eager else ' loading="lazy"'
-    phone_img = (f'<img class="m" src="{phone}" alt=""{lazy} width="390" height="844">' if phone else "")
-    zoom = f'<span class="zoom" aria-hidden="true">{ZOOM}{e(t["zoom"])}</span>' if full else ""
-    tag = "button" if full else "div"
-    attrs = (f' type="button" data-full="{did}" aria-label="{e(t["zoom"])}: {e(title)}"' if full else "")
-    pic = f"""<{tag} class="shots"{attrs}>
-  <img class="d" src="{desk}" alt="{e(t['desktop_alt'].format(letter=d['letter']))}"{lazy} width="1280" height="800">
-  {phone_img}{zoom}
-</{tag}>"""
+    desk_alt = e(t['desktop_alt'].format(letter=d['letter']))
+    phone_img = f'<img class="m" src="{phone}" alt=""{lazy} width="390" height="844">' if phone else ""
+    if not full:
+        return f'<div class="shots"><img class="d" src="{desk}" alt="{desk_alt}"{lazy} width="1280" height="800">{phone_img}</div>', ""
+    # two buttons side by side in one frame (never one inside the other): the computer, and the phone over its corner
+    zoom = f'<span class="zoom" aria-hidden="true">{ZOOM}{e(t["zoom"])}</span>'
+    phone_btn = (f'<button type="button" class="m-btn" data-full="{did}" data-view="phone" '
+                 f'aria-label="{e(t["zoom_phone"])}: {e(title)}">{phone_img}</button>' if phone and pfull else phone_img)
+    pic = f"""<div class="shots"><button type="button" class="d-btn" data-full="{did}" data-view="desktop" aria-label="{e(t["zoom"])}: {e(title)}">
+  <img class="d" src="{desk}" alt="{desk_alt}"{lazy} width="1280" height="800">{zoom}</button>
+  {phone_btn}
+</div>"""
+    w, h = (round(v / 2) for v in full_size) if full_size[0] > 1600 else full_size
+    panes = (f'<div class="scroll" data-pane="desktop" tabindex="0" aria-label="{desk_alt}">'
+             f'<img src="{full}" alt="{desk_alt}" loading="lazy" width="{w}" height="{h}"></div>')
+    toggle = ""
+    if pfull:
+        pw, ph = (round(v / 2) for v in pfull_size)
+        phone_alt = e(t['ba_img_new'].format(where=t['ba_home'], device=t['dev_phone']))
+        panes += (f'<div class="scroll phone" data-pane="phone" tabindex="0" aria-label="{phone_alt}" hidden>'
+                  f'<img src="{pfull}" alt="{phone_alt}" loading="lazy" width="{pw}" height="{ph}"></div>')
+        toggle = (f'<span class="views" role="group"><button type="button" data-view="desktop" aria-pressed="true">'
+                  f'{e(t["view_desktop"])}</button><button type="button" data-view="phone" aria-pressed="false">'
+                  f'{e(t["view_phone"])}</button></span>')
     dialog = f"""<dialog id="{did}" aria-label="{e(title)}">
-  <div class="bar"><span>{e(title)}</span><span class="bar-r">{ext(d['url'], t['open_short'], t, 'btn sm-btn')}<button type="button" class="close">{e(t['close'])}</button></span></div>
-  <div class="scroll" tabindex="0" aria-label="{e(t['desktop_alt'].format(letter=d['letter']))}"><img src="{full}" alt="{e(t['desktop_alt'].format(letter=d['letter']))}" loading="lazy" width="1280" height="{full_h}"></div>
-</dialog>""" if full else ""
+  <div class="bar"><span>{e(title)}</span>{toggle}<span class="bar-r">{ext(d['url'], t['open_short'], t, 'btn sm-btn')}<button type="button" class="close">{e(t['close'])}</button></span></div>
+  {panes}
+</dialog>"""
     return pic, dialog
 
 
@@ -301,7 +327,8 @@ def proof(fx: dict | None, base: Path, t: dict) -> str:
 <a href="#fx-t">{e(t['proof_more'])}</a></div>"""
 
 
-def hero(d: dict, imgs: Images, t: dict, fixes: list[str], fx: dict | None, base: Path) -> tuple[str, str]:
+def hero(d: dict, imgs: Images, t: dict, fixes: list[str], fx: dict | None, base: Path,
+         ba_url: str | None = None) -> tuple[str, str]:
     pic, dialog = shots(d, imgs, t, f"{t['proposal']}: {d['name']}", eager=True)
     head = t["better"] if fixes else t["why"]
     items = "".join(f"<li>{e(x)}</li>" for x in (fixes or d.get("plus", [])))
@@ -311,7 +338,7 @@ def hero(d: dict, imgs: Images, t: dict, fixes: list[str], fx: dict | None, base
     <p class="letter">{e(t['proposal'])}</p>
     <h2 id="hero-t">{e(d['name'])}</h2>
     <p class="pitch">{e(d.get('pitch'))}</p>
-    <p class="knoppen">{ext(d['url'], t['open'], t, 'btn big')}</p>
+    <p class="knoppen">{ext(d['url'], t['open'], t, 'btn big')}{ext(ba_url, t['ba_cta'], t, 'btn-alt big') if ba_url else ''}</p>
   </div>
   <div class="hero-pic">{pic}</div>
   <div class="hero-rest">
@@ -326,8 +353,6 @@ def before_after(ba: dict, imgs: Images, t: dict, measured: str = "") -> str:
         return ""
     bd = imgs.put(ba.get("before_desktop"), "voor-desktop", DESKTOP)
     ad = imgs.put(ba.get("after_desktop"), "na-desktop", DESKTOP)
-    bp = imgs.put(ba.get("before_phone"), "voor-gsm", PHONE, width=780)
-    ap = imgs.put(ba.get("after_phone"), "na-gsm", PHONE, width=780)
     where = ba.get("where") or t["ba_home"]
 
     def pair(b, a, cls, w, h, device):
@@ -339,7 +364,6 @@ def before_after(ba: dict, imgs: Images, t: dict, measured: str = "") -> str:
   <figure><figcaption class="new">{e(t['ba_new'])}</figcaption><img src="{a}" alt="{e(alt('ba_img_new'))}" loading="lazy" width="{w}" height="{h}"></figure>
 </div>"""
     desk = pair(bd, ad, "desk", 1280, 800, t["dev_desktop"])
-    phone = pair(bp, ap, "gsm", 390, 844, t["dev_phone"])
     changes = ba.get("changes") or []
     shown, rest = changes[:4], len(changes[4:])
     def head(c):  # a change with its report row number deep-links into the report (#r<n>)
@@ -347,24 +371,22 @@ def before_after(ba: dict, imgs: Images, t: dict, measured: str = "") -> str:
             return ext(f'{ba["url"].split("#")[0]}#r{int(c["row"])}', c["title"], t, "rowlink")
         return f'<b>{e(c["title"])}</b>'
     items = "".join(f'<li>{head(c)} {e(c.get("note"))}</li>' for c in shown)
-    more = ext(ba["url"], t["ba_more"], t) if ba.get("url") else ""
+    more = ext(ba["url"], t["ba_more"], t, "btn") if ba.get("url") else ""
     side = ""
     if items or more:
         side = f"""<div class="ba-side">
   {f'<h3 class="sm">{e(t["ba_changes"])}</h3><ul class="changes">{items}</ul>' if items else ''}
   {f'<p class="tn">{e(t["ba_and_more"].format(n=rest))}</p>' if rest and more else ''}
-  {f'<p>{more}</p>' if more else ''}
+  {f'<p class="knoppen">{more}</p>' if more else ''}
 </div>"""
     lead = t["ba_lead_old"].format(old=ba["old_label"]) if ba.get("old_label") else t["ba_lead"]
     note = f'<p class="ba-note">{e(ba["note"])}</p>' if ba.get("note") else ""
     desk_block = f'<h3 class="sm">{e(where)} · {e(t["ba_desktop"])}</h3>{desk}{note}' if desk else note
-    phone_block = (f'<div class="ba-row"><div><h3 class="sm">{e(where)} · {e(t["ba_phone"])}</h3>{phone}</div>{side}</div>'
-                   if phone else side)
     return f"""<section class="blok" aria-labelledby="ba-t">
   <h2 id="ba-t">{e(t['ba_title'])}</h2>
   <p class="lead">{e(lead)}{(' ' + e(measured)) if measured else ''}</p>
   {desk_block}
-  {phone_block}
+  {side}
 </section>"""
 
 
@@ -397,7 +419,7 @@ def findability(fx: dict, base: Path, t: dict, measured: str = "") -> str:
         if a is None or b is None:
             return ""
         chip = f'<p class="chip">{e(delta)}</p>' if delta else ""
-        return f"""<div class="tile"><p class="tl">{e(label)}</p>
+        return f"""<div class="tile"><p class="tl">{e(label).replace("-", "\u2011")}</p>
   <p class="tv">{fromto(a, b, t, unit, labels=True)}</p>{chip}
   {f'<p class="tn">{e(note)}</p>' if note else ''}</div>"""
 
@@ -464,7 +486,7 @@ ul{padding-left:20px;margin:0 0 12px}
 .btn,.btn-alt{font:inherit;font-weight:700;font-size:16px;text-decoration:none;padding:11px 18px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;min-height:44px}
 .btn{background:var(--brand);color:#fff;border:1px solid var(--brand)}
 .btn:hover{filter:brightness(.92)}
-.btn.big{font-size:17px;padding:13px 22px}
+.btn.big,.btn-alt.big{font-size:17px;padding:13px 22px}
 .btn-alt{background:#fff;color:var(--brand);border:2px solid var(--brand)}
 .btn-alt:hover{background:var(--tint)}
 :is(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -473,8 +495,10 @@ ul{padding-left:20px;margin:0 0 12px}
 .more:hover{gap:12px}
 .more svg{flex:none}
 .shots{position:relative;display:block;width:100%%;background:var(--tint);padding:14px 14px 0;margin:0;border:0;font:inherit;border-radius:14px 14px 0 0}
-button.shots{cursor:zoom-in}
-.r button.shots:focus-visible{outline-offset:-3px}
+.d-btn,.m-btn{display:block;width:100%%;padding:0;margin:0;border:0;background:none;font:inherit;cursor:zoom-in}
+.m-btn{position:absolute;right:14px;bottom:-18px;width:24%%}
+.shots .m-btn .m{position:static;width:100%%}
+.d-btn:focus-visible,.m-btn:focus-visible{outline-offset:2px}
 .shots .d{width:100%%;aspect-ratio:1280/800;object-fit:cover;object-position:top;border-radius:8px 8px 0 0;box-shadow:0 2px 12px rgba(0,0,0,.12);-webkit-mask-image:linear-gradient(#000 78%%,transparent);mask-image:linear-gradient(#000 78%%,transparent)}
 .shots .m{position:absolute;right:14px;bottom:-18px;width:24%%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:12px;border:3px solid #1c2430;box-shadow:0 6px 18px rgba(0,0,0,.22);background:#fff}
 .zoom{position:absolute;left:24px;bottom:14px;display:inline-flex;gap:6px;align-items:center;background:rgba(28,36,48,.82);color:#fff;font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px}
@@ -505,17 +529,15 @@ button.shots:hover .zoom{background:var(--ink)}
 .blok{padding:44px 0 8px;border-top:1px solid var(--line);margin-top:44px}
 .pair{display:grid;gap:18px;margin:0 0 12px;align-items:end}
 .pair.desk{grid-template-columns:1fr 1fr}
-.pair.gsm{grid-template-columns:repeat(2,minmax(0,280px))}
 .pair figure{margin:0}
 .pair figcaption{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
 .pair figcaption.new{color:var(--brand)}
 .pair img{border:1px solid var(--line);border-radius:8px;width:100%%;object-fit:cover;object-position:top}
 .pair.desk img{aspect-ratio:1280/800}
-.pair.gsm img{aspect-ratio:390/844;border-radius:14px}
 .ba-note{color:var(--soft);font-size:15px;margin:0 0 8px;max-width:72ch}
-.ba-row{display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:start;margin-top:20px}
-.ba-side{padding-top:6px;max-width:52ch}
-.changes{list-style:none;padding:0;margin:0 0 10px}
+.ba-side{max-width:none;margin-top:18px}
+.changes{list-style:none;padding:0;margin:0 0 10px;columns:2 360px;column-gap:40px}
+.changes li{break-inside:avoid}
 .changes li{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
 .changes b{display:block}
 .fx{display:grid;grid-template-columns:2fr 3fr;gap:24px;margin:0 0 12px}
@@ -525,7 +547,7 @@ button.shots:hover .zoom{background:var(--ink)}
 .fx .sm{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;display:flex;flex-direction:column}
-.tl{margin:0;font-weight:600;line-height:1.3;min-height:2.6em}
+.tl{margin:0;font-weight:600;line-height:1.3;min-height:2.6em;text-wrap:balance}
 .ft .v{display:inline-flex;flex-direction:column}
 .ft small{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:600;line-height:1.4}
 .tv{margin:8px 0 0}
@@ -559,28 +581,35 @@ dialog .bar-r{display:flex;gap:8px;flex:none}
 dialog .sm-btn{font-size:15px;padding:6px 14px;min-height:40px}
 dialog .close{font:inherit;border:1px solid var(--edge);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
 dialog .scroll{overflow:auto;max-height:calc(92vh - 62px)}
+dialog .scroll.phone{background:var(--tint);padding:16px}
+dialog .scroll.phone img{width:390px;max-width:100%%;margin:0 auto;border-radius:22px;border:3px solid #1c2430}
+dialog .views{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--tint)}
+dialog .views button{font:inherit;font-size:15px;font-weight:650;border:0;background:transparent;color:var(--soft);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+dialog .views [aria-pressed="true"]{background:var(--brand);color:#fff}
 footer{color:var(--soft);font-size:14px;padding:48px 0 40px;border-top:1px solid var(--line);margin-top:48px}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;grid-template-areas:"head" "pic" "rest";row-gap:20px}
   .hero-head .knoppen{margin-bottom:4px}
   .richtingen{grid-template-columns:1fr}
-  .ba-row,.fx{grid-template-columns:1fr;gap:20px}
+  .fx{grid-template-columns:1fr;gap:20px}
 }
 @media (max-width:600px){
   .pair.desk{grid-template-columns:1fr}
-  .pair.gsm{grid-template-columns:1fr 1fr;gap:12px}
-  .tiles{grid-template-columns:1fr;gap:8px}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tv .old{font-size:17px} .tile .tn{font-size:13px}
   .tile{padding:12px 16px}
   .tl{min-height:0}
-  .tv strong{font-size:28px}
+  .tv strong{font-size:24px}
   .zoom{left:18px;bottom:10px;font-size:12px}
   dialog .bar>span:first-child{display:none}
-  .hero-head .btn.big{width:100%%;justify-content:center}
+  .hero-head .btn.big,.hero-head .btn-alt.big{width:100%%;justify-content:center}
 }
 """
 
 JS = """
-document.querySelectorAll('[data-full]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.full)?.showModal()));
+const pane=(d,v)=>{d.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==v);d.querySelectorAll('.views [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)))};
+document.querySelectorAll('[data-full]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.full);if(!d)return;pane(d,d.querySelector('[data-pane="'+b.dataset.view+'"]')?b.dataset.view:'desktop');d.showModal()}));
+document.querySelectorAll('dialog .views [data-view]').forEach(b=>b.addEventListener('click',()=>pane(b.closest('dialog'),b.dataset.view)));
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});d.querySelector('.close').addEventListener('click',()=>d.close())});
 """
 
@@ -616,11 +645,12 @@ def build(spec_path: Path, out: Path, url_base: str | None = None) -> Path:
     dialogs, body = [], []
     if layout == "primary":
         first, rest = dirs[0], dirs[1:]
-        h, dlg = hero(first, imgs, t, spec.get("fixes", []), spec.get("findability"), base)
+        ba = spec.get("before_after") or {}
+        h, dlg = hero(first, imgs, t, spec.get("fixes", []), spec.get("findability"), base, ba.get("url"))
         body.append(h)
         dialogs.append(dlg)
-        body.append(before_after(spec.get("before_after"), imgs, t))
         body.append(findability(spec.get("findability"), base, t))
+        body.append(before_after(ba, imgs, t))
         if rest:
             cards = []
             for d in rest:
@@ -671,7 +701,7 @@ def build(spec_path: Path, out: Path, url_base: str | None = None) -> Path:
 {''.join(dialogs)}
 <footer class="wrap">{e(t['footer'].format(by=spec.get('by', '')))}</footer>
 <script src="{imgs.prefix}proposal.js" defer></script>
-{credit.get("html", "")}
+{re.sub(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}\s*", "", credit.get("html", ""), flags=re.S)}
 </body>
 </html>
 """

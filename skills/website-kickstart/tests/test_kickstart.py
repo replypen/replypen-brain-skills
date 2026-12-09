@@ -372,7 +372,7 @@ class KickstartTest(unittest.TestCase):
         self.assertIn("deploy run  https://github.com/dentai-org/site-test/actions/runs/", out)
         self.assertIn("Pas op de website", out)
 
-    def test_kampadmin_sites_get_the_fixed_credit_line_and_others_do_not(self):
+    def test_company_sites_get_their_fixed_credit_line_and_others_do_not(self):
         code, out, _ = self.kick("kampadmin", project="kampadmin-support")
         self.assertEqual(code, 0, out)
         files = self.world.repos["kampadmin/site-test"]["files"]
@@ -385,7 +385,16 @@ class KickstartTest(unittest.TestCase):
 
         self.world, self.tmp = World(), tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        code, out, _ = self.kick()  # dentai: another ReplyPen project, no KampAdmin credit
+        code, out, _ = self.kick()  # dentai: its own line, "Gemaakt met ❤ door DentAI"
+        self.assertEqual(code, 0, out)
+        files = self.world.repos["dentai-org/site-test"]["files"]
+        self.assertIn(ks.made_by.rule("dentai").html, files["_includes/made-by.html"])
+        self.assertIn("## DentAI-regel", files["AGENTS.md"])
+        self.assertNotIn("KampAdmin", files["build.sh"])
+
+        self.world, self.tmp = World(), tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        code, out, _ = self.kick(project="acme")  # a project with no company line: nothing
         self.assertEqual(code, 0, out)
         self.assertFalse(any("made-by" in rel or "made-by" in text
                              for rel, text in self.world.repos["dentai-org/site-test"]["files"].items()))

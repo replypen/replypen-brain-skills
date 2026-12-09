@@ -62,3 +62,39 @@ def test_publish_report_builds_a_noindex_page_with_webp_images(tmp_path):
     single.write_text('<!doctype html><meta charset="utf-8"><p>81 → 99</p>')
     assert pub.build(tmp_path, tmp_path / "web2", single) == 0
     assert "noindex" in (tmp_path / "web2" / "index.html").read_text()
+
+
+def test_proposal_page_puts_before_after_up_front_and_zooms_computer_and_phone(tmp_path):
+    pytest.importorskip("PIL")
+    import json
+    from PIL import Image
+    page = _load("proposal_page")
+    for name, size in (("a-d.jpg", (1280, 800)), ("a-p.jpg", (780, 1688)), ("a-full.jpg", (2560, 6000)),
+                       ("a-pfull.jpg", (780, 9000)), ("b-d.jpg", (1280, 800)), ("b-p.jpg", (780, 1688)),
+                       ("b-full.jpg", (2560, 5000)), ("old.png", (1280, 800)), ("new.png", (1280, 800))):
+        Image.new("RGB", size, "white").save(tmp_path / name)
+    (tmp_path / "scores.json").write_text(json.dumps([
+        {"totals": {"google": 60, "ai": 50}, "speed": {"source": "lh", "score": .8, "lcp_s": 2.8, "mb": 1.1}},
+        {"totals": {"google": 90, "ai": 95}, "speed": {"source": "lh", "score": .99, "lcp_s": 2.1, "mb": .2}}]))
+    direction = lambda L, n, **kw: {"letter": L, "name": n, "url": f"https://{L.lower()}.example/", "pitch": "p",
+                                    "desktop": f"{L.lower()}-d.jpg", "phone": f"{L.lower()}-p.jpg",
+                                    "full": f"{L.lower()}-full.jpg", **kw}
+    spec = {"tenant": "Praktijk Test", "by": "Acme", "lang": "nl", "layout": "primary", "brand": "#00505b",
+            "directions": [direction("A", "Vertrouwd", phone_full="a-pfull.jpg"), direction("B", "Gezichten")],
+            "before_after": {"url": "https://report.example/", "before_desktop": "old.png", "after_desktop": "new.png",
+                             "changes": [{"title": "Menu", "note": "n", "row": 2}]},
+            "findability": {"scores": "scores.json", "url": "https://fx.example/"},
+            "credit": {"html": "{%- comment -%} Acme-regel: niet wijzigen. {%- endcomment -%}\n<div class=\"made-by\">x</div>"}}
+    (tmp_path / "proposal.json").write_text(json.dumps(spec))
+    html = page.build(tmp_path / "proposal.json", tmp_path / "out", "").read_text()
+    # the before/after report is a second call to action beside the site itself, and a button below its changes
+    assert '<a class="btn-alt big" href="https://report.example/"' in html and '<a class="btn" href="https://report.example/"' in html
+    assert html.index('id="fx-t"') < html.index('id="ba-t"')  # the measured gain right under the proposal
+    # zoom: computer and phone panes when a phone page exists; the phone mockup opens the phone pane
+    assert 'data-view="phone" aria-label="Vergroot de gsm-versie: Ons voorstel: Vertrouwd"' in html
+    assert html.count('data-pane="phone"') == 1 and html.count('data-pane="desktop"') == 2  # B has no phone page
+    with Image.open(tmp_path / "out" / "img" / "a-full.webp") as im:
+        assert im.width == 2560  # sharp on a 2x screen
+    assert 'width="1280" height="3000"' in html  # laid out at its CSS size
+    assert "comment" not in html and '<div class="made-by">x</div>' in html  # the credit, without template syntax
+    assert "Vindbaar in AI‑assistenten" in html  # never breaks at its hyphen
