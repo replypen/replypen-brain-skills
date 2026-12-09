@@ -27,7 +27,7 @@ Mailbox review of a ReplyPen Google mailbox lives in [`pjmuller/skills` `mailbox
 From a brain checkout:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/replypen/replypen-brain-skills/v0.17.48/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/replypen/replypen-brain-skills/v0.17.49/install.sh)
 SKILL="${RC_BRAIN_KIT:-$HOME/.replypen-brain-skills}/skills/local-brain-work"
 uv run "$SKILL/scripts/brain_run.py" --brief
 uv run "$SKILL/scripts/brain_test.py" --live
@@ -168,11 +168,11 @@ CLI equivalents: `python -m lib.db --stats accounts --db ruby --format json` and
 ## Single Version Line
 
 The plugin versions, `replypen-runtime` pin, workspace image tag, and production runtime pin move
-together; see [RELEASING.md](RELEASING.md). Current line: **`v0.17.48`**.
+together; see [RELEASING.md](RELEASING.md). Current line: **`v0.17.49`**.
 
 - Runtime pin:
-  `replypen-runtime @ git+https://github.com/replypen/replypen-brain-skills@v0.17.48#subdirectory=runtime`
-- Workspace image: `ghcr.io/replypen/workspace:v0.17.48`
+  `replypen-runtime @ git+https://github.com/replypen/replypen-brain-skills@v0.17.49#subdirectory=runtime`
+- Workspace image: `ghcr.io/replypen/workspace:v0.17.49`
 
 Check coherence:
 
