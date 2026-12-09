@@ -93,6 +93,7 @@ def test_proposal_page_puts_before_after_up_front_and_zooms_computer_and_phone(t
     # zoom: computer and phone panes when a phone page exists; the phone mockup opens the phone pane
     assert 'data-view="phone" aria-label="Vergroot de gsm-versie: Ons voorstel: Vertrouwd"' in html
     assert html.count('data-pane="phone"') == 1 and html.count('data-pane="desktop"') == 2  # B has no phone page
+    assert 'class="m-btn" data-full="full-b" data-view="desktop"' in html  # its phone thumbnail still zooms
     with Image.open(tmp_path / "out" / "img" / "a-full.webp") as im:
         assert im.width == 2560  # sharp on a 2x screen
     assert 'width="1280" height="3000"' in html  # laid out at its CSS size

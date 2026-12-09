@@ -259,8 +259,8 @@ def shots(d: dict, imgs: Images, t: dict, title: str, eager: bool = False) -> tu
         return f'<div class="shots"><img class="d" src="{desk}" alt="{desk_alt}"{lazy} width="1280" height="800">{phone_img}</div>', ""
     # two buttons side by side in one frame (never one inside the other): the computer, and the phone over its corner
     zoom = f'<span class="zoom" aria-hidden="true">{ZOOM}{e(t["zoom"])}</span>'
-    phone_btn = (f'<button type="button" class="m-btn" data-full="{did}" data-view="phone" '
-                 f'aria-label="{e(t["zoom_phone"])}: {e(title)}">{phone_img}</button>' if phone and pfull else phone_img)
+    phone_btn = (f'<button type="button" class="m-btn" data-full="{did}" data-view="{"phone" if pfull else "desktop"}" '
+                 f'aria-label="{e(t["zoom_phone"] if pfull else t["zoom"])}: {e(title)}">{phone_img}</button>' if phone else "")
     pic = f"""<div class="shots"><button type="button" class="d-btn" data-full="{did}" data-view="desktop" aria-label="{e(t["zoom"])}: {e(title)}">
   <img class="d" src="{desk}" alt="{desk_alt}"{lazy} width="1280" height="800">{zoom}</button>
   {phone_btn}
