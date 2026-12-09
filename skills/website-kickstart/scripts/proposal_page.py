@@ -30,7 +30,8 @@ proposal.json (paths relative to the file):
   "before_after": {"url": "https://…", "before_desktop": "…png", "after_desktop": "…png",
                    "before_phone": "…png", "after_phone": "…png", "old_label": "molaar.be",
                    "note": "…",                                  # optional: under the home pair (what stayed the same)
-                   "changes": [{"title": "…", "note": "…"}],     # optional: per-page changes, first 4 shown + the link
+                   "changes": [{"title": "…", "note": "…", "row": 2}],   # optional: first 4 shown; row = the report's
+                                                                   # row number → deep link url#r<row>
                    "where": "Startpagina"},                      # optional; the whole block is optional
   "findability": {"scores": "scores.json", "url": "https://…"},   # optional: findability-score's scores.json [old, new]
   "credit": {"html": "<div class=\"made-by\">…</div>", "css": "/assets/made-by.css"},   # optional: the company's
@@ -341,7 +342,11 @@ def before_after(ba: dict, imgs: Images, t: dict, measured: str = "") -> str:
     phone = pair(bp, ap, "gsm", 390, 844, t["dev_phone"])
     changes = ba.get("changes") or []
     shown, rest = changes[:4], len(changes[4:])
-    items = "".join(f'<li><b>{e(c["title"])}</b> {e(c.get("note"))}</li>' for c in shown)
+    def head(c):  # a change with its report row number deep-links into the report (#r<n>)
+        if c.get("row") and ba.get("url"):
+            return ext(f'{ba["url"].split("#")[0]}#r{int(c["row"])}', c["title"], t, "rowlink")
+        return f'<b>{e(c["title"])}</b>'
+    items = "".join(f'<li>{head(c)} {e(c.get("note"))}</li>' for c in shown)
     more = ext(ba["url"], t["ba_more"], t) if ba.get("url") else ""
     side = ""
     if items or more:
@@ -463,6 +468,7 @@ ul{padding-left:20px;margin:0 0 12px}
 .btn-alt{background:#fff;color:var(--brand);border:2px solid var(--brand)}
 .btn-alt:hover{background:var(--tint)}
 :is(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.rowlink{font-weight:700;color:var(--ink)}
 .more{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor;padding:4px 0}
 .more:hover{gap:12px}
 .more svg{flex:none}
