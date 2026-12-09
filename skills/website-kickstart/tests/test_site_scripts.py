@@ -47,10 +47,12 @@ def test_publish_report_builds_a_noindex_page_with_webp_images(tmp_path):
     (report / "before").mkdir(parents=True)
     Image.new("RGB", (2000, 100), "red").save(report / "before" / "1-hero.png")
     (report / "index.html").write_text('<!doctype html><meta charset="utf-8"><img src="before/1-hero.png">'
-                                       '<img src="before/1-hero.png"><img src="data:image/png;base64,x">')
-    assert pub.build(report, report / "web") == 1  # the same image twice: converted once
+                                       '<a class="zoom" href="before/1-hero.png"><img src="before/1-hero.png"></a>'
+                                       '<img src="data:image/png;base64,x"><a href="#r2">2</a>')
+    assert pub.build(report, report / "web") == 1  # the same image three times: converted once
     page = (report / "web" / "index.html").read_text()
     assert 'name="robots" content="noindex, nofollow"' in page and page.count('src="img/before-1-hero.webp"') == 2
+    assert 'href="img/before-1-hero.webp"' in page and 'href="#r2"' in page  # zoom links work without JavaScript
     with Image.open(report / "web" / "img" / "before-1-hero.webp") as im:
         assert im.width == 1600
     assert "X-Robots-Tag: noindex" in (report / "web" / "_headers").read_text()

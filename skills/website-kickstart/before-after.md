@@ -56,9 +56,13 @@ gets no numbers; a row without callouts gets one plain sentence.
 In the tenant's language, plain words, one line per callout: what changed and why it is better for a visitor
 ("Urgent help now sits at the top with a call button; before it was at the bottom of the page"). No jargon, no
 names of our tools or vendors' internals; the tenant's own product names as they know them.
-The manifest's `labels` too: `"before": "Nu (<old domain>)", "after": "Nieuw", "missing": "Niet in deze versie",
-"whole": "Volledige schermafbeeldingen"`. `ui-compare` lines every section up with its twin on its own (a section
-the other site lacks gets a "missing" cell; "whole" shows the pair unsplit).
+Manifest top level: `"lang": "nl"` (the page's own words in Dutch), `"labels": {"before": "Nu (<old domain>)"}`,
+`"brand"` = the proposal's brand hex, and `"back": {"href": "https://site-$T.$SUB.workers.dev/voorstellen", "label":
+"Terug naar het voorstel"}` (the proposal page; no password in the link, the reader's gate cookie is set).
+`ui-compare` lines every section up with its twin on its own (a section the other site lacks gets a "missing" cell;
+"whole" shows the pair unsplit); with the AI hub key it never cuts inside a section.
+The proposal page deep-links its "Wat er verandert" items into rows (`<report url>#r<n>`, n = the `## n · …`
+section of the report's `README.md`): keep row numbers stable, or regenerate the proposal page after renumbering.
 
 ## Who sees it, where it lives
 
@@ -81,8 +85,9 @@ the other site lacks gets a "missing" cell; "whole" shows the pair unsplit).
 | Trap | Fix |
 |---|---|
 | Cookie wall, chat bubble or pop-up on the old site | dismiss or remove it with an `eval` in the scene, on both sides |
-| Lazy images blank in the crop | scroll the page top to bottom in an `eval` (await short pauses), then wait ~1 s |
+| Lazy images blank in the crop | `ui-shoot` loads every lazy image before each shot and mark; content that only appears on scroll (a fade-in, an infinite list) still needs an `eval` |
 | Old site slower | `goto` waits for network idle; add a `wait` after heavy embeds (maps, video) |
+| Preview behind the site's password gate | shoot a copy of the scenes with a first scene `{"name": "gate", "steps": [{"goto": "/?toegang=<password>"}]}` (one browser context: the cookie carries over; password in the site repo's `site-access.json`); never commit that copy |
 | Sticky header over a crop | region and element shots hide fixed/sticky chrome; check the result anyway |
 | Old float layout: a container has 0 height, the shot fails | `display:flow-root` on that container in an `eval` (no visual change) |
 | Old dropdown parked off-screen (`top:-999999px`) | position it under its menu item in the `eval` before marking |

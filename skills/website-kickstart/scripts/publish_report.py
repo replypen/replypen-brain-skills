@@ -55,8 +55,8 @@ def build(report: Path, web: Path, page_file: Path | None = None) -> int:
     done: dict[str, str] = {}
 
     def swap(m: re.Match) -> str:
-        rel = html.unescape(m.group(1))
-        if rel.startswith(("data:", "http:", "https:", "/")):
+        attr, rel = m.group(1), html.unescape(m.group(2))
+        if rel.startswith(("data:", "http:", "https:", "/", "#")):
             return m.group(0)
         if rel not in done:
             src = report / rel
@@ -65,9 +65,10 @@ def build(report: Path, web: Path, page_file: Path | None = None) -> int:
             name = re.sub(r"[^a-z0-9-]+", "-", Path(rel).with_suffix("").as_posix().lower()).strip("-") + ".webp"
             webp(src, web / "img" / name)
             done[rel] = f"img/{name}"
-        return f'src="{done[rel]}"'
+        return f'{attr}="{done[rel]}"'
 
-    page = re.sub(r'src="([^"]+)"', swap, page)
+    # image sources, and links to a full image (the report's zoom links, its no-JavaScript fallback)
+    page = re.sub(r'\b(src|href)="([^"]+?\.(?:png|jpe?g|webp|gif))"', swap, page, flags=re.I)
     page = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + NOINDEX, 1)
     (web / "index.html").write_text(page)
     (web / "_headers").write_text(HEADERS)
