@@ -173,10 +173,15 @@ tenant's field, still classy. The wrapper sets the depth (home only, or the main
 - **Council** at latitude **medium**, A scored blind on the same rubric so scores compare (the faithful A lands 2-4
   points under B/C: an honest number for the tenant); the demo embed stays unlabelled (§ 2 step 5). Measure contrast
   before accepting a judge's contrast item. One builder per tenant, ~2 h for B + C with two council rounds.
-- **Chooser page:** one card per direction: letter + short name, desktop shot with the phone shot overlapping, one
-  line "waar komt dit vandaan" (the reference idea, never a competitor's name on the site), 2-3 honest pluses and
-  minuses, council score, open link. Published unlisted with `publish_report.py`. Reference: `kampadmin/site-woesh`
-  tag `voorstellen-abc-2026-12` (`voorstellen/index.html`).
+- **Proposal page, one per tenant** (never several tenants on one page: it is shared with that tenant), at
+  `/voorstellen` on the tenant's own preview behind its password gate (`website-dev` `site_gate.py on`):
+  `uv run $KIT/scripts/proposal_page.py <proposal.json> --out ~/code/$ORG/site-$T/voorstellen` (spec in its
+  docstring; regenerate, never hand-edit). Per direction: letter + short name, desktop shot with the phone overlapping,
+  "waar komt dit vandaan", 2-3 honest pluses and minuses, open link (`?toegang=` on other preview hosts: the gate
+  cookie is per host). Plus, when measured: before vs after of A ([before-after.md](before-after.md)) and the
+  findability gain (findability-score `scores.json`), each with a link to the full report. **No judge or council
+  scores** on it: they steer the choice. `layout` is the wrapper's call: `primary` = A is the proposal, B/C below as
+  other ideas; `equal` = equal columns. `credit` carries the company's required credit line.
 
 ## 3. Edit loop (chat)
 

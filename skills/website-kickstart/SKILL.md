@@ -32,10 +32,11 @@ inherited tenant can't capture it, form → `/forms/<project>`, landing in the p
 invent a tenant just to host a site.
 
 > [!IMPORTANT]
-> **One site per tenant, also for design proposals.** Several looks for a customer to choose from are
-> sub-paths of that tenant's `site-<slug>`, never extra Workers or repos. Not public yet → `/` is an
-> in-your-face chooser linking `/voorstellen/<style>/`; site already public → the same under an unlinked path.
-> The chosen style becomes the site, the rest is deleted.
+> **One site per tenant, also for design proposals.** Several looks for a customer to choose from live in that
+> tenant's `site-<slug>`, never extra Workers or repos: `main` = direction A, branches `variant-b`/`variant-c` =
+> the others (branch previews), and `/voorstellen` = the tenant's private proposal page linking them
+> ([playbook § 2b](playbook.md#2b-design-proposals-several-directions)). The chosen style becomes `main`, the
+> rest is deleted.
 
 A refresh of an existing site starts from that site's own look, never from the template's
 ([playbook § 2](playbook.md#2-teaser-preview-their-own-site-refreshed)), and every such proposal ships an old-vs-new
