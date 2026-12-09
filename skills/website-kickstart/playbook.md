@@ -75,7 +75,9 @@ with what matters to us", built before they ask. No CMS, no Cloudflare login for
      privacy page are the usual misses, and an old privacy text may describe tracking the new site no longer does), logo, photos and favicon self-hosted (CSP `img-src 'self'`, WebP/JPEG
      ≤ 1600 px), colours and fonts self-hosted (a paid font gets a free stand-in behind one CSS token). Every
      language the old site has gets its twin (`website-dev` `multilingual.md`). Never invent facts, prices or
-     reviews; facts live once in `_data/site.yml`.
+     reviews; facts live once in `_data/site.yml`. A map the old site had (a Google Maps embed, an OSM widget)
+     comes back as a static Mapbox image in the site's colours, linked to directions, on the company's Mapbox
+     account; a site without one gets it beside the contact address (`website-dev` `mapbox.md` §§ 0 and 3).
    - **Keep the look and feel too:** header and menu style (alignment, case, weight, button shapes), hero
      composition (photo crop, where and how big the title sits, its shape), section order and rhythm, type scale,
      signature shapes. Measure them from the capture (computed styles, 1280 + 390 shots), write the numbers down
