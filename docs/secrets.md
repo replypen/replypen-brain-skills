@@ -74,9 +74,26 @@ Naming is load-bearing: `<PROJECT>_<DBKEY>_DSN`. The short name brain scripts pa
 make every run and console query refuse with `DB_AMBIGUOUS` until one is removed. Keep `<DBKEY>`
 one segment: `ACME_SCHEDULERALL_DSN`, not `ACME_SCHEDULER_ALL_DSN`.
 
+### Choosing the database login (north star)
+
+ReplyPen's `scope_manifest` is the boundary: which tables and columns exist (`include_columns`), which
+rows (`row_filter`, tenant and principal predicates), read-only, query timeout. Don't rebuild it in the
+customer database.
+
+- **One login per database.** `SELECT` on the tables the manifest may expose (whole tables), plus
+  `CREATEROLE` and `CREATE` on the database so the host can mint each run's role and views. With a
+  manifest the same DSN fills `<KEY>_DSN` and `<KEY>_DSN_PROVISION_DSN`; no second "read-only" login.
+- **Column grants only** for a value even the host must never read (a password hash the action plane
+  checks). Everything else is `include_columns`, so adding a column is a manifest edit, not a DB change.
+- **"Only published rows"** is a `row_filter`, never app-owned views or a customer migration.
+- **No manifest = passthrough:** the DSN's own role is then the only boundary, so make it least-privilege.
+- `<KEY>_DSN_PROVISION_DSN` is host-only: `rp project env set` refuses it; an operator seals it on the box
+  (`server seal-env`).
+
 Prerequisites, both on the customer side:
 
-- the DSN uses a **read-only** role — grounding is read-only by contract, `lib.db` never writes;
+- the DSN's role never writes data (only `SELECT`; a projecting login adds `CREATEROLE`/`CREATE` for its
+  scope objects) — grounding is read-only by contract, `lib.db` never writes;
 - the database host allows connections from the ReplyPen box (network / security-group allowlist). A
   DSN that only works from your laptop fails every production run.
 
