@@ -7,7 +7,9 @@ works; collected together (``brain_test.py`` runs ``actions/`` in one session) t
 ``*.py`` next to the test file (or next to its ``tests/`` parent) and were loaded from another file
 under the rootdir (never stdlib/site-packages, never shared helpers without a clash):
 
-* before a test module is imported, the foreign cached modules are evicted;
+* before a test module is imported, its own dir goes on ``sys.path`` (what pytest's default ``prepend``
+  import mode does, and ``importlib`` mode does not), so a bare ``import day_rows`` of a helper
+  beside the test resolves (``conftest`` stays unsupported); foreign cached modules are evicted;
 * before each of its tests runs, the objects its module-level import bound go back into
   ``sys.modules`` and its own dirs move to the front of ``sys.path``, so an ``import preflight``
   inside a test or fixture gets the right module too.
@@ -96,6 +98,9 @@ def pytest_make_collect_report(collector: pytest.Collector):
     if not isinstance(collector, pytest.Module):
         return (yield)
     path = Path(str(collector.path))
+    here = str(path.resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
     evict_foreign_siblings(path, collector.config.rootpath)
     report = yield
     collector.config.stash.setdefault(_OWN, {})[path] = own_siblings(path)

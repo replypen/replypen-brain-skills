@@ -56,18 +56,19 @@ def mirror_skip_reason(collector_path: Path, excinfo: pytest.ExceptionInfo) -> s
     )
 
 
-@pytest.hookimpl(tryfirst=True)
-def pytest_make_collect_report(collector: pytest.Collector) -> pytest.CollectReport | None:
-    """Collect ourselves so we can see the exception; on a mirror-explained ModuleNotFoundError
-    return a skipped report, on success a normal passed one, otherwise defer to pytest's default
-    (which re-collects — only the already-failing path pays that)."""
+@pytest.hookimpl(wrapper=True)
+def pytest_make_collect_report(collector: pytest.Collector):
+    """Wrap pytest's own (single) collect; turn a mirror-explained failure into a skip. Never collect a
+    second time: under ``--import-mode=importlib`` a failed import stays half-initialised in
+    ``sys.modules``, so a re-collect "succeeds" with 0 tests and the error vanishes (dentai 2026-12-11:
+    543 action-plane tests silently dropped from the publish gate)."""
+    report = yield
     path = getattr(collector, "path", None)
-    if path is None or not isinstance(collector, pytest.Module):
-        return None
-    call = pytest.CallInfo.from_call(lambda: list(collector.collect()), "collect")
-    if call.excinfo is None:
-        return pytest.CollectReport(collector.nodeid, "passed", None, call.result)
+    call = getattr(report, "call", None)
+    if not report.failed or path is None or call is None or call.excinfo is None \
+            or not isinstance(collector, pytest.Module):
+        return report
     reason = mirror_skip_reason(Path(str(path)), call.excinfo)
     if reason is None:
-        return None
+        return report
     return pytest.CollectReport(collector.nodeid, "skipped", (str(path), 1, f"Skipped: {reason}"), [])

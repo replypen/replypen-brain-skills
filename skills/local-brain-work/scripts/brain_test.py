@@ -99,8 +99,11 @@ def main(argv: list[str] | None = None) -> int:
     # A brain-root conftest.py (e.g. a `pii_columns` override) reaches every collected dir; rootdir
     # becomes the brain root as soon as a second dir is collected.
     print(f"collecting: {' '.join(d + '/' for d in dirs) or 'the named test files'}", file=sys.stderr)
+    # `lib.collect_guard`: a test file yielding 0 tests fails collection, so no import error or
+    # sys.path gap can quietly drop a file from the gate again.
     pytest_args = ["-p", "lib.livecheck", "-p", "lib.brain_lint_pytest", "-p", "lib.mirror_skip",
-                   "-p", "lib.pii_pytest", "-p", "lib.sibling_modules", "--import-mode=importlib", "-m", marker, "-q", *args.pytest_args]
+                   "-p", "lib.pii_pytest", "-p", "lib.sibling_modules", "-p", "lib.collect_guard",
+                   "--import-mode=importlib", "-m", marker, "-q", *args.pytest_args]
     if args.require_live:
         pytest_args.append("--require-live")
 

@@ -57,3 +57,14 @@ def test_reason_none_when_mirrors_present(tmp_path, monkeypatch) -> None:
     except ModuleNotFoundError:
         excinfo = pytest.ExceptionInfo.from_current()
     assert mirror_skip.mirror_skip_reason(tmp_path / "t.py", excinfo) is None
+
+
+def test_unrelated_import_error_stays_error_under_importlib(pytester: pytest.Pytester) -> None:
+    """Regression: re-collecting after a failed importlib import returned the half-initialised module,
+    so the file 'collected' 0 tests and the error vanished (dentai 2026-12-11)."""
+    pytester.mkdir("skills").joinpath("test_y.py").write_text(
+        "import no_such_module_xyz  # noqa\n\ndef test_never():\n    assert True\n"
+    )
+    result = pytester.runpytest("-p", "lib.mirror_skip", "--import-mode=importlib", "skills")
+    result.assert_outcomes(errors=1)
+    result.stdout.fnmatch_lines(["*No module named 'no_such_module_xyz'*"])

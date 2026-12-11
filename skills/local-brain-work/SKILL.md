@@ -49,7 +49,7 @@ Start any session with `brain_run.py --brief` plus the brain's own `AGENTS.md`.
 | Script | For |
 |---|---|
 | `brain_run.py` | one grounding script, or `-m lib.db` for ad-hoc read-only SQL; `--brief` maps the brain |
-| `brain_test.py` | test tiers: import smoke + offline pytest over `skills/` and other top-level test dirs (not `_internal/`), `--live`, `--tenant`; `pii_rows` tests run plain + PII-masked ([why](../brain-helper-devloop/SKILL.md#2-build-read-only-scope-safe)) |
+| `brain_test.py` | test tiers: import smoke + offline pytest over `skills/` and other top-level test dirs (not `_internal/`), `--live`, `--tenant`; `pii_rows` tests run plain + PII-masked ([why](../brain-helper-devloop/SKILL.md#2-build-read-only-scope-safe)); a collection error or a test file yielding 0 tests fails the run; a helper beside the test imports bare (`from day_rows import …`) as in plain pytest |
 | `brain_smoke.py` | import smoke alone (what publish verification runs) |
 | `brain_lint.py` | action + frontmatter lint, `doc-size`; whole tree or the paths you pass; `--as tenant\|mirror` for an overlay/mirror repo |
 | `brain_structure.py` | links, frontmatter, routing, privacy lint, hygiene |

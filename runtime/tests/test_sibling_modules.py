@@ -87,3 +87,15 @@ def test_own_dirs_keep_the_order_the_test_chose(pytester: pytest.Pytester) -> No
         (tests / "test_helper.py").write_text(body)
     result = pytester.runpytest("-p", "lib.sibling_modules", "--import-mode=importlib", "actions")
     result.assert_outcomes(passed=2)
+
+
+def test_bare_helper_beside_the_test_imports_under_importlib(pytester: pytest.Pytester) -> None:
+    """`from day_rows import …` with no sys.path edit: works in pytest's default prepend mode, so it
+    must under brain_test's importlib mode too (dentai 2026-12-11: 4 files silently dropped)."""
+    tests = pytester.path / "skills" / "scheduling" / "tests"
+    tests.mkdir(parents=True)
+    (tests / "day_rows.py").write_text("ROWS = 3\n")
+    (tests / "test_rows.py").write_text("from day_rows import ROWS\n\ndef test_rows():\n    assert ROWS == 3\n")
+    pytester.runpytest("--import-mode=importlib", "skills").assert_outcomes(errors=1)
+    result = pytester.runpytest("-p", "lib.sibling_modules", "--import-mode=importlib", "skills")
+    result.assert_outcomes(passed=1)
