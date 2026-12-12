@@ -15,6 +15,14 @@
    "deploy_token_env": "DA_SITES_DEPLOY_TOKEN",
    "replypen_project": "dentai",
    "deploy_token_file": "~/.config/mise-env/dentai-org/dentai-sites.env"
+  },
+  "cowork-leuven": {
+   "account_name": "ReplyPen Sites - CoLeGa",
+   "account_id": "f9f49c4b41114f93c18f881b2d96d4ba",
+   "workers_subdomain": "colega-sites",
+   "deploy_token_env": "COLEGA_SITES_DEPLOY_TOKEN",
+   "replypen_project": "colega",
+   "deploy_token_file": "~/.config/mise-env/cowork-leuven/colega-sites.env"
   }
  },
  "credit_lines": {
