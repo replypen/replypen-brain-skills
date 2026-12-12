@@ -22,7 +22,7 @@
    "workers_subdomain": "colega-sites",
    "deploy_token_env": "COLEGA_SITES_DEPLOY_TOKEN",
    "replypen_project": "colega",
-   "deploy_token_file": "~/.config/mise-env/cowork-leuven/colega-sites.env"
+   "deploy_token_file": "~/.config/mise-env/kampadmin/colega-sites.env"
   }
  },
  "credit_lines": {
