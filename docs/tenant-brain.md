@@ -17,8 +17,8 @@ cd "$D"; …edit, run tests…
 rp dev brain push -m "<what and why>"     # optional proof: commits + uploads, prints dev/<name>
 rp ask --project <p> --tenant <slug> --tenant-brain-ref dev/<name> "<question>"
 #   or replay the real run that showed the gap: rp ask --replay-run <run> --tenant-brain-ref dev/<name>
-rp dev brain publish -m "<what and why>" --rm   # commit, land on main (boot check), verify, delete checkout
-#   receipt: the commit publish prints; `dev brain status` (.status.local_sha) shows main now, maybe moved on
+rp dev brain publish -m "<what and why>" --rm -o json | jq -r .sha   # land on main (boot check), verify, delete
+#   checkout; that .sha is the receipt (`dev brain status` local_sha is main now, maybe moved on)
 ```
 
 - `--tenant-brain-ref` tests a tenant ref (`/tenant`); `--brain-ref` is always the project brain.
