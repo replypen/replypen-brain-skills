@@ -26,6 +26,8 @@ terms your organisation requires for customer content, and carry only counts and
 - One brain per pass. A shared layer (mirror, tenant overlay source, this kit, the host prompt) has
   exactly one writer: its owner's pass. From a consuming brain you write a short proposal list for the
   owner; you never edit the shared layer.
+- A mirror several brains mount gets its own pass, run from every consumer:
+  [shared-layer.md](shared-layer.md) (inventory, lint, tests, dev-ref replay, per-consumer branches).
 - Brain text that restates the host prompt is deleted brain-side, not argued
   ([Production Prompt Boundary](../../docs/brain-model.md#production-prompt-boundary)).
 - Sync first ([brain-git-sync](../brain-git-sync/SKILL.md)); leave others' uncommitted work alone.
@@ -34,14 +36,19 @@ terms your organisation requires for customer content, and carry only counts and
 
 ```bash
 INV="$PWD/.agents/skills/brain-hygiene/scripts/inventory.py"
-uv run --no-project python "$INV" [--usage <usage.json>] [--compare <last month's inventory.json>]
-#   → .replypen/hygiene/<today>/inventory.md (ranked shortlists) + inventory.json
+uv run --no-project python "$INV" [--compare <last month's inventory.json>] [--terms <file>]
+#   → .replypen/hygiene/<today>/inventory.md (ranked shortlists) + inventory.json (every list in full)
 ```
 
-Read-only; layers = the brain plus each `[mirrors]` checkout on disk (flagged `shared`). The shortlists
-are hints for the judge, never verdicts. Then, still before any edit:
+Read-only. The own layer comes first; each `[mirrors]` checkout on disk follows as a `shared` layer
+with its own headline and shorter lists. `run_visible_doc_words` of the own layer is the month-to-month
+number; startup chars per plane sit next to the budget. The shortlists are hints for the judge, never
+verdicts. It runs twice: structure-only now (no customer data), again with `--usage` in the evidence
+step. `$INV` missing: [brain-dev-upgrade](../brain-dev-upgrade/SKILL.md). Then, still before any edit:
 
-- gates green: `brain_test.py` and `brain_lint.py` ([local-brain-work](../local-brain-work/SKILL.md));
+- gates: `brain_test.py` and `brain_lint.py` ([local-brain-work](../local-brain-work/SKILL.md)). Not
+  green? Record the failing set as the baseline and compare sets after each theme; an unrelated red is
+  not fixed inside a hygiene theme;
 - the behaviour set you will replay after: representative recent runs per channel and the top topics
   ([brain-simulate](../brain-simulate/SKILL.md) cases, the [triage eval](../brain-triage-eval/SKILL.md)
   corpus, the brain's own fixtures);
@@ -51,7 +58,9 @@ are hints for the judge, never verdicts. Then, still before any edit:
 
 ## 2. Judge (the strongest model you have; this is the thinking step)
 
-Per area, write its intent in 1-3 sentences first. Then sort every rule, paragraph and helper:
+Per area, first read its most recent redesign proof if one exists (an A/B or simulate report in
+`_internal/`): text proven recently is **keep** unless new evidence says otherwise. Then write its
+intent in 1-3 sentences. Then sort every rule, paragraph and helper:
 **keep · rewrite as intent · merge into the one home · move** (mirror, KB, tenant profile, persona,
 triage, action guard; [what lives where](../../docs/brain-model.md#brain-versus-external-context))
 **· delete**.
@@ -59,10 +68,16 @@ triage, action guard; [what lives where](../../docs/brain-model.md#brain-versus-
 Delete or collapse when it:
 
 - restates the host prompt or another doc (inventory "Repeated text"; brain restating the mirror first);
-- is history: dates, "used to", run hashes, who/when stamps (inventory "History smells");
+- is history: who/when stamps, run or commit ids, score stamps, "we used to" (inventory "History
+  smells"; a date alone is a current fact);
 - patches one run that the area's intent already covers;
-- routes to a file that does not exist or nobody opens (inventory "Dangling", "Orphans");
-- uses emphasis instead of a reason (inventory "Emphasis density").
+- routes to a file that does not exist or nobody opens (inventory "Dangling", "No inbound link");
+- uses emphasis instead of a reason (inventory "Emphasis density");
+- names another tenant (name, id, count) in text every tenant of a cross-tenant layer reads
+  (`--terms`; delete first).
+
+Pinned wording (inventory "Most pinned docs": test literals found verbatim in the doc) moves to intent
+only together with its test change: its own theme, or it stays.
 
 Never prune on style: safety and write guards, tenant and principal boundaries, money and legal rules,
 action preflight conditions, literal customer-facing wording, anything an eval case pins. A rule whose
@@ -72,9 +87,13 @@ keep it and list it. Startup load (`AGENTS.md` + hard-loaded docs) is judged aga
 
 ## 3. Python
 
-- Join duplicates into the one seam the layer already has (a `_shared/` module, a sibling helper); a
-  helper used by 2+ brains belongs in the shared layer: propose it to its owner. Generated bundles are
-  skipped by the inventory: fix the source they are built from.
+- Join duplicates (functions and duplicated module constants) into the one seam the layer already has
+  (a `_shared/` module, a sibling helper); a helper used by 2+ brains belongs in the shared layer:
+  propose it to its owner. Generated bundles and `# >>>`/`# <<<` synced regions are skipped by the
+  inventory: fix the source they are built from.
+- Actions are often self-contained by construction (one file, digest re-approval): the inventory labels
+  such groups `action plane` and says whether a test names the function. Check that parity test; never
+  merge across action folders unless the brain's build supports it (an `actions/_shared/` bundled in).
 - Stable contract: script paths, argv, the first output lines and exit codes that runs and routing
   lines depend on do not change in a hygiene pass. A rename or new interface is a normal
   [devloop](../brain-helper-devloop/SKILL.md) change.
@@ -90,7 +109,7 @@ found on the way is a separate normal change. Biggest win first. Stop after the 
 ## 5. Evaluate against the baseline
 
 - **Deterministic:** tests, lint, `inventory.py --compare <baseline>/inventory.json --out
-  .replypen/hygiene/<today>-after` (headline delta; it refuses to overwrite the baseline it compares),
+  .replypen/hygiene/<today>-after` (per-layer headline delta; it refuses to overwrite the baseline it compares),
   and a merged helper's output byte-identical on the same inputs (live data:
   [mirror-try](../mirror-try/SKILL.md); per audience: [scope-check](../scope-check/SKILL.md)).
 - **Probabilistic:** `rp project triage eval --brain-ref dev/<branch> --baseline HEAD` when triage text
