@@ -89,13 +89,17 @@ found on the way is a separate normal change. Biggest win first. Stop after the 
 
 ## 5. Evaluate against the baseline
 
-- **Deterministic:** tests, lint, `inventory.py --compare <baseline inventory.json>` (headline delta),
+- **Deterministic:** tests, lint, `inventory.py --compare <baseline>/inventory.json --out
+  .replypen/hygiene/<today>-after` (headline delta; it refuses to overwrite the baseline it compares),
   and a merged helper's output byte-identical on the same inputs (live data:
   [mirror-try](../mirror-try/SKILL.md); per audience: [scope-check](../scope-check/SKILL.md)).
 - **Probabilistic:** `rp project triage eval --brain-ref dev/<branch> --baseline HEAD` when triage text
   moved; replay the behaviour set on the dev ref (`simulate.py run --ref dev/<branch>`, then
   `report --ref dev/<branch> --compare main`; one run: `rp ask --replay-run <run> --brain-ref dev/<branch>`);
   `ab.py` when a text rewrite could plausibly shift answers ([ab-eval](../../docs/ab-eval.md)).
+  A tenant brain: `--brain-ref` is the PROJECT brain, so prove the overlay with `rp dev brain push`
+  (prints `dev/<name>`), then `rp ask --replay-run <run> --tenant-brain-ref dev/<name>`; triage eval
+  does not apply (triage reads only the project brain) ([tenant-brain](../../docs/tenant-brain.md)).
   Bar: equal or better, no safety, tenant or grounding regression.
 - A regression = restore that theme (revert its commit). Do not patch around it.
 

@@ -98,6 +98,42 @@ def test_inventory_findings(tmp_path):
     assert "## Duplicate functions" in (tmp_path / "out" / "inventory.md").read_text()
 
 
+def test_review_round_false_positives(tmp_path):
+    """Mount links, symlink aliases, inline literals, host action entry points, AGENTS.md roles."""
+    brain = make(tmp_path)
+    write(tmp_path / "common", {"docs/live.md": "---\ndescription: live\n---\nLive.\n"})
+    commit(tmp_path / "common")
+    rule = "When the booking is {} you send the customer the standard reply with the exact amount and date."
+    write(brain, {
+        "playbooks/b.md": f"---\ndescription: b\n---\n# B\n\n{rule.format('`confirmed`')}\n\n"
+                          "Open [live](/mirrors/common/docs/live.md).\n",
+        "playbooks/c.md": f"---\ndescription: c\n---\n# C\n\n{rule.format('`cancelled`')}\n",
+        "real/target.md": "---\ndescription: reached through an alias\n---\nTarget.\n",
+        "actions/refund/manifest.yaml": "description: refund\n",
+        "actions/refund/preflight.py": "import json\nprint(json.dumps({}))\n",
+        "AGENTS.md": (brain / "AGENTS.md").read_text() + "| alias | `docs/alias.md` |\n| b | `playbooks/b.md` `playbooks/c.md` |\n",
+    })
+    (brain / "docs").mkdir()
+    (brain / "docs" / "alias.md").symlink_to("../real/target.md")
+    commit(brain)
+    assert run(brain, tmp_path / "out").returncode == 0
+    rep = json.loads((tmp_path / "out" / "inventory.json").read_text())
+    docs, py = rep["docs"], rep["python"]
+    assert not [x for x in docs["dangling"] if "live.md" in x["target"]]                       # S2
+    assert "real/target.md" not in {x["path"] for x in docs["orphans"]}                         # S3
+    assert not [g for g in docs["repeats"] if "playbooks/b.md" in " ".join(g["sites"])]        # S4
+    assert "actions/refund/preflight.py" not in {m["path"] for m in py["unreferenced"]}         # S5
+    agents = next(x for x in docs["docs"] if x["layer"] == "brain" and x["path"] == "AGENTS.md")
+    assert agents["roles"] == ["agent", "grounding"]                                            # S7
+
+
+def test_compare_refuses_to_overwrite_baseline(tmp_path):
+    brain = make(tmp_path)
+    assert run(brain, tmp_path / "base").returncode == 0
+    proc = run(brain, tmp_path / "base", "--compare", str(tmp_path / "base" / "inventory.json"))
+    assert proc.returncode == 2 and "--out" in proc.stderr
+
+
 def test_compare_prints_delta(tmp_path):
     brain = make(tmp_path)
     assert run(brain, tmp_path / "before").returncode == 0

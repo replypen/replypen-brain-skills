@@ -66,6 +66,8 @@ HISTORY = {  # EN + NL + FR, small on purpose: hints for a judge
     "who-stamp": re.compile(r"\([A-Z][\w.]*\s*,\s*(?:20\d\d|\d{1,2}/\d{1,2})|\b(?i:added|changed|decided) by [A-Z]\w+"),
 }
 HOST_LISTED = re.compile(r"chat_inspiration(?:\.md$|/)|actions/[^/]+/[^/]+\.md$")  # host-read without a link
+HOST_ENTRY = re.compile(r"actions/[^/]+/(?:script|preflight|policy)\.py$")  # host-run by name (docs/actions.md)
+MOUNTS = ("/brain", "/tenant", "/mirrors", "/kb", "/skills")
 GENERATED = re.compile(r"(?i)\bgenerated\b.{0,60}\bdo not (?:hand-)?edit\b|@generated")
 PATH_TOKEN = re.compile(r"[\w@~.\-]*(?:/[\w@.\-]+)+/?|[\w.\-]+\.(?:md|py|ya?ml|json|sh|toml|sql)\b")
 
@@ -86,6 +88,10 @@ class Layer:
         self.tracked_set = set(self.tracked)
         shipped = brain_paths.Checkout(root).files()
         self.visible = {p for p in self.tracked if p in shipped and not p.startswith("_internal/")}
+        self.aliases = {}  # tracked in-checkout symlink → its target, both layer-relative
+        for p in git(root, "ls-files", "-z").split("\0"):
+            if p and (root / p).is_symlink() and (t := (root / p).resolve()).is_relative_to(root.resolve()):
+                self.aliases[p] = t.relative_to(root.resolve()).as_posix()
         self._text: dict[str, str] = {}
 
     def text(self, rel: str) -> str:
@@ -116,6 +122,20 @@ def is_test(rel: str) -> bool:
         or name == "conftest.py"
 
 
+def resolve_link(layers: list[Layer], lay: Layer, rel: str, target: str) -> tuple[Layer, str] | None:
+    """A Markdown link as (serving layer, layer-relative path). A mount path goes to the layer mounted
+    there; None for a mount not on disk (`/kb`, `/skills`, a mirror not checked out) or an escape."""
+    path = target.split("#", 1)[0].split("?", 1)[0]
+    if path.startswith(MOUNTS):
+        for other in layers:
+            if path.startswith(other.mount + "/"):
+                res = bs.resolve_target(other.root, "", path[len(other.mount):])
+                return (other, res) if res and res != ".." else None
+        return None
+    res = bs.resolve_target(lay.root, rel, target)
+    return (lay, res) if res and res != ".." else None
+
+
 def norm_token(tok: str) -> str:
     return re.sub(r"^(?:/brain/|/tenant/|/mirrors/[^/]+/|\./|(?:\.\./)+|/)", "", tok.rstrip("/.:,)"))
 
@@ -131,7 +151,10 @@ def doc_units(text: str):
     """Paragraphs, list items and table rows outside code, as (normalised, raw) pairs."""
     unit = lambda raw: (" ".join(re.sub(r"[`*_>#|\[\]()]", " ", raw).lower().split()), raw)
     buf: list[str] = []
-    for line in bs.code_free_lines(text) + [""]:
+    # code blocks blanked, inline code kept: rules that differ only in a literal value are not repeats
+    lines = [raw if bs.CODE_SPAN_RE.sub("", raw) == free else ""
+             for raw, free in zip(text.splitlines(), bs.code_free_lines(text))]
+    for line in lines + [""]:
         s = line.strip()
         if not s or s.startswith(("#", "|")) or bs.LIST_ITEM_RE.match(line):
             if buf:
@@ -154,8 +177,8 @@ def scan_docs(layers: list[Layer], doc, refs: dict[str, set]) -> dict:
             body = doc.strip_frontmatter(text)
             words = len(body.split())
             roles = sorted((doc.include_in(text) - doc.unread_roles(rel, lay.kind)) & set(ROLES))
-            if rel == "AGENTS.md" and lay.kind != "mirror":
-                roles = sorted(set(roles) | {"agent"})
+            if rel == "AGENTS.md" and lay.kind != "mirror":  # docs/brain-model.md: /brain both, /tenant agent
+                roles = sorted(set(roles) | ({"agent", "grounding"} if lay.kind == "brain" else {"agent"}))
             fm = bs.parse_frontmatter(text) or {}
             smells = [{"kind": k, "line": i, "text": line.strip()[:90]}
                       for i, line in enumerate(bs.code_free_lines(text), 1) for k, rx in HISTORY.items()
@@ -173,13 +196,15 @@ def scan_docs(layers: list[Layer], doc, refs: dict[str, set]) -> dict:
             for lineno, target in bs.iter_links(text):
                 if bs.EXTERNAL_RE.match(target) or target.startswith("#"):
                     continue
-                res = bs.resolve_target(lay.root, rel, target)
-                if res and res != ".." and not (lay.root / res).exists():
+                hit = resolve_link(layers, lay, rel, target)
+                if hit and not (hit[0].root / hit[1]).exists():
                     dangling.append({"layer": lay.name, "path": rel, "line": lineno, "target": target})
     brain = layers[0]
     _lay, prefs, _note = brain_paths.check(brain.root, remote=False)
+    seen = {(x["layer"], x["path"], x["line"]) for x in dangling}
     dangling += [{"layer": "brain", "path": r.sites[0][0], "line": r.sites[0][1], "target": r.path}
-                 for r in prefs if r.verdict == "missing" and not r.conditional]
+                 for r in prefs if r.verdict == "missing" and not r.conditional
+                 and ("brain", *r.sites[0]) not in seen]
     groups = []
     for h, sites in repeats.items():
         if len(sites) > 1:
@@ -205,13 +230,17 @@ def reference_index(layers: list[Layer]) -> dict[str, set]:
             if Path(rel).suffix not in TEXT_SUFFIXES or is_test(rel) or rel.startswith("journal/"):
                 continue
             text = lay.text(rel)
+            site = (lay.name, rel, rel in lay.visible)
             for tok in PATH_TOKEN.findall(text):
-                refs[norm_token(tok)].add((lay.name, rel, rel in lay.visible))
+                refs[norm_token(tok)].add(site)
             if rel.endswith(".md"):
                 for _n, target in bs.iter_links(text):
-                    res = bs.resolve_target(lay.root, rel, target)
-                    if res and res != "..":
-                        refs[res].add((lay.name, rel, rel in lay.visible))
+                    if hit := resolve_link(layers, lay, rel, target):
+                        refs[hit[1]].add(site)
+    for lay in layers:  # a reference to a tracked symlink (file or dir) also reaches its target
+        for alias, target in lay.aliases.items():
+            for key in [k for k in refs if k == alias or k.startswith(alias + "/")]:
+                refs[target + key[len(alias):]] |= refs[key]
     return refs
 
 
@@ -328,7 +357,7 @@ def scan_python(layers: list[Layer], refs: dict[str, set], usage: dict[str, dict
     drift = drift_groups([f for f in fns if f["top"] and f["stmts"] >= MIN_DRIFT_STMTS
                           and f["name"] != "main" and not f["name"].startswith(("__", "test_"))])
     unref = [m for m in modules if m["visible"] and not m["imported"] and not m["mentioned"]
-             and not m["path"].endswith("__init__.py")]
+             and not m["path"].endswith("__init__.py") and not HOST_ENTRY.search(m["path"])]
     untested = [m for m in modules if m["entry"] and m["visible"] and not m["tested"]]
     rank = lambda m: (-(m.get("usage") or {}).get("launches", 0), -m["loc"], m["layer"], m["path"])
     idle = [m for m in modules if m["entry"] and m["visible"] and (m.get("usage") or {"launches": 1})["launches"] == 0]
@@ -454,6 +483,10 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         print(exc, file=sys.stderr)
         return 2
+    out = Path(args.out) if args.out else layers[0].root / ".replypen" / "hygiene" / datetime.date.today().isoformat()
+    if args.compare and (out / "inventory.json").resolve() == Path(args.compare).resolve():
+        print(f"error: --compare {args.compare} is in the output dir; pass another --out", file=sys.stderr)
+        return 2
     refs = reference_index(layers)
     d = scan_docs(layers, doc, refs)
     usage = load_usage(args.usage)
@@ -464,7 +497,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.compare:
         old = json.loads(Path(args.compare).read_text())["headline"]
         rep["compare"] = {"path": args.compare, "delta": delta(old, rep["headline"])}
-    out = Path(args.out) if args.out else layers[0].root / ".replypen" / "hygiene" / datetime.date.today().isoformat()
     out.mkdir(parents=True, exist_ok=True)
     (out / "inventory.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False, default=sorted) + "\n")
     (out / "inventory.md").write_text(render(rep))
