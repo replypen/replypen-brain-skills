@@ -18,7 +18,7 @@ rp dev brain push -m "<what and why>"     # optional proof: commits + uploads, p
 rp ask --project <p> --tenant <slug> --tenant-brain-ref dev/<name> "<question>"
 #   or replay the real run that showed the gap: rp ask --replay-run <run> --tenant-brain-ref dev/<name>
 rp dev brain publish -m "<what and why>" --rm   # commit, land on main (boot check), verify, delete checkout
-rp --project <p> --tenant <slug> -o json dev brain status   # receipt: .status.local_sha is your commit
+#   receipt: the commit publish prints; `dev brain status` (.status.local_sha) shows main now, maybe moved on
 ```
 
 - `--tenant-brain-ref` tests a tenant ref (`/tenant`); `--brain-ref` is always the project brain.
