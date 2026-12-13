@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brain Dev: Monthly hygiene"
+  short_description: "Prune a brain to its intent and join duplicate helpers, with a baseline, replay and per-theme rollback"
+  default_prompt: "Use $brain-hygiene to run this month's hygiene pass on this brain: take the inventory and the baseline, judge each area to its intent, change in themed commits on a dev ref, replay against the baseline, and report the before/after numbers plus proposals for shared-layer owners."

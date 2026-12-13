@@ -136,6 +136,10 @@ Only these are first-class:
 - `local-brain-work` — local scripts/tests/projection/action checks; broad router.
 - `brain-dream-cycle` — local consolidation from run feedback/sent deltas/patterns using public `rp`,
   including persona and triage setting updates.
+- `brain-hygiene` — the monthly whole-brain pruning pass (the per-commit gate is `brain_hygiene.py`):
+  read-only `inventory.py` (words, startup load, orphans, repeated text, history smells, duplicate and
+  drifted Python per layer, `--compare` delta), then judge to intent, themed commits on a dev ref,
+  replay against the baseline, publish, revert per theme.
 - `brain-harvest` — local synthesis from a mailbox's harvested sent-history corpus using public `rp`:
   trigger export, download, per-topic subagent distillation, privacy/contract lint, brain/persona/triage
   homes.
@@ -225,6 +229,8 @@ Ships here:
 - the grounding-intake engine in `skills/brain-grounding-intake/scripts/` (run context, bounded
   repo scan, remote schema probe and reduction, guarded read-only drill, question benchmark,
   validator over paths and tables and columns, HTML questionnaire);
+- the hygiene inventory in `skills/brain-hygiene/scripts/inventory.py` (read-only, stdlib, git-tracked
+  layers: brain + `[mirrors]`);
 - the scope-check scripts in `skills/scope-check/scripts/` (per-audience `rp project database
   preview` matrix, per-audience `rp dev console bash run` smoke matrix);
 - public-API skills over `rp`;

@@ -58,6 +58,7 @@ Full walkthrough: [docs/onboarding.md](docs/onboarding.md).
 |---|---|
 | `local-brain-work` | Map a brain, run local/live/docker tests, projection, mirror checks, and action dry-runs. |
 | [`brain-dream-cycle`](skills/brain-dream-cycle/SKILL.md) | Full local dreamcycle pass from a brain checkout: mine feedback/sent deltas/patterns with `rp`, then update brain files plus persona/triage settings. |
+| [`brain-hygiene`](skills/brain-hygiene/SKILL.md) | Monthly whole-brain pruning pass: a read-only inventory (words, startup load, orphans, repeated text, history smells, duplicate and drifted helpers per layer, month-over-month delta), then judge each area to its intent, change in themed commits on a dev ref, replay against the baseline, publish, revert per theme. |
 | [`brain-harvest`](skills/brain-harvest/SKILL.md) | Full local harvest pass: trigger a production sent-history export, download the cleaned corpus, fan out per-topic subagents to distil patterns (privacy-linted), decide brain/persona/triage homes, verify, publish, then delete the corpus. |
 | [`brain-website-scout`](skills/brain-website-scout/SKILL.md) | Broad local public-site map and Firecrawl capture, followed by per-topic synthesis into a progressive-disclosure brain; raw pages remain gitignored. |
 | [`website-kickstart`](skills/website-kickstart/SKILL.md) | Moved to [replypen-skills](https://github.com/replypen/replypen-skills/tree/main/skills/website-kickstart) (tenant-site playbook + provisioning); here only ReplyPen's fleet file and the old script paths, which forward there. |
