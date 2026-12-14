@@ -30,6 +30,11 @@ terms your organisation requires for customer content, and carry only counts and
   [shared-layer.md](shared-layer.md) (inventory, lint, tests, dev-ref replay, per-consumer branches).
 - Brain text that restates the host prompt is deleted brain-side, not argued
   ([Production Prompt Boundary](../../docs/brain-model.md#production-prompt-boundary)).
+- **Lift to the host what holds for every project.** A rule or a miss about reading any mail or chat
+  (what counts as asked, how a thread or subject reads) helps every project when the host prompt says it.
+  Propose it to the host owner as a few words on an existing host rule, paid for inside that rule (the
+  prompt has a budget). Bar: the behaviour clearly generalizes; it is not the shape of the one case you
+  saw, and it carries no project, tenant or customer specifics. In doubt, it stays in the brain.
 - Sync first ([brain-git-sync](../brain-git-sync/SKILL.md)); leave others' uncommitted work alone.
 
 ## 1. Baseline before the first edit
