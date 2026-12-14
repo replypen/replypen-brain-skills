@@ -106,7 +106,10 @@ Fix it toward "we propose, a human accepts or rejects".
   lines depend on do not change in a hygiene pass. A rename or new interface is a normal
   [devloop](../brain-helper-devloop/SKILL.md) change.
 - Retire a helper only on usage evidence from every consuming project, never on "no reference found"
-  alone.
+  alone. `usage.py` counts model runs only, not `rp dev console` calls: before retiring (or hiding) a
+  helper, `rg` its path in every repo that drives the brain from outside: the product repos' agent
+  skills and `.agents/schedules/`, and each teammate's machine-setup repo with its scheduled jobs. A
+  helper only operators call is scoped with `surfaces: [console]`, not deleted.
 
 ## 4. Change in themed commits on a dev ref
 
