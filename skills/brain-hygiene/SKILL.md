@@ -85,6 +85,14 @@ reason is unknown: `git log -S '<phrase>'` and `_internal/` before deleting; sti
 keep it and list it. Startup load (`AGENTS.md` + hard-loaded docs) is judged against its
 [budget](../../docs/brain-model.md#startup-context-budget); moving a rule out keeps it reachable.
 
+**Who acts: check the autonomy gate before calling two docs contradictory.** A run that proposes an
+action does not decide it. An action with `autonomy: human` (the default when the manifest omits it; the
+project's `action_autonomy_max` can only lower it) waits for a human to accept or reject it, so "a human
+decides refunds" and "propose `refund_x`" say the same thing. Only `policy` / `auto` actions run without a
+click ([Autonomy](../../docs/actions.md#autonomy-human--policy--auto)). Real inconsistency is narrower:
+a doc that says no action exists, or tells the run to hand a human instructions instead of proposing it.
+Fix it toward "we propose, a human accepts or rejects".
+
 ## 3. Python
 
 - Join duplicates (functions and duplicated module constants) into the one seam the layer already has
