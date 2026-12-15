@@ -8,6 +8,11 @@ Force-code triggers:
 
 All reads use ``lib.api`` for auth/retry/rate-limit. The connector never writes to Gmail.
 
+Gmail MCP (host experiment ``labs.gmail_agent_mcp``): when the run carries the ``gmail_mcp`` broker route
+(``RC_MCP_BROKERED_KEYS``), the same functions read through Google's Gmail MCP server instead of REST.
+Google withholds mail from outside the mailbox's organization unless its admin allows agent access; the
+CLI says so instead of returning a silent empty.
+
 Importable functions: ``list_messages``, ``get_message``, ``get_thread``, ``list_labels``.
 CLI (``python -m lib.connectors.gmail``): prints concise markdown, see ``--help``.
 """
@@ -18,6 +23,10 @@ import base64
 from typing import Any
 
 from lib import api as _api
+from lib import mcp as _mcp
+
+MCP_KEY = "gmail_mcp"  # the host's Gmail MCP broker route (gmailagent)
+_APPROVAL_NEEDED = -32021  # Google: the call needs a human approval this headless client cannot give
 
 # ---------------------------------------------------------------------------
 # Manifest — registered so `python -m lib.api get gmail …` works too
@@ -114,6 +123,100 @@ def _shape_message(raw: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Gmail MCP path
+# ---------------------------------------------------------------------------
+
+
+class WithheldError(RuntimeError):
+    """Google withheld this mail from the agent (outside-organization data without approval)."""
+
+
+def _use_mcp() -> bool:
+    return _mcp.is_brokered(MCP_KEY)
+
+
+def _mcp_tool(tool: str, arguments: dict) -> dict:
+    try:
+        result = _mcp.call_tool(MCP_KEY, tool, arguments)
+    except _mcp.McpError as e:
+        if e.code == _APPROVAL_NEEDED:
+            raise WithheldError("Google withholds this message from the assistant: it comes from outside the "
+                                "mailbox's organization and its admin has not allowed agent access.") from e
+        raise
+    if not isinstance(result, dict):
+        return {}
+    if result.get("isError"):
+        text = " ".join(b.get("text", "") for b in result.get("content") or [] if isinstance(b, dict))
+        raise _mcp.McpError(f"Gmail MCP {tool} failed: {text[:300]}")
+    return result.get("structuredContent") or {}
+
+
+def _shape_mcp_message(m: dict) -> dict:
+    to = m.get("toRecipients") or []
+    body = (m.get("plaintextBody") or "").strip()
+    if len(body) > 500:
+        body = body[:500] + "…"
+    return {
+        "id": m.get("id", ""),
+        "threadId": m.get("threadId", ""),
+        "labelIds": m.get("labelIds") or [],
+        "snippet": m.get("snippet", ""),
+        "subject": m.get("subject", ""),
+        "from": m.get("sender", ""),
+        "to": ", ".join(to) if isinstance(to, list) else str(to),
+        "date": m.get("date", ""),
+        "body_excerpt": body,
+    }
+
+
+# Counts of threads Google left out of the last MCP search, by reason (printed by the CLI).
+last_withheld: dict[str, int] = {}
+
+
+def _withheld(sc: dict) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for r in (sc.get("omittedContent") or {}).get("omittedReasonCounts") or []:
+        reason, count = r.get("reason", "OTHER"), int(r.get("omittedCount") or 0)
+        out[reason] = out.get(reason, 0) + count
+    return out
+
+
+def _label_terms(label_ids: list[str] | None) -> list[str]:
+    """Gmail search matches labels by display name, not id (``Label_123`` matches nothing)."""
+    if not label_ids:
+        return []
+    names = {lb["id"]: lb["name"] for lb in list_labels()}
+    return ['label:"%s"' % names.get(lab, lab).replace('"', "") for lab in label_ids]
+
+
+def _mcp_list_messages(q: str, limit: int, label_ids: list[str] | None) -> list[dict]:
+    query = " ".join([q] + _label_terms(label_ids)).strip()
+    out: list[dict] = []
+    last_withheld.clear()
+    token = ""
+    # A page can be empty while nextPageToken is set (Google withheld its threads): keep paging, bounded.
+    for _ in range(5):
+        args: dict[str, Any] = {"pageSize": min(max(limit, 1), 50)}
+        if query:
+            args["query"] = query
+        if token:
+            args["pageToken"] = token
+        sc = _mcp_tool("search_threads", args)
+        for reason, count in _withheld(sc).items():
+            last_withheld[reason] = last_withheld.get(reason, 0) + count
+        for t in sc.get("threads") or []:
+            msgs = t.get("messages") or []
+            if msgs:
+                shaped = _shape_mcp_message(msgs[-1])  # newest message of each matching thread
+                shaped["threadId"] = shaped["threadId"] or t.get("id", "")
+                out.append(shaped)
+        token = sc.get("nextPageToken") or ""
+        if len(out) >= limit or not token:
+            break
+    return out[:limit]
+
+
+# ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 
@@ -128,8 +231,11 @@ def list_messages(
     """List + hydrate messages: calls messages.list then messages.get for each result.
 
     Returns a list of shaped message dicts (subject, from, date, snippet, body_excerpt, …).
-    ``limit`` caps the total number of hydrated messages (not just the first page).
+    ``limit`` caps the total number of hydrated messages (not just the first page). Over Gmail MCP each
+    hit is the newest message of a matching thread.
     """
+    if _use_mcp():
+        return _mcp_list_messages(q, limit, label_ids)
     c = _client()
     query: dict[str, Any] = {"maxResults": min(limit, 500)}
     if q:
@@ -149,6 +255,8 @@ def list_messages(
 
 def get_message(message_id: str, *, user_id: str = "me") -> dict:
     """Fetch and shape one message by ID (full payload, support-relevant fields only)."""
+    if _use_mcp():
+        return _shape_mcp_message(_mcp_tool("get_message", {"messageId": message_id}))
     c = _client()
     raw = c.get(f"users/{user_id}/messages/{message_id}", query={"format": "full"})
     return _shape_message(raw)
@@ -159,6 +267,12 @@ def get_thread(thread_id: str, *, user_id: str = "me") -> dict:
 
     Returns ``{"id": …, "messages": [shaped_message, …]}``.
     """
+    if _use_mcp():
+        sc = _mcp_tool("get_thread", {"threadId": thread_id})
+        msgs = [_shape_mcp_message(m) for m in sc.get("messages") or []]
+        for m in msgs:
+            m["threadId"] = m["threadId"] or thread_id
+        return {"id": thread_id, "messages": msgs}
     c = _client()
     raw = c.get(f"users/{user_id}/threads/{thread_id}")
     shaped = [_shape_message(m) for m in (raw.get("messages") or [])]
@@ -167,6 +281,9 @@ def get_thread(thread_id: str, *, user_id: str = "me") -> dict:
 
 def list_labels(*, user_id: str = "me") -> list[dict]:
     """List all labels in the mailbox. Returns id, name, type for each."""
+    if _use_mcp():
+        labels = _mcp_tool("list_labels", {}).get("labels") or []
+        return [{"id": lb.get("labelId", ""), "name": lb.get("name", ""), "type": lb.get("labelType", "")} for lb in labels]
     c = _client()
     raw = c.get(f"users/{user_id}/labels")
     labels = raw.get("labels") or []
@@ -194,7 +311,6 @@ def _render_message(m: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
-    import json
 
     p = argparse.ArgumentParser(prog="python -m lib.connectors.gmail", description="Gmail read-only grounding connector")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -220,13 +336,35 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--user", default="me")
 
     args = p.parse_args(argv)
+    try:
+        return _run_cli(args)
+    except WithheldError as e:
+        print(f"> {e}")
+        return 1
+
+
+def _withheld_note() -> str:
+    if not last_withheld:
+        return ""
+    parts = ", ".join(f"{n} {reason.lower().replace('_', ' ')}" for reason, n in sorted(last_withheld.items()))
+    return (f"> Google withheld matching threads from the assistant ({parts}). Mail from outside the mailbox's "
+            "organization stays hidden unless its admin allows agent access.")
+
+
+def _run_cli(args) -> int:
+    import json
+    import sys
 
     if args.cmd == "messages":
         msgs = list_messages(q=args.query, limit=args.limit, label_ids=args.labels or None, user_id=args.user)
         if args.as_json:
             print(json.dumps(msgs, indent=2, default=str))
+            if note := _withheld_note():
+                print(note, file=sys.stderr)  # stdout stays parseable JSON
         else:
             print(f"# Gmail messages ({len(msgs)})\n")
+            if note := _withheld_note():
+                print(note + "\n")
             for m in msgs:
                 print(_render_message(m))
                 print()

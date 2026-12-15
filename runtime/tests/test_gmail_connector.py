@@ -470,6 +470,85 @@ class GmailCliCommands(unittest.TestCase):
         self.assertEqual(responses_lib.calls[0].request.headers["Authorization"], "Bearer ya29.fake_access_tok" "en")
 
 
+class GmailMcpPath(unittest.TestCase):
+    """With the host's gmail_mcp broker route, the same functions read over Gmail MCP (shapes captured
+    from Google's server, 15 Dec 2026), and never touch REST."""
+
+    def setUp(self):
+        from lib.connectors import gmail
+
+        self.gmail = gmail
+        self.calls = []
+        env = patch.dict(os.environ, {"RC_MCP_BROKERED_KEYS": "gmail_mcp", "RC_API_BROKERED_KEYS": "gmail"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def _fake(self, answers):
+        def call_tool(key, tool, arguments=None, url=None):
+            self.calls.append((key, tool, arguments))
+            answer = answers[tool]
+            if isinstance(answer, Exception):
+                raise answer
+            return {"content": [{"type": "text", "text": "…"}], "structuredContent": answer.pop(0) if isinstance(answer, list) else answer}
+
+        p = patch.object(self.gmail._mcp, "call_tool", side_effect=call_tool)
+        p.start()
+        self.addCleanup(p.stop)
+
+    _MSG = {"id": "m1", "threadId": "t1", "labelIds": ["INBOX"], "snippet": "Invoice 42", "subject": "Invoice",
+            "sender": "Ann <ann@example.com>", "toRecipients": ["support@example.org"], "date": "2026-12-01T10:00:00Z",
+            "plaintextBody": "Hello " * 200}
+
+    @responses_lib.activate
+    def test_search_pages_past_withheld_page_and_reports_withheld(self):
+        self._fake({"list_labels": {"labels": [{"labelId": "INBOX", "name": "INBOX", "labelType": "SYSTEM"}]}, "search_threads": [
+            {"nextPageToken": "p2", "omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 3}]}},
+            {"threads": [{"id": "t1", "messages": [dict(self._MSG, id="m0"), self._MSG]}],
+             "omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 2}]}},
+        ]})
+        msgs = self.gmail.list_messages(q="invoice 42", limit=5, label_ids=["INBOX"])
+        self.assertEqual([m["id"] for m in msgs], ["m1"])  # newest message of the thread
+        self.assertEqual(msgs[0]["from"], "Ann <ann@example.com>")
+        self.assertEqual(self.calls[1], ("gmail_mcp", "search_threads", {"pageSize": 5, "query": 'invoice 42 label:"INBOX"'}))
+        self.assertEqual(self.calls[2][2]["pageToken"], "p2")
+        self.assertEqual(self.gmail.last_withheld, {"DATA_PROTECTION_POLICY": 5})
+        self.assertEqual(len(responses_lib.calls), 0)  # no REST
+
+    def test_message_thread_labels(self):
+        self._fake({"get_message": self._MSG, "get_thread": {"id": "t1", "messages": [self._MSG]},
+                    "list_labels": {"labels": [{"labelId": "INBOX", "name": "INBOX", "labelType": "SYSTEM"}]}})
+        m = self.gmail.get_message("m1")
+        self.assertTrue(m["body_excerpt"].endswith("…") and len(m["body_excerpt"]) == 501)
+        self.assertEqual(self.gmail.get_thread("t1")["messages"][0]["id"], "m1")
+        self.assertEqual(self.gmail.list_labels(), [{"id": "INBOX", "name": "INBOX", "type": "SYSTEM"}])
+
+    def test_label_ids_become_quoted_names_and_thread_id_falls_back(self):
+        msg = {k: v for k, v in self._MSG.items() if k != "threadId"}
+        self._fake({"list_labels": {"labels": [{"labelId": "Label_7", "name": "Klanten VIP", "labelType": "USER"}]},
+                    "search_threads": {"threads": [{"id": "t9", "messages": [msg]}]}})
+        msgs = self.gmail.list_messages(q="", limit=3, label_ids=["Label_7"])
+        self.assertEqual(self.calls[-1][2]["query"], 'label:"Klanten VIP"')
+        self.assertEqual(msgs[0]["threadId"], "t9")
+
+    def test_json_mode_reports_withheld_on_stderr(self):
+        self._fake({"search_threads": {"omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 4}]}}})
+        out, err = io.StringIO(), io.StringIO()
+        with patch("sys.stdout", out), patch("sys.stderr", err):
+            self.gmail.main(["messages", "--query", "x", "--json"])
+        self.assertEqual(json.loads(out.getvalue()), [])
+        self.assertIn("withheld", err.getvalue())
+
+    def test_withheld_message_says_so(self):
+        from lib import mcp
+
+        self._fake({"get_message": mcp.McpError("needs approval", code=-32021)})
+        out = io.StringIO()
+        with patch("sys.stdout", out):
+            rc = self.gmail.main(["message", "m9"])
+        self.assertEqual(rc, 1)
+        self.assertIn("outside the mailbox's organization", out.getvalue())
+
+
 class GmailCassetteHygiene(unittest.TestCase):
     """CI guard: no real OAuth token prefix may land in the connector dir (manifest or script).
 

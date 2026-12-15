@@ -62,5 +62,10 @@ help_md: |
         --query q=is:unread --query maxResults=20 --paginate \
         --pick id,threadId
 
+  On some projects these commands read through Google's Gmail MCP server instead (same commands, same
+  output). There Google hides mail from outside the mailbox's organization unless its admin allows agent
+  access; the output then says how many threads were withheld. Raw `lib.api get gmail` calls are not
+  available there.
+
   The `userId` path segment is always `me` (the authenticated inbox) unless you have domain-wide
   delegation and explicitly set a different address.
