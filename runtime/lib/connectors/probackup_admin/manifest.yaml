@@ -64,6 +64,7 @@ read_endpoints:
     - /data/v1/data_types/*/parents/*/nested_blacklisted
     - /data/v1/data_types/*/blacklisted/nested_counts
     - /data/v1/recent_collections
+    - /podio/v1/backups/*/apps/*/columns_check
     - /data/v1/user_active_records
     - /data/v1/platforms/*/dashboard_types
     - /data/v1/clickup/docs/lookup
