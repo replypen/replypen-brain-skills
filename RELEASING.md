@@ -28,15 +28,14 @@
 > `promote.py` tell a byte-identical pin from a real drift. `./refresh-brains.sh --classify` prints the
 > newest release's `runtime_changed=0|1` without side effects.
 >
-> **Prod is consumed automatically.** Step 3 bumps the pin in a throwaway worktree at a freshly
-> fetched replypen `origin/main` (`/tmp/rc-pin-*`; the shared checkout is never touched, it is often
-> stale or carries parallel agents' work), runs that tree's `scripts/bump-workspace-pin.py <tag>`,
-> commits only `runtime/Dockerfile`, `runtime/requirements.lock`, `dashboard-overlay` and pushes that one
-> commit to `main`. It bumps on *every* release, not only runtime-changing ones —
-> pin == newest tag unconditionally is what kills the stranded-release class. **Any failure exits the
-> release non-zero** with a banner saying prod is still on the old
-> pin. `--no-prod-bump` opts out; `--no-push` skips it (the tag isn't resolvable yet). Actually
-> *promoting* ReplyPen stays the operator's call.
+> **Prod is consumed automatically.** Right after the tag push (before image and brain fan-out, so their
+> failures can't strand it) the release runs ReplyPen's own one command, origin/main's copy of
+> `scripts/bump-workspace-pin.py --ship vX.Y.Z`: throwaway worktree of a fresh replypen `origin/main`, signed-tag,
+> lock and Go checks, one commit of pin + lock + frontmatter corpus + regenerated dashboard overlay, push to
+> `main`. Every release, not only runtime-changing ones: pin == newest tag unconditionally. **A failure exits the
+> release non-zero** with a banner naming that command; anyone with push to replypen may run it from their own
+> checkout. `--no-prod-bump` opts out; `--no-push` skips it (the tag isn't resolvable yet). *Promoting*
+> ReplyPen stays the operator's call.
 >
 > **Test gate.** The publish sync runs `scripts/test-skills.sh`, plus the `runtime/` suite when the
 > runtime digest moved, on the merged tree before pushing (~1.5–2.5 min). A red test blocks the
@@ -56,7 +55,7 @@ commit, then push/verify main before publishing the tag:
 | Claude Code plugin | `plugin.json` + `.claude-plugin/marketplace.json` | `version` |
 | Codex plugin | `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` | `version` / `ref` |
 | Docs install snippets | `README.md`, `docs/onboarding.md`, `docs/migration-host.md`, `skills/brain-dev-upgrade/SKILL.md`, `install.sh` | the `v0.1.0` literals, incl. the curl URL `…/replypen-brain-skills/v0.1.0/install.sh` (never `main`; coherence-checked) |
-| **Prod (separate repo)** | `replypen/runtime/Dockerfile` | the `replypen-runtime @ git+…@vX.Y.Z` pin + workspace image tag — automated by step 3, manual fallback `replypen/scripts/bump-workspace-pin.py vX.Y.Z` |
+| **Prod (separate repo)** | `replypen/runtime/Dockerfile` | the `replypen-runtime @ git+…@vX.Y.Z` pin + workspace image tag — automated right after the tag push; manual fallback (anyone) `replypen/scripts/bump-workspace-pin.py --ship vX.Y.Z` |
 | **Prod lock copy (separate repo)** | `replypen/runtime/requirements.lock` | `cp runtime/requirements.lock ../replypen/runtime/requirements.lock` (lockstep copy; the bump script re-fetches it from the tag) |
 
 Then, when performing the steps manually, preserve the same merge/main-first/tag-second invariant.

@@ -32,8 +32,8 @@
 # The release phase runs in a throwaway detached worktree at this checkout's committed main, so a shared
 # checkout holding colleagues' WIP is never touched; it is pulled afterwards only when its tree is clean.
 #
-# Prod (ReplyPen): step 3 bumps + commits the sibling checkout's pin itself. Promoting it stays the
-# operator's call, but a released-yet-unpinned kit now fails this script instead of being a reminder.
+# Prod (ReplyPen): right after the tag push, prod_bump ships ReplyPen's pin move (its own one command). Promoting
+# stays the operator's call, but a released-yet-unpinned kit fails this script instead of being a reminder.
 set -euo pipefail
 
 # ── repo + tooling ──────────────────────────────────────────────────────────
@@ -62,6 +62,49 @@ done
 
 run() { echo "  + $*"; [ "$DRY" = 1 ] || "$@"; }   # echo every mutating step; skip it on --dry-run
 say() { echo; echo "▸ $*"; }
+
+# prod_bump: a release only reaches prod once ReplyPen's pin (Dockerfile + lock + frontmatter corpus + regenerated
+# dashboard overlay) moves to the tag. ReplyPen owns that move as ONE command, `scripts/bump-workspace-pin.py --ship`:
+# a throwaway worktree of a fresh origin/main, sanity checks (signed tag, lock, Go tests), one commit, push. We run
+# origin/main's copy of it (a stale sibling checkout never ships an outdated bump) right after the tag is pushed,
+# before the image and brain fan-out, whose failures would otherwise strand the pin. Every release, not only
+# runtime-changing ones: pin == newest tag unconditionally. A failure is loud, and anyone can re-run the command.
+PROD_BUMP_FAILED=0
+prod_bump() {
+  local target="$1"
+  # Host checkout: new name first, the pre-rebrand `rootcause` folder until a laptop is migrated.
+  local prod="${RC_REPLYPEN_DIR:-${RC_ROOTCAUSE_DIR:-}}"
+  if [ -z "$prod" ]; then
+    prod="$BRAINS_ROOT/replypen"
+    [ -f "$prod/scripts/bump-workspace-pin.py" ] || prod="$BRAINS_ROOT/rootcause"
+  fi
+  local fix="scripts/bump-workspace-pin.py --ship $target  (in any replypen checkout)"
+  if ! git -C "$prod" rev-parse --git-dir >/dev/null 2>&1; then
+    echo "  ⚠ no replypen checkout at $prod; run: $fix" >&2
+    return 1
+  fi
+  if [ "$DRY" = 1 ]; then
+    echo "  + $prod (origin/main copy): $fix"
+    return 0
+  fi
+  local script attempt=1
+  script="$(mktemp "${TMPDIR:-/tmp}/bump-workspace-pin.XXXXXX")"
+  if ! { git -C "$prod" fetch -q origin main && git -C "$prod" show origin/main:scripts/bump-workspace-pin.py > "$script"; }; then
+    rm -f "$script"
+    echo "  ⚠ cannot read replypen origin/main; run: $fix" >&2
+    return 1
+  fi
+  until python3 "$script" --ship "$target" --repo "$prod"; do
+    if [ "$attempt" -ge 2 ]; then
+      rm -f "$script"
+      echo "  ⚠ pin bump to $target failed; run: $fix" >&2
+      return 1
+    fi
+    echo "  … retrying once in 15s (network or a racing push)"
+    attempt=$((attempt + 1)); sleep 15
+  done
+  rm -f "$script"
+}
 
 # installed_kit_tag: the release tag this machine's installed kit ($KIT) sits on, when it is a clean detached
 # release checkout (the one its own fail-closed updates verified); else nothing. Its kit_update.py pin is the trust
@@ -282,6 +325,10 @@ if [ -n "$RELEASE" ]; then
     # Include main in the atomic request so a normal concurrent advance rejects tag publication.
     run git -C "$ROOT" -c push.followTags=false push --atomic origin \
       HEAD:refs/heads/main "refs/tags/v$NEW"
+    if [ "$NO_PROD_BUMP" != 1 ]; then
+      say "Bump the prod (replypen) workspace pin to v$NEW"
+      prod_bump "v$NEW" || PROD_BUMP_FAILED=1
+    fi
   fi
 
   # 1e. workspace image for the tag. Rebuild only when runtime/ changed; else re-tag the prior image
@@ -455,87 +502,12 @@ if [ "${#FAILED[@]}" -gt 0 ]; then
   exit 1
 fi
 
-# ── 3. prod (replypen) — consume the new pin in the sibling checkout ─────────
-# A release only reaches prod once ReplyPen's Dockerfile pin + its lockstep requirements.lock move to
-# this tag. That used to be a printed reminder, and reminders get missed — so we run replypen's own
-# bump-workspace-pin.py there and commit it. We bump on EVERY release, not only runtime-changing ones:
-# keeping pin == newest tag unconditionally is what removes the whole "stranded release" class.
-#
-# Blast radius is deliberately tiny: a throwaway worktree at origin/main, only the pin files committed,
-# and only that one commit pushed (the shared checkout and its parallel agents' work are never touched). Any failure is a loud non-zero exit, never a
-# silent skip — a stranded pin must cost you the release's exit code.
-prod_bump() {
-  local target="$1"
-  # Host checkout: new name first, the pre-rebrand `rootcause` folder until a laptop is migrated.
-  local prod="${RC_REPLYPEN_DIR:-${RC_ROOTCAUSE_DIR:-}}"
-  if [ -z "$prod" ]; then
-    prod="$BRAINS_ROOT/replypen"
-    [ -f "$prod/scripts/bump-workspace-pin.py" ] || prod="$BRAINS_ROOT/rootcause"
-  fi
-  local bump="$prod/scripts/bump-workspace-pin.py"
-  local paths=(runtime/Dockerfile runtime/requirements.lock dashboard-overlay)
-
-  if [ ! -f "$bump" ]; then
-    echo "  ⚠ no sibling replypen checkout at $prod" >&2
-    echo "    bump it manually there: scripts/bump-workspace-pin.py $target" >&2
-    return 1
-  fi
-  if [ "$DRY" = 1 ]; then
-    echo "  + worktree $prod@origin/main: scripts/bump-workspace-pin.py $target && commit + push the pin files"
-    return 0
-  fi
-
-  # Never the shared checkout: it can be stale (an old bump script) or carry parallel agents' unpushed
-  # commits, which strands the pin. Bump in a throwaway worktree at a fresh origin/main instead.
-  git -C "$prod" fetch -q origin main || { echo "  ⚠ cannot fetch replypen origin/main" >&2; return 1; }
-  local wt="/tmp/rc-pin-$$"
-  git -C "$prod" worktree add -q --detach "$wt" origin/main || return 1
-  # raw.githubusercontent can lag a freshly pushed tag by seconds; the bump fetches the lock from there.
-  local attempt=1 rc=0
-  until (cd "$wt" && MISE_TRUSTED_CONFIG_PATHS="$wt" scripts/bump-workspace-pin.py "$target"); do
-    if [ "$attempt" -ge 5 ]; then
-      echo "  ⚠ bump-workspace-pin.py $target failed after $attempt attempts" >&2
-      rc=1; break
-    fi
-    echo "  … retry $attempt: tag may not be visible on raw.githubusercontent yet; waiting 10s"
-    attempt=$((attempt + 1)); sleep 10
-  done
-  if [ "$rc" = 0 ] && [ -z "$(git -C "$wt" status --porcelain -- "${paths[@]}")" ]; then
-    echo "  replypen pin already at $target — nothing to commit"
-  elif [ "$rc" = 0 ] && ! { git -C "$wt" add -- "${paths[@]}" &&
-      git -C "$wt" commit -q -m "chore(runtime): bump workspace pin to $target" \
-        -m "Automated by replypen-brain-skills refresh-brains.sh at release $target."; }; then
-    # errexit is off in here (called under `||`): an unchecked failed commit would push the old HEAD.
-    echo "  ⚠ could not commit the pin bump in $wt" >&2
-    rc=1
-  elif [ "$rc" = 0 ]; then
-    # origin/main may move meanwhile: replay only our own unpushed pin commit, bounded.
-    local push=1
-    until git -C "$wt" push -q origin HEAD:main; do
-      [ "$push" -ge 3 ] && { echo "  ⚠ pin commit push rejected $push times" >&2; rc=1; break; }
-      git -C "$wt" pull -q --rebase origin main || { rc=1; break; }
-      push=$((push + 1))
-    done
-    [ "$rc" = 0 ] && echo "  pushed to replypen main: $(git -C "$wt" log -1 --oneline) → ship it: scripts/promote.py --from main --to stable"
-  fi
-  git -C "$prod" worktree remove --force "$wt"
-  return "$rc"
-}
-
-PROD_BUMP_FAILED=0
-if [ -n "$RELEASE" ] && [ "$NO_PROD_BUMP" != 1 ]; then
-  if [ "$NO_PUSH" = 1 ]; then
-    say "Skip prod pin bump (--no-push: $TARGET is not published, so the pin could not resolve)"
-  else
-    say "Bump the prod (replypen) workspace pin to $TARGET"
-    prod_bump "$TARGET" || PROD_BUMP_FAILED=1
-  fi
-fi
 if [ "$PROD_BUMP_FAILED" = 1 ]; then
   echo >&2
   echo "❌ $TARGET is published, but PROD IS STILL ON THE OLD PIN — see the warning above." >&2
-  echo "   Until replypen/runtime/{Dockerfile,requirements.lock} move to $TARGET and get promoted," >&2
-  echo "   every run in prod keeps executing the previous lib bytes." >&2
+  echo "   Until replypen's pin moves to $TARGET and gets promoted, every run in prod keeps the previous lib" >&2
+  echo "   bytes and promote refuses to ship. Fix from any replypen checkout (anyone may run it):" >&2
+  echo "     scripts/bump-workspace-pin.py --ship $TARGET" >&2
   exit 1
 fi
 echo; echo "✅ done — brains now run $TARGET"
