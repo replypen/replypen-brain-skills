@@ -10,8 +10,8 @@ All reads use ``lib.api`` for auth/retry/rate-limit. The connector never writes 
 
 Gmail MCP (host experiment ``labs.gmail_agent_mcp``): when the run carries the ``gmail_mcp`` broker route
 (``RC_MCP_BROKERED_KEYS``), the same functions read through Google's Gmail MCP server instead of REST.
-Google withholds mail from outside the mailbox's organization unless its admin allows agent access; the
-CLI says so instead of returning a silent empty.
+Google withholds mail from outside the mailbox's organization until the owner always-allows the read tools
+(or the admin allows agent access); the CLI says so instead of returning a silent empty.
 
 Importable functions: ``list_messages``, ``get_message``, ``get_thread``, ``list_labels``.
 CLI (``python -m lib.connectors.gmail``): prints concise markdown, see ``--help``.
@@ -20,6 +20,7 @@ CLI (``python -m lib.connectors.gmail``): prints concise markdown, see ``--help`
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from lib import api as _api
@@ -141,12 +142,15 @@ def _mcp_tool(tool: str, arguments: dict) -> dict:
     except _mcp.McpError as e:
         if e.code == _APPROVAL_NEEDED:
             raise WithheldError("Google withholds this message from the assistant: it comes from outside the "
-                                "mailbox's organization and its admin has not allowed agent access.") from e
+                                "mailbox's organization and its owner or admin has not allowed agent access.") from e
         raise
     if not isinstance(result, dict):
         return {}
     if result.get("isError"):
         text = " ".join(b.get("text", "") for b in result.get("content") or [] if isinstance(b, dict))
+        if "requires user confirmation" in text:  # the same wall as -32021 (gmailagent.NeedsApproval)
+            raise WithheldError("Google withholds this message from the assistant: it comes from outside the "
+                                "mailbox's organization and its owner or admin has not allowed agent access.")
         raise _mcp.McpError(f"Gmail MCP {tool} failed: {text[:300]}")
     return result.get("structuredContent") or {}
 
@@ -173,14 +177,6 @@ def _shape_mcp_message(m: dict) -> dict:
 last_withheld: dict[str, int] = {}
 
 
-def _withheld(sc: dict) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for r in (sc.get("omittedContent") or {}).get("omittedReasonCounts") or []:
-        reason, count = r.get("reason", "OTHER"), int(r.get("omittedCount") or 0)
-        out[reason] = out.get(reason, 0) + count
-    return out
-
-
 def _label_terms(label_ids: list[str] | None) -> list[str]:
     """Gmail search matches labels by display name, not id (``Label_123`` matches nothing)."""
     if not label_ids:
@@ -189,30 +185,62 @@ def _label_terms(label_ids: list[str] | None) -> list[str]:
     return ['label:"%s"' % names.get(lab, lab).replace('"', "") for lab in label_ids]
 
 
+_WITHHELD = object()
+
+
+def _mcp_thread_hit(thread_id: str) -> Any:
+    """The newest message of one search hit; _WITHHELD when Google gates it; None when it is gone."""
+    try:
+        sc = _mcp_tool("get_thread", {"threadId": thread_id, "messageFormat": "MINIMAL"})
+    except WithheldError:
+        return _WITHHELD
+    except _mcp.McpError as e:
+        if e.status is not None or e.broker_code or e.unavailable:
+            raise  # transport, broker or quota trouble is the whole search's, not this hit's
+        return None  # this one thread (deleted since the search, …)
+    msgs = sc.get("messages") or []
+    if not msgs:
+        return None
+    shaped = _shape_mcp_message(msgs[-1])
+    shaped["threadId"] = shaped["threadId"] or thread_id
+    return shaped
+
+
 def _mcp_list_messages(q: str, limit: int, label_ids: list[str] | None) -> list[dict]:
+    # Ids-only search, then get_thread per hit: an owner's "Always allow" reaches get_thread for an unattended
+    # run, but a search's own view keeps withholding outside threads unless the client declares elicitation.
     query = " ".join([q] + _label_terms(label_ids)).strip()
-    out: list[dict] = []
     last_withheld.clear()
+    out: list[dict] = []
+    seen: set[str] = set()
+    withheld = 0
     token = ""
-    # A page can be empty while nextPageToken is set (Google withheld its threads): keep paging, bounded.
-    for _ in range(5):
-        args: dict[str, Any] = {"pageSize": min(max(limit, 1), 50)}
-        if query:
-            args["query"] = query
-        if token:
-            args["pageToken"] = token
-        sc = _mcp_tool("search_threads", args)
-        for reason, count in _withheld(sc).items():
-            last_withheld[reason] = last_withheld.get(reason, 0) + count
-        for t in sc.get("threads") or []:
-            msgs = t.get("messages") or []
-            if msgs:
-                shaped = _shape_mcp_message(msgs[-1])  # newest message of each matching thread
-                shaped["threadId"] = shaped["threadId"] or t.get("id", "")
-                out.append(shaped)
-        token = sc.get("nextPageToken") or ""
-        if len(out) >= limit or not token:
-            break
+    pending: list[str] = []
+    pages = 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while len(out) < limit:
+            if not pending:  # page on while withheld or gone hits leave the result short
+                if pages == 5 or (pages and not token):
+                    break
+                args: dict[str, Any] = {"pageSize": min(max(limit, 1), 50), "view": "THREAD_VIEW_IDS_ONLY"}
+                if query:
+                    args["query"] = query
+                if token:
+                    args["pageToken"] = token
+                sc = _mcp_tool("search_threads", args)
+                pages += 1
+                token = sc.get("nextPageToken") or ""
+                pending = [t["id"] for t in sc.get("threads") or [] if t.get("id") and t["id"] not in seen]
+                seen.update(pending)
+                continue
+            batch, pending = pending[: limit - len(out)], pending[limit - len(out):]
+            for hit in pool.map(_mcp_thread_hit, batch):
+                if hit is _WITHHELD:
+                    withheld += 1
+                elif hit:
+                    out.append(hit)
+    if withheld:
+        last_withheld["DATA_PROTECTION_POLICY"] = withheld
     return out[:limit]
 
 
@@ -348,7 +376,8 @@ def _withheld_note() -> str:
         return ""
     parts = ", ".join(f"{n} {reason.lower().replace('_', ' ')}" for reason, n in sorted(last_withheld.items()))
     return (f"> Google withheld matching threads from the assistant ({parts}). Mail from outside the mailbox's "
-            "organization stays hidden unless its admin allows agent access.")
+            "organization stays hidden until the mailbox owner allows outside mail in ReplyPen or the admin allows "
+            "agent access.")
 
 
 def _run_cli(args) -> int:

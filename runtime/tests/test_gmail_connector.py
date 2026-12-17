@@ -500,19 +500,65 @@ class GmailMcpPath(unittest.TestCase):
             "plaintextBody": "Hello " * 200}
 
     @responses_lib.activate
-    def test_search_pages_past_withheld_page_and_reports_withheld(self):
-        self._fake({"list_labels": {"labels": [{"labelId": "INBOX", "name": "INBOX", "labelType": "SYSTEM"}]}, "search_threads": [
-            {"nextPageToken": "p2", "omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 3}]}},
-            {"threads": [{"id": "t1", "messages": [dict(self._MSG, id="m0"), self._MSG]}],
-             "omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 2}]}},
-        ]})
+    def test_search_lists_ids_then_reads_each_thread_counting_withheld(self):
+        from lib import mcp
+
+        threads = {"t1": {"id": "t1", "messages": [dict(self._MSG, id="m0"), self._MSG]}}
+
+        def get_thread(key, tool, arguments=None, url=None):
+            self.calls.append((key, tool, arguments))
+            if tool == "list_labels":
+                return {"structuredContent": {"labels": [{"labelId": "INBOX", "name": "INBOX", "labelType": "SYSTEM"}]}}
+            if tool == "search_threads":
+                page = {"threads": [{"id": "t1"}, {"id": "t2"}], "nextPageToken": "p2"} if "pageToken" not in arguments \
+                    else {"threads": [{"id": "t2"}, {"id": "t3"}]}
+                return {"structuredContent": page}
+            if arguments["threadId"] in threads:
+                return {"structuredContent": threads[arguments["threadId"]]}
+            raise mcp.McpError("needs approval", code=-32021)
+
+        p = patch.object(self.gmail._mcp, "call_tool", side_effect=get_thread)
+        p.start()
+        self.addCleanup(p.stop)
         msgs = self.gmail.list_messages(q="invoice 42", limit=5, label_ids=["INBOX"])
         self.assertEqual([m["id"] for m in msgs], ["m1"])  # newest message of the thread
         self.assertEqual(msgs[0]["from"], "Ann <ann@example.com>")
-        self.assertEqual(self.calls[1], ("gmail_mcp", "search_threads", {"pageSize": 5, "query": 'invoice 42 label:"INBOX"'}))
-        self.assertEqual(self.calls[2][2]["pageToken"], "p2")
-        self.assertEqual(self.gmail.last_withheld, {"DATA_PROTECTION_POLICY": 5})
+        self.assertEqual(self.calls[1], ("gmail_mcp", "search_threads",
+                                         {"pageSize": 5, "view": "THREAD_VIEW_IDS_ONLY", "query": 'invoice 42 label:"INBOX"'}))
+        self.assertEqual([c[2].get("pageToken") for c in self.calls if c[1] == "search_threads"], [None, "p2"])
+        reads = sorted(c[2]["threadId"] for c in self.calls if c[1] == "get_thread")
+        self.assertEqual(reads, ["t1", "t2", "t3"])  # deduped across pages
+        self.assertTrue(all(c[2]["messageFormat"] == "MINIMAL" for c in self.calls if c[1] == "get_thread"))
+        self.assertEqual(self.gmail.last_withheld, {"DATA_PROTECTION_POLICY": 2})
         self.assertEqual(len(responses_lib.calls), 0)  # no REST
+
+    def test_search_pages_past_withheld_and_gone_hits_and_fails_on_transport(self):
+        from lib import mcp
+
+        gated = {"content": [{"type": "text", "text": "This read requires user confirmation"}], "isError": True}
+        answers = {"t1": gated, "t2": mcp.McpError("thread not found", code=-32602),
+                   "t3": {"structuredContent": {"id": "t3", "messages": [self._MSG]}}}
+
+        def call_tool(key, tool, arguments=None, url=None):
+            self.calls.append((key, tool, arguments))
+            if tool == "search_threads":
+                page = {"threads": [{"id": "t1"}], "nextPageToken": "p2"} if "pageToken" not in arguments else \
+                    {"threads": [{"id": "t2"}], "nextPageToken": "p3"} if arguments["pageToken"] == "p2" else {"threads": [{"id": "t3"}]}
+                return {"structuredContent": page}
+            a = answers[arguments["threadId"]]
+            if isinstance(a, Exception):
+                raise a
+            return a
+
+        p = patch.object(self.gmail._mcp, "call_tool", side_effect=call_tool)
+        p.start()
+        self.addCleanup(p.stop)
+        msgs = self.gmail.list_messages(q="x", limit=1)
+        self.assertEqual([m["id"] for m in msgs], ["m1"])
+        self.assertEqual(self.gmail.last_withheld, {"DATA_PROTECTION_POLICY": 1})
+        answers["t3"] = mcp.McpError("quota", status=429)
+        with self.assertRaises(mcp.McpError):
+            self.gmail.list_messages(q="x", limit=1)
 
     def test_message_thread_labels(self):
         self._fake({"get_message": self._MSG, "get_thread": {"id": "t1", "messages": [self._MSG]},
@@ -525,13 +571,15 @@ class GmailMcpPath(unittest.TestCase):
     def test_label_ids_become_quoted_names_and_thread_id_falls_back(self):
         msg = {k: v for k, v in self._MSG.items() if k != "threadId"}
         self._fake({"list_labels": {"labels": [{"labelId": "Label_7", "name": "Klanten VIP", "labelType": "USER"}]},
-                    "search_threads": {"threads": [{"id": "t9", "messages": [msg]}]}})
+                    "search_threads": {"threads": [{"id": "t9"}]}, "get_thread": {"id": "t9", "messages": [msg]}})
         msgs = self.gmail.list_messages(q="", limit=3, label_ids=["Label_7"])
-        self.assertEqual(self.calls[-1][2]["query"], 'label:"Klanten VIP"')
+        self.assertEqual(self.calls[1][2]["query"], 'label:"Klanten VIP"')
         self.assertEqual(msgs[0]["threadId"], "t9")
 
     def test_json_mode_reports_withheld_on_stderr(self):
-        self._fake({"search_threads": {"omittedContent": {"omittedReasonCounts": [{"reason": "DATA_PROTECTION_POLICY", "omittedCount": 4}]}}})
+        from lib import mcp
+
+        self._fake({"search_threads": {"threads": [{"id": "t1"}]}, "get_thread": mcp.McpError("x", code=-32021)})
         out, err = io.StringIO(), io.StringIO()
         with patch("sys.stdout", out), patch("sys.stderr", err):
             self.gmail.main(["messages", "--query", "x", "--json"])

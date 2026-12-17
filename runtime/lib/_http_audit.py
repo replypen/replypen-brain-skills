@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import uuid
 from collections.abc import Mapping
@@ -425,10 +426,15 @@ def _dynamic_segment(segment: str) -> bool:
     return False
 
 
+_EMIT_LOCK = threading.Lock()
+
+
 def _emit(event: dict[str, Any]) -> None:
     try:
         line = json.dumps(event, separators=(",", ":"), ensure_ascii=False, sort_keys=True, default=str)
-        print(AUDIT_PREFIX + line, file=sys.stderr, flush=True)
+        with _EMIT_LOCK:  # one write per record: parallel callers (gmail search hits) must not interleave
+            sys.stderr.write(AUDIT_PREFIX + line + "\n")
+            sys.stderr.flush()
     except BaseException:
         # Audit is evidence, never request control flow.
         return
