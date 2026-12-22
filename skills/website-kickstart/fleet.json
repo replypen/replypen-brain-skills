@@ -29,8 +29,8 @@
  "credit_lines": {
   "kampadmin": {
    "name": "KampAdmin",
-   "text": "Website gemaakt met KampAdmin via Tippi",
-   "html": "<div class=\"made-by\">Website gemaakt met <a href=\"https://www.kampadmin.be\" rel=\"noopener\" target=\"_blank\">KampAdmin</a> via <a href=\"https://www.kampadmin.be/tippi-ai-assistent/\" rel=\"noopener\" target=\"_blank\">Tippi</a></div>",
+   "text": "Website gemaakt met KampAdmin via Akke",
+   "html": "<div class=\"made-by\">Website gemaakt met <a href=\"https://www.kampadmin.be\" rel=\"noopener\" target=\"_blank\">KampAdmin</a> via <a href=\"https://www.kampadmin.be/akke-ai-assistent/\" rel=\"noopener\" target=\"_blank\">Akke</a></div>",
    "css": [
     "/* KampAdmin-regel onder elke pagina (_includes/made-by.html). Identiek op elke site; build.sh controleert hem. */",
     ".made-by{background:#f3f4f6;color:#6b7280;text-align:center;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;font-size:13px;line-height:1.5;padding:14px 16px;margin:0;letter-spacing:.01em}",
