@@ -196,6 +196,12 @@ identity, target or effect of the action unclear: keep those rows `default`.
 - `string` (default), `integer`, `number`, `boolean`, `string[]`, `object` for JSON values.
 - `attachment` for a user-provided email/dashboard file. The agent proposes an attachment id; hosted
   execution rewrites it to a file descriptor, consumed with `p.file("<name>")`.
+- `string[]` with `attachment: chat` or `attachment: chat_files` for files of the chat session (Embassy actions
+  only, five files, 8 MiB each). `chat` = the user's uploads, by uuid; the preflight sees the uuids.
+  `chat_files` = those plus the files the assistant returned in an EARLIER turn, named by their `/tmp/outbox/…`
+  path; the preflight gets `[{attachment_id, filename, mime_type, size_bytes, path | error}]` and can read the
+  exact file, so check its content there. On a masked project a returned file still holds `⟦pii:…⟧` tokens in
+  the preflight; the customer app receives the real values, or the action is refused.
 - `generated_file` for a host-rendered artifact. The manifest must name a `generator`; currently
   `email_message_pdf` renders an email message to PDF from
   `{"kind":"email_message_pdf","message_id":"<local_message_id>"}`. Before `script.py` starts, the host
