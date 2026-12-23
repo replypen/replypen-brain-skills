@@ -142,7 +142,7 @@ class Auth:
     """How the injected credential is presented. ``strategy`` is the manifest enum; ``name`` is the
     header/param name where it varies (api-key header name, query-param name)."""
 
-    strategy: str = "bearer"  # bearer | basic | api_key_header | query_param | oauth2_client_credentials | none
+    strategy: str = "bearer"  # bearer | basic | api_key_header | query_param | oauth2_client_credentials | podio_app | none
     name: str = "Authorization"  # header name (api_key_header) or query key (query_param)
     # basic: the credential value is "user:pass"; if it has no ":", it's the username with empty pass.
 

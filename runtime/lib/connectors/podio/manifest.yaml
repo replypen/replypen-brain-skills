@@ -1,73 +1,64 @@
 key: podio
 name: Podio
-kinds: [token, oauth]
-credential_exposure: env
-credential_exposure_reason: provider-enforced read-only credential
-# Script connector: force-code trigger (c) fires — Podio's auth header is
-# `Authorization: OAuth2 <token>`, not the standard `Bearer` prefix that lib.api's
-# bearer strategy emits. The thin connector wraps the custom header so the agent
-# never has to hand-roll it.
+# One Podio app per connection, opened with that app's own token. Broker-held: an app token also carries
+# add_item rights, so it must never reach a workspace. The host exchanges the four fields for a
+# short-lived access token and forwards only the three reads below, bound to the connected APP_ID.
+kinds: [token]
+credential_exposure: broker
 connector_module: lib.connectors.podio
 env_var: RC_CONN_PODIO
 egress_hosts:
   - api.podio.com
-  - podio.com   # OAuth authorize endpoint lives here
-# --- Generic lib.api caller fields (the compact declarative row) ---
 base_url: https://api.podio.com
 auth:
-  # The connector injects `Authorization: OAuth2 <token>` manually; lib.api auth is set
-  # to none so _apply_auth is a no-op and the connector owns the credential placement.
-  strategy: none
+  strategy: podio_app   # host mints via grant_type=app and sends `Authorization: OAuth2 <token>`
+token_fields:
+  - key: APP_ID
+    label: App ID
+    secret: false
+    placeholder: "12345678"
+    hint: In Podio, open the app, click the wrench, then Developer. It shows the App ID and the token.
+  - key: APP_TOKEN
+    label: App token
+    secret: true
+    hint: On the same Developer page, next to the App ID.
+  - key: CLIENT_ID
+    label: API client ID
+    secret: true
+    hint: From podio.com/settings/api. Create an API key there if you have none.
+  - key: CLIENT_SECRET
+    label: API client secret
+    secret: true
+    hint: Next to the client ID on podio.com/settings/api.
+read_endpoints:
+  # The host replaces `*` by the connected APP_ID; no other app, item, file or OAuth path is forwarded.
+  get:
+    - /app/*
+    - /search/app/*/v2
+  post:
+    # Item filter: Podio's documented list read. The query lives in the JSON body.
+    - /item/app/*/filter
 pagination:
-  style: offset         # Podio list endpoints take `offset` + `limit`; response carries `total` + `items`
-  offset_param: offset
-  limit_param: limit
-  items_field: items    # list responses: {"total": N, "filtered": N, "items": [...]}
-  page_size: 30         # Podio default; max is typically 100 for items
+  style: none           # offset/limit travel in the POST body; the connector pages
+  items_field: items
+  page_size: 100
 rate_limit:
-  remaining_header: ""  # Podio doesn't expose a remaining-count header; relies on 429 + Retry-After
-oauth:
-  auth_url: https://podio.com/oauth/authorize
-  token_url: https://api.podio.com/oauth/token/v2
-  default_scopes: []    # Podio OAuth 2 uses a single global access scope; no fine-grained read scopes to request
+  remaining_header: X-Rate-Limit-Remaining   # item reads: 250 an hour per API client
 help_md: |
-  Reads Podio organizations, spaces (workspaces), apps, items, tasks, and contacts for support
-  diagnosis. OAuth bearer (access_token) or a long-lived token — both injected as RC_CONN_PODIO.
-  Podio requires `Authorization: OAuth2 <token>` (not Bearer); the connector handles this.
-  Access tokens expire after 8 hours; the host refreshes them automatically at run assembly for
-  oauth connections. Read-only: only ever issues GETs.
+  Reads ONE Podio app (its fields and items) for support diagnosis. The host holds the credential and
+  allows three reads on that app only: its field list, an item filter, and a text search. Everything
+  else is refused, including other apps, linked records, files and every write.
 
-  The connector exposes a CLI with subcommands that render concise markdown. Use the script for
-  common support lookups; fall back to `python -m lib.api get podio …` for one-off GETs (the
-  connector's _client() injects the auth header).
+      python -m lib.connectors.podio --app-id APP_ID fields                     # field ids, types, category options
+      python -m lib.connectors.podio --app-id APP_ID search "Jane Doe"             # items mentioning a name or email
+      python -m lib.connectors.podio --app-id APP_ID items --filter '{"start-date":{"from":"2027-05-01","to":"2027-05-31"}}'
 
-      # List all organizations the token has access to
-      python -m lib.connectors.podio orgs
-
-      # List spaces (workspaces) in an organization
-      python -m lib.connectors.podio spaces --org-id 12345
-
-      # List apps in a space
-      python -m lib.connectors.podio apps --space-id 67890
-
-      # List items in an app (with optional field filter)
-      python -m lib.connectors.podio items --app-id 11111 [--limit 50]
-
-      # Get a single item by id
-      python -m lib.connectors.podio item --item-id 99999
-
-      # List tasks (optionally scoped to a space or app item)
-      python -m lib.connectors.podio tasks [--space-id 67890]
-
-  For raw access (once the connector's client is running):
-      python -m lib.api get podio /org/  [--paginate] [--pick org_id,name,url_label]
-      python -m lib.api get podio /space/{space_id}/  [--pick space_id,name,url,status]
-      python -m lib.api get podio /item/{item_id}/  [--pick item_id,title,fields]
+  In a script: `from lib.connectors import podio` then `podio.fields(app_id)`,
+  `podio.items(app_id, filters)`, `podio.search(app_id, text)`, `podio.value(field)`. The app id comes from the connection (shown above).
+  Item reads are limited to 250 an hour: filter by date or `item_id`, never list a whole app per question.
 onboarding_md: |
-  Ask which Podio workspaces and apps hold the customer records and requests you handle over support
-  email. Explore the live apps and capture stable org/space/app IDs, exact app field labels, the
-  option values of category (status) fields, and how a sender maps to an item (an email field, a
-  linked contact, a title convention). The token only sees organizations the connected user belongs
-  to; missing apps or items usually mean they were not shared. Creating or updating items, completing
-  tasks, commenting, or changing a category field are writes requiring a live action or a manual step;
-  this connector only reads.
+  Ask which Podio app holds the records your support emails are about, and what you look up in it.
+  Explore the live app and capture its field ids, the option values of its status fields, which field
+  holds the date or the customer, and how a sender maps to an item (an email in a text field, a linked
+  contact's name, a title convention). A linked record shows its title only. Creating or updating items
+  and changing a status are writes requiring a live action or a manual step; this connector only reads.
