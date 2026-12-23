@@ -1,6 +1,6 @@
 ---
 name: brain-chat-debug
-description: "Debug one bad in-app chat answer from a share link, run link or session id: gather the case, decide where the fix belongs, replay it on a dev ref. Use for a pasted chat share link (/s/…) or run link (/runs/…?t=…), 'why did the chat say X', 'this is what I expected', a bad chat answer, replaying a chat turn, or rerunning it after a brain or mirror edit."
+description: "Debug one bad in-app chat answer from a share link, run link or session id: gather the case, decide where the fix belongs, replay it on a dev ref. Use for a pasted chat share link (/s/…) or run link (/runs/…?t=…) or a dashboard chat link (…/chat?thread=<id>: pass that id), 'why did the chat say X', 'this is what I expected', a bad chat answer, replaying a chat turn, or rerunning it after a brain or mirror edit."
 ---
 
 # brain-chat-debug — bad chat answer → fix → replay

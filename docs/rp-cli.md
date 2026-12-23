@@ -217,6 +217,10 @@ This writes `.replypen/debug/<run8>-<project>.{md,jsonl}` by default. Read the m
 with `jq`. Use [`rp-debug`](../skills/rp-debug/SKILL.md) for the analysis-first workflow and
 [docs/run-trace-model.md](run-trace-model.md) for the mental model.
 
+**Any pasted link → `rp run inspect '<link>'`** (run, chat share link, or a dashboard chat
+`https://app.replypen.com/projects/<project>/chat?thread=<id>`): an index to read first plus every turn in order,
+cards included. A dashboard chat is no credential: it needs your own `rp auth login` with access to that project.
+
 A pasted run link works with **no login and no profile** — the `?t=` token is the credential:
 `rp run debug 'https://app.replypen.com/runs/<id>?t=<token>'` writes the same two artifacts. A chat
 share link goes through `rp run session 'https://app.replypen.com/s/<token>'`, which writes one
