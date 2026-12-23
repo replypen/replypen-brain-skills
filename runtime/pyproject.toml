@@ -23,10 +23,18 @@ dependencies = [
     "pymysql==1.1.2",
     "stripe==11.4.1",
     "boto3==1.35.92",
-    "requests>=2.32.3,<3",
+    "requests>=2.34.2,<3",
     # Security floor on requests' CA bundle (transitive, so a relock would otherwise keep the old pin):
     # 2026.10.23 drops the emSign roots behind the compromised eMudhra intermediates (GHSA-6q48-6c7w-9gw2).
     "certifi>=2026.10.23",
+    # Security floors on transitives (pulled in by fpdf2/pdfplumber, beautifulsoup4 and
+    # requests/botocore). Named here because a relock would otherwise keep the old pin:
+    # pillow 13.0.0 closes 43 advisories incl. 5 critical heap-corruption bugs in the image
+    # decoders the /skills/pdf lane feeds untrusted uploads to; soupsieve 4.0.0 closes the
+    # descendant-combinator and :has() DoS; urllib3 2.8.0 closes the unbounded chunk-size line.
+    "pillow>=13.0.0",
+    "soupsieve>=4.0.0",
+    "urllib3>=2.8.0",
     "markdownify==1.2.2",
     "posthog==7.19.2",
     "pyyaml==6.0.3",
@@ -34,9 +42,9 @@ dependencies = [
     # python:3.12-slim carries no compiler, so anything needing a source build is out.
     "openpyxl==3.1.5",
     "pandas==3.0.5",
-    "pypdf>=6.14.2,<7",
+    "pypdf>=7.2.0,<8",
     "pdfplumber==0.11.10",
-    "fpdf2==2.8.7",
+    "fpdf2==2.8.9",
     # pandas' optional backend for DataFrame.to_markdown(); without it the call raises ImportError.
     "tabulate==0.10.0",
 ]
