@@ -194,6 +194,8 @@ identity, target or effect of the action unclear: keep those rows `default`.
 `manifest.yaml` params are a small closed vocabulary:
 
 - `string` (default), `integer`, `number`, `boolean`, `string[]`, `object` for JSON values.
+  `object` is hosted-only: an Embassy refuses the whole call (`embassy schema rejected`) after the card was
+  confirmed. There, pass structured input as a `string[]` of JSON objects.
 - `attachment` for a user-provided email/dashboard file. The agent proposes an attachment id; hosted
   execution rewrites it to a file descriptor, consumed with `p.file("<name>")`.
 - `string[]` with `attachment: chat` or `attachment: chat_files` for files of the chat session (Embassy actions
