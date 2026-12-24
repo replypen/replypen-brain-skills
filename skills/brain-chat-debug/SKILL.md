@@ -62,6 +62,8 @@ user sees the delta without opening git.
 
 ## 4. Edit on a dev ref
 
+Word brain text per [brain-writing](../../docs/brain-writing.md).
+
 Brain: `git push origin HEAD:refs/heads/dev/<branch>`. Tenant brain (the fix belongs in `/tenant`):
 `rp dev brain push -m …` from a throwaway checkout ([tenant-brain recipe](../../docs/tenant-brain.md));
 the same `git push` only if its `remote_mode` is still `github`. Mirror: the same in the mirror repo

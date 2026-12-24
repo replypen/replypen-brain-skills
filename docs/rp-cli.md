@@ -19,6 +19,7 @@ rp run show <id>
 rp run events <id>
 rp run brain-diff <id>
 rp run debug <id>
+rp run inspect '<pasted link>'
 rp run trace <id> -o json
 rp dev learning evidence --limit 50 -o json
 rp run list [--limit N] [--kind email|prompt|mcp|analysis] [--category ok|timeout|...]
@@ -59,6 +60,7 @@ rp project env rm FOO_API_TOKEN
 rp project env reveal FOO_API_TOKEN
 rp project database ls
 rp project database get <DSN_ENV>
+rp project database check [<DSN_ENV>] [--drop <table.column>] [--rename <table.old=new>]   # config vs live schema; before a migration
 rp project database set <DSN_ENV> description="..."
 rp project database controls get <DSN_ENV>
 rp project connection ls
@@ -198,7 +200,7 @@ request. Practices that keep proposed rules readable and safe:
   test-run semantics, tenant-scoped runs only (`--tenant`, a tenant checkout, or a replayed tenant chat
   turn). Combinable with `--brain-ref`, `--mirror-ref`, `--replay-run`, `--simulation`. The trace
   header shows `tenant_brain_ref` and `tenant_brain_resolved` (`<ref> @ <sha>`, what `/tenant` mounted).
-- `--effort pro|max` is an explicit stronger-tier retry.
+- `--effort pro` is an explicit stronger-tier retry; `quick` and `light` run cheaper (`rp ask --help`).
 - `--replay-run <run id|link>` reruns a stored inbound email (or chat turn) exactly as it came in, as a
   simulation: same tenant, mailbox contract (notes on/off), thread, triage, principal and PII seed, then
   diffs draft and actions with the original. The proof for a brain fix on a real case:

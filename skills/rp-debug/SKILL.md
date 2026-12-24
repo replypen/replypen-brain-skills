@@ -17,6 +17,9 @@ Public `rp` only; scope comes from `.replypen.toml` + the OAuth login
 
 ## Resolve the input first
 
+- **Any pasted ReplyPen link** (run, chat share, or a dashboard chat `…/chat?thread=<id>`) → `rp run inspect
+  '<link>'`: an index to read first plus a full file (a chat: every turn). Run and share links need no login; a
+  dashboard chat needs yours. Then continue below.
 - **Run UUID** → `rp run thread <uuid>` for thread/session lineage, then `rp run debug <uuid>`.
 - **`rp fleet actions` row** → use its `run_id` (not the action-run `id`); `run_url` opens the same
   originating run. A null `run_id` = a direct operator action with no run trace. Read `error_class`
@@ -101,8 +104,9 @@ jq -r 'select(.seq>=4000000).args | .before, .after, .rejected_diff' "$F"  # dra
 
 ## Stop with
 
-Root cause or best hypothesis · trace/file evidence · the smallest proposed brain change, naming each
-file it creates or edits as a clickable absolute-path link (new file: its absolute target directory) ·
+Root cause or best hypothesis · trace/file evidence · the smallest proposed brain change
+([worded for a literal reader](../../docs/brain-writing.md)), naming each file it
+creates or edits as a clickable absolute-path link (new file: its absolute target directory) ·
 a verification plan: prove the fix on the failing run itself with `rp ask --replay-run <run id>
 --brain-ref dev/<branch>` (email run or chat turn; a side-effect-free simulation diffed against the
 original, on live data, so state changed since shows as changed; details: `rp ask --help`) · the

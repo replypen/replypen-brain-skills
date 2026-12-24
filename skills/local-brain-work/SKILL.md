@@ -1,6 +1,6 @@
 ---
 name: local-brain-work
-description: "Run and check a ReplyPen BRAIN locally from its checkout: grounding scripts, offline/live/docker test tiers, tenant projection preview, hosted-Python action dry-runs, registering a new grounding database. Use inside a rootcause-brain checkout before production validation, or to route a broad did-it-work prompt to the right rp skill."
+description: "Run and check a ReplyPen BRAIN locally from its checkout: grounding scripts, offline/live/docker test tiers, tenant projection preview, hosted-Python action dry-runs, registering a new grounding database. Use inside a brain checkout before production validation, or to route a broad did-it-work prompt to the right rp skill."
 ---
 
 # Local Brain Work (`local-brain-work`)
@@ -29,6 +29,7 @@ will hallucinate around the gap. (`exclude_in` frontmatter has no run-visibility
 | Run a grounding script, local/live/docker tests, projection preview, mirror-dependent check, or hosted-Python action dry-run | this skill |
 | Try a mirror change on prod data | [`mirror-try`](../mirror-try/SKILL.md) |
 | "The tables are missing", register a database, add a new DSN | [Register a grounding database](#register-a-grounding-database) |
+| A migration drops or renames a table/column, or grounding broke after one | `rp project database check` (`--help`): what in ReplyPen names it, and config vs the live schema |
 | "Does this change work on prod infra?" or "simulate this customer email" | `brain-ask` |
 | Debug one run/thread/session or pasted run URL, explain why a draft/action happened | `rp-debug` |
 | Bad chat answer, a share/run link, replay a chat turn after an edit | [`brain-chat-debug`](../brain-chat-debug/SKILL.md) |

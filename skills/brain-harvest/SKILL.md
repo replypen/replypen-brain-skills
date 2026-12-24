@@ -143,7 +143,7 @@ hides the cross-cluster picture). It flags only, into `$SCRATCH/critic/critic.md
 
 Start from the matching [archetype skeleton](templates/README.md#archetype-skeletons) and **edit** it
 rather than inventing top-level structure. Search before adding (`rg` the brain for the customer
-phrase, internal term, policy name).
+phrase, internal term, policy name), and word it per [brain-writing](../../docs/brain-writing.md).
 
 **Durable home** per reduced signal (case detail goes to the case file; `AGENTS.md` and `agent` docs
 only for rules most runs need: [startup budget](../../docs/brain-model.md#startup-context-budget)):

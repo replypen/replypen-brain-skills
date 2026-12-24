@@ -149,10 +149,10 @@ triage rules. Public `rp` only; a read/write `rp` does not expose ends as a supp
    runbook it belongs in the brain. Delete any temporary verification rule (`rp project triage rules rm
    <id>`) before finishing.
 
-8. **Apply brain changes narrowly.** Search first, edit the smallest existing home — prefer the case
-   file the rule applies to (`skills/*/SKILL.md`, a runbook, `terminology.md`, `notes/`, scripts or bounded
-   `actions/<id>/`) over new top-level structure. `AGENTS.md` and `include_in: [agent]` docs are pasted into
-   every run: add there only a rule most runs need, within the
+8. **Apply brain changes narrowly**, worded per [brain-writing](../../docs/brain-writing.md).
+   Search first, edit the smallest existing home — prefer the case file the rule applies to
+   (`skills/*/SKILL.md`, a runbook, `terminology.md`, `notes/`, scripts or bounded `actions/<id>/`)
+   over new top-level structure. `AGENTS.md` and `include_in: [agent]` docs are pasted into every run: add there only a rule most runs need, within the
    [startup budget](../../docs/brain-model.md#startup-context-budget).
 
    ```bash

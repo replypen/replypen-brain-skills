@@ -184,6 +184,8 @@ Only these are first-class:
   every article body, the model classifies in two passes and writes one small markdown file per
   suggestion, Python validates every quote and anchor and renders one `report.html` of ranked,
   anchored KB edits for the help-centre owner, with a bot-readable block per card.
+- `brain-helpcenter-publish` — apply one approved suggestion to the live help-centre provider: dry-run, then
+  `rp project knowledge article apply` (a live article changes only with `--publish`).
 - `brain-grounding-intake` — a customer's code (source mirror or local clone) and grounding
   database, taken in together from the production run's chair: `context.py` writes what a run
   receives (database descriptions, mirrors, brain files), a bounded repo scan and a bounded schema

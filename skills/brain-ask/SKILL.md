@@ -34,7 +34,7 @@ and `rp ask --help`.
      server-side; text, images, pdf, csv, json and xlsx pass, other binaries/archives are rejected.
      Files the run generates (written to `/tmp/outbox`) come back as metadata + a download URL in the
      result's `attachments` (never inline content); `--file` inputs are not echoed there.
-   - `--effort pro|max` only when deliberately escalating.
+   - `--effort pro` only when deliberately escalating.
 
 3. **Relay the result:** draft/note/actions for the email scenario, or the direct answer for
    `--scenario raw`; plus caveats, run accounting (status, turns, outcome) and the trace URL. Capture the

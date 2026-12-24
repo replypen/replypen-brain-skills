@@ -71,10 +71,10 @@ Script: `scripts/website_scout.py` (`plan | scrape | run`, `--help` for flags). 
    filler, duplication, injection boundary) before polishing. Merge into durable homes linked so triage
    loads only the topic it needs.
 
-6. **Build a brain, not a website archive.** `AGENTS.md` = terse router + invariants; `skills/triage/`
-   = default symptom router; `terminology.md` = confirmed terms only; stable topic facts in small
-   `knowledge/`, `policies/` or `playbooks/` files named for the site's actual domains, each claim
-   cluster carrying source URL + capture date. Keep out: raw pages, navigation catalogs, boilerplate,
+6. **Build a brain, not a website archive**, worded per [brain-writing](../../docs/brain-writing.md).
+   `AGENTS.md` = terse router + invariants; `skills/triage/` = default symptom router;
+   `terminology.md` = confirmed terms only; stable topic facts in small `knowledge/`,
+   `policies/` or `playbooks/` files named for the site's actual domains, each claim cluster carrying source URL + capture date. Keep out: raw pages, navigation catalogs, boilerplate,
    `rp` commands, generic ReplyPen behavior, speculation. Voice goes to persona settings, draft/no-draft
    to triage settings.
 
