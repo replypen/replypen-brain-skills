@@ -7,7 +7,7 @@
     chat_case.py open <share-url|run-url|viewer-url|session-id|run-id> [--expected TEXT | --expected-file F]
                       [--project P] [--tenant T] [--force]
     chat_case.py replay <case-dir|session8> [--turn N] [--brain-ref dev/x] [--tenant-brain-ref dev/x] [--mirror-ref repo=ref]…
-                        [--mode auto|chat|raw|email] [--prompt-override TEXT] [--effort pro|max]
+                        [--mode auto|chat|raw|email] [--prompt-override TEXT] [--effort quick|light|pro]
                         [--principal-kind K --principal-id ID] [--tenant T] [--timeout 10m]
                         [--no-simulation] [--dry-scope] [--note TEXT]
     chat_case.py compare <case-dir|session8> <replayA> <replayB>
@@ -1041,7 +1041,7 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("--mode", choices=("auto", "chat", "raw", "email"), default="auto",
                     help="auto: chat (rp ask --replay-chat-run) when available, else raw")
     rp.add_argument("--prompt-override", help="replacement question text for the replayed turn")
-    rp.add_argument("--effort", choices=("default", "pro", "max"))
+    rp.add_argument("--effort", choices=("default", "quick", "light", "pro"))
     rp.add_argument("--principal-kind", help="raw/email mode: override the case principal kind")
     rp.add_argument("--principal-id", help="raw/email mode: override the case principal id")
     rp.add_argument("--tenant", help="raw/email: override the case tenant; chat: must match it (default: case tenant)")
