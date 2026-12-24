@@ -18,6 +18,12 @@ token_fields:
     secret: false
     placeholder: "12345678"
     hint: In Podio, open the app, click the wrench, then Developer. It shows the App ID and the token.
+  - key: LINKED_APP_ID
+    label: Linked app ID
+    secret: false
+    optional: true
+    placeholder: "12345679"
+    hint: Optional. The app your items link to, such as Customers. ReplyPen may then search it, not open it.
   - key: APP_TOKEN
     label: App token
     secret: true
@@ -32,6 +38,7 @@ token_fields:
     hint: Next to the client ID on podio.com/settings/api.
 read_endpoints:
   # The host replaces `*` by the connected APP_ID; no other app, item, file or OAuth path is forwarded.
+  # LINKED_APP_ID adds that app's search path only.
   get:
     - /app/*
     - /search/app/*/v2
@@ -46,8 +53,9 @@ rate_limit:
   remaining_header: X-Rate-Limit-Remaining   # item reads: 250 an hour per API client
 help_md: |
   Reads ONE Podio app (its fields and items) for support diagnosis. The host holds the credential and
-  allows three reads on that app only: its field list, an item filter, and a text search. Everything
-  else is refused, including other apps, linked records, files and every write.
+  allows three reads on that app only: its field list, an item filter, and a text search. When a linked
+  app id is shown above, that app can be searched too (ids, titles and the matching snippet; its items cannot be opened). Everything else is refused,
+  including other apps, files and every write. Search matches the START of words, without typos.
 
       python -m lib.connectors.podio --app-id APP_ID fields                     # field ids, types, category options
       python -m lib.connectors.podio --app-id APP_ID search "Jane Doe"             # items mentioning a name or email

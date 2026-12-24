@@ -44,15 +44,16 @@ def fields(app_id: int | str, *, client: api.Client | None = None) -> list[dict]
     return out
 
 
-def items(app_id: int | str, filters: dict | None = None, *, limit: int = 500,
+def items(app_id: int | str, filters: dict | None = None, *, limit: int = 500, page_size: int = PAGE,
           client: api.Client | None = None) -> dict[str, Any]:
     """Matching items, oldest first: ``{"items", "total", "incomplete"}``. ``incomplete`` is True when
-    Podio counted more matches than were returned; a caller must not read that as "nothing else"."""
+    Podio counted more matches than were returned; a caller must not read that as "nothing else".
+    ``page_size`` up to 500 spends fewer of the 250 item calls an hour; keep a page under the broker's 20 MB."""
     client = client or _client()
     seen: dict[int, dict] = {}
     total, offset = 0, 0
     while True:
-        size = min(PAGE, limit - offset)
+        size = min(page_size, limit - offset)
         page = client.post(f"/item/app/{int(app_id)}/filter/", json={
             "filters": filters or {}, "sort_by": "created_on", "sort_desc": False,
             "limit": size, "offset": offset, "remember": False,
@@ -117,7 +118,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "search":
         ids = search(args.app_id, args.text, client=client)
-        found = items(args.app_id, {"item_id": ids}, client=client) if ids else {"items": [], "incomplete": False, "total": 0}
+        try:
+            found = items(args.app_id, {"item_id": ids}, client=client) if ids else {"items": [], "incomplete": False, "total": 0}
+        except api.ApiError as e:
+            if e.status != 403:
+                raise
+            print("Matching items (a linked app: search only, items cannot be opened): " + ", ".join(map(str, ids)))
+            return 0
     else:
         found = items(args.app_id, json.loads(args.filter), limit=args.limit, client=client)
     for item in found["items"]:

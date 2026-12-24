@@ -87,6 +87,15 @@ class Podio(unittest.TestCase):
             self.assertEqual(podio.value(field), want)
 
     @responses.activate
+    def test_cli_search_in_a_linked_app_prints_ids(self):
+        self.add("GET", "search", {"results": [{"type": "item", "id": 5}]})
+        self.add("POST", "filter", {"error": "outside the allowlist"}, status=403)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(podio.main(["--app-id", "77", "search", "jane"]), 0)
+        self.assertIn("5", out.getvalue())
+
+    @responses.activate
     def test_cli_items(self):
         self.add("POST", "filter", {"filtered": 1, "items": [item(7, state=("category", [{"value": {"text": "Open"}}]))]})
         out = io.StringIO()
