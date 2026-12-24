@@ -54,3 +54,9 @@ onboarding_md: |
   product/variant names when reusable. Reissuing or revoking a license, refunding an order, or
   cancelling a subscription is a write and must reference a live action or remain an explicit
   manual step.
+key_card:
+  name: API key
+  where: In Lemon Squeezy, open Settings, then API, and create a key.
+  url: https://app.lemonsqueezy.com/settings/api
+  check:
+    path: /users/me

@@ -61,3 +61,14 @@ onboarding_md: |
   attaches it, so confirm which identity fields your instrumentation actually sets. Marking errors
   fixed, ignoring or snoozing, assigning, or commenting are writes requiring a live action or an
   explicit manual step; this connector only reads.
+key_card:
+  name: personal auth token
+  where: In BugSnag, open your account settings, then Personal auth tokens, and generate one.
+  url: https://app.bugsnag.com/settings/my-account
+  fields:
+  - key: KEY
+    label: Personal auth token
+    secret: true
+  format: token {KEY}
+  check:
+    path: /user/organizations

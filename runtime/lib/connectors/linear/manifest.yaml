@@ -69,3 +69,13 @@ onboarding_md: |
   (identifier like ENG-123 in the subject, reporter email, text search); missing results usually
   mean the item is in a workspace the token cannot see. Creating, closing, commenting on, or
   changing an issue's state or labels are writes requiring a live action or manual step; reads only.
+key_card:
+  name: personal API key
+  where: In Linear, open Settings, then Security & access, and create a personal API key with read permission.
+  url: https://linear.app/settings/account/security
+  check:
+    path: ''
+    method: POST
+    body: '{"query":"{viewer{id}}"}'
+    headers:
+      Authorization: '{KEY}'

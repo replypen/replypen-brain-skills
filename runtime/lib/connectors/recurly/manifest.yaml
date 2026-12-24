@@ -72,3 +72,16 @@ onboarding_md: |
   (active/canceled/expired/paused, invoice paid/past_due), and whether the site is US or EU. A
   refund, cancellation, pause, or plan change is a write and must reference a live action or remain
   an explicit manual step.
+key_card:
+  name: private API key
+  where: In Recurly, open Integrations, then API Credentials, and add a private API key with read-only access. A
+    public key does not work here.
+  fields:
+  - key: KEY
+    label: Private API key
+    secret: true
+  format: '{KEY}:'
+  check:
+    path: /sites
+    hosts:
+    - v3.eu.recurly.com

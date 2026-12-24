@@ -100,3 +100,7 @@ onboarding_md: |
   (`token@https://app.bubbleapps.io/version-test`). A paid Bubble plan is required — the free plan
   returns an "upgrade" Unauthorized for every call. Editing or creating a thing, or triggering a
   workflow, is a write and must reference a live action or remain an explicit manual step.
+key_card:
+  name: API token
+  where: In the Bubble editor, open Settings, then API, and choose Generate a new API token. Copy its Private key.
+  no_check: Bubble has no read that every app answers

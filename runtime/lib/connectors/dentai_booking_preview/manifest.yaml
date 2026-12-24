@@ -36,3 +36,6 @@ onboarding_md: |
   Mint it with `TENANT=<slug> make agenda-tokens` in dentai; store the minted preview value on this
   tenant, never at project scope.
   It can search availability and dry-run bookings but cannot write them.
+key_card:
+  name: DentAI token
+  no_check: ReplyPen installs this one itself

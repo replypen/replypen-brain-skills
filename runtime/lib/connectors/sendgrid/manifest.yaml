@@ -86,3 +86,9 @@ onboarding_md: |
   reason/status field names, and that the recipient email maps an inbound message to its suppression
   and activity records. Clarify the subuser or account scope when more than one exists. Removing a
   suppression entry or resending is a write requiring a live action or manual step.
+key_card:
+  name: API key
+  where: In SendGrid, open Settings, then API Keys, and create a key with Restricted Access and read permissions.
+  url: https://app.sendgrid.com/settings/api_keys
+  check:
+    path: /scopes

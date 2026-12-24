@@ -98,3 +98,10 @@ onboarding_md: |
   names and types, status/select values, lookup keys, and useful relations. Confirm the integration can
   see every named page; missing search results often mean the page was not shared. Treat creating or
   updating pages/rows as a write that requires a live action, never as a capability of this connector.
+key_card:
+  name: internal integration secret
+  where: In Notion's integration page, create an internal integration that can read content and copy its secret.
+    Then open each page ReplyPen may read and add the integration under Connections.
+  url: https://www.notion.so/profile/integrations
+  check:
+    path: /users/me

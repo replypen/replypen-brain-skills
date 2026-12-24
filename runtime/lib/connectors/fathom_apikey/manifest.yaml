@@ -49,3 +49,9 @@ onboarding_md: |
   extracting — never retain full transcripts. The API key only sees meetings its owner recorded or
   shared with them, so confirm expected calls list. Sharing recordings, editing notes, or deleting
   meetings are writes needing a live action or explicit manual step; this reads only.
+key_card:
+  name: API key
+  where: In Fathom, open User Settings, then API Access, and generate an API key.
+  url: https://fathom.video/customize
+  check:
+    path: /meetings?limit=1

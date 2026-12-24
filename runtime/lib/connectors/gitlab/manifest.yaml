@@ -84,3 +84,9 @@ onboarding_md: |
   iid in the subject, customer name in a label, text search). Missing results usually mean the
   token's read_api scope cannot see that project. Creating, closing, commenting on, or relabeling
   issues are writes requiring a live action or manual step; this connector only reads.
+key_card:
+  name: personal access token
+  where: In GitLab, open your profile's Access tokens and create one with the read_api scope.
+  url: https://gitlab.com/-/user_settings/personal_access_tokens
+  check:
+    path: /user

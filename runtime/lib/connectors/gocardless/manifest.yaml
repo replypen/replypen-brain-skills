@@ -81,3 +81,11 @@ onboarding_md: |
   reasons, and how a customer email or id maps to payments, mandates, and subscriptions. Any refund,
   retry, mandate cancellation, or subscription change is a write that must reference a live action or
   remain an explicit manual step; this connector only reads.
+key_card:
+  name: access token
+  where: In GoCardless, open Developers, then Create, then Access token, and choose read-only access.
+  url: https://manage.gocardless.com/developers
+  check:
+    path: /creditors
+    hosts:
+    - api-sandbox.gocardless.com

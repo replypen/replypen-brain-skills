@@ -70,3 +70,13 @@ onboarding_md: |
   conventions, stable price/product IDs when reusable, and the status enums that matter. A refund,
   cancellation, pause, or plan change is a write and must reference a live action or remain an
   explicit manual step.
+key_card:
+  name: API key
+  where: In Paddle, open Developer tools, then Authentication, and create an API key with read permissions. A client-side
+    token does not work here.
+  url: https://vendors.paddle.com/authentication-v2
+  check:
+    path: /event-types
+    refused_text:
+    - authentication_malformed
+    - invalid_token

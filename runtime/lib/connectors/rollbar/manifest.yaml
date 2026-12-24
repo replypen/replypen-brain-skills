@@ -89,3 +89,11 @@ onboarding_md: |
   the app configures person tracking, so confirm which identity fields your instrumentation sets.
   Resolving, muting, changing an item's status or level, assigning, or commenting are writes
   requiring a live action or an explicit manual step; this connector only reads.
+key_card:
+  name: project access token
+  where: In Rollbar, open the project, then Settings, then Project Access Tokens, and create one with only the read
+    scope.
+  check:
+    path: /items/
+    refused_text:
+    - access token not found

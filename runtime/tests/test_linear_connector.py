@@ -25,7 +25,8 @@ from lib import api  # noqa: E402
 from lib.connectors import linear  # noqa: E402
 
 GQL_URL = "https://api.linear.app/graphql"
-TEST_TOKEN = "lin_api_test_token"  # note: split prefix so CI guard doesn't flag this test file
+TEST_TOKEN = "linear_oauth_test_token"
+TEST_PERSONAL_KEY = "lin" "_api_test_key"
 
 # ---------------------------------------------------------------------------
 # Fixture payloads (documented Linear GQL response shapes, trimmed)
@@ -225,6 +226,14 @@ class LinearAuth(unittest.TestCase):
         for call in responses_lib.calls:
             auth_header = call.request.headers.get("Authorization", "")
             self.assertEqual(auth_header, f"Bearer {TEST_TOKEN}")
+
+    @responses_lib.activate
+    def test_personal_key_rides_bare(self):
+        """Linear refuses a personal API key behind "Bearer"."""
+        os.environ["RC_CONN_LINEAR"] = TEST_PERSONAL_KEY
+        _add_gql(_ISSUES_PAGE_2)
+        linear._gql("{viewer{id}}")
+        self.assertEqual(responses_lib.calls[0].request.headers["Authorization"], TEST_PERSONAL_KEY)
 
     @responses_lib.activate
     def test_content_type_is_json(self):

@@ -85,3 +85,5 @@ help_md: |
       python -m lib.api post msoutlookmail search/query \
         --json '{"requests":[{"entityTypes":["message"],"query":{"queryString":"invoice"},"from":0,"size":25}]}' \
         --pick value.*.hitsContainers.*.hits.*.resource.subject,value.*.hitsContainers.*.hits.*.resource.webLink
+key_card:
+  not_offered: short_lived

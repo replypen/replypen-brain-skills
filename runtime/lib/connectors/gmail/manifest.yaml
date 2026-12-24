@@ -69,3 +69,5 @@ help_md: |
 
   The `userId` path segment is always `me` (the authenticated inbox) unless you have domain-wide
   delegation and explicitly set a different address.
+key_card:
+  not_offered: short_lived

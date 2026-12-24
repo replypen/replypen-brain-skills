@@ -94,3 +94,5 @@ onboarding_md: |
   only sees calendars the account owns or was shared, so a missing
   event often means an ungranted calendar. Creating, moving, or cancelling events is a write
   requiring a live action or an explicit manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

@@ -58,3 +58,8 @@ onboarding_md: |
   started_at/resolved_at for pinning an outage window by time. Note the API token is scoped to one
   team, so monitors outside it never appear. Acknowledging or resolving incidents, posting status
   updates, or pausing monitors are writes needing a live action; this connector only reads.
+key_card:
+  name: Uptime API token
+  where: In Better Stack, open API tokens for your team and copy a token under Uptime API tokens.
+  check:
+    path: /monitors

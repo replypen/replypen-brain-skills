@@ -94,3 +94,10 @@ onboarding_md: |
   ids, exact status values (open, won, lost), and any custom fields you rely on to disambiguate.
   Updating stages, logging activities, or creating notes is a write that must reference a live action
   or remain an explicit manual step; this connector only reads.
+key_card:
+  name: personal API token
+  where: In Pipedrive, open your account menu, then Company settings, then Personal preferences, then API, and copy
+    the token.
+  url: https://app.pipedrive.com/settings/api
+  check:
+    path: /users/me

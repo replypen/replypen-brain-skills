@@ -96,3 +96,5 @@ onboarding_md: |
   reusable, exact Status and Priority picklist values, and any custom fields (including their API
   names) you rely on. Creating or updating Cases, changing status, or assigning owners is a write that
   must reference a live action or remain an explicit manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

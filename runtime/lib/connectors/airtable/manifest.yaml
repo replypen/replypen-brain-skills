@@ -76,3 +76,10 @@ onboarding_md: |
   number, or record ID to a row — never retaining customer rows themselves. Adding or updating a
   record, or changing a status field, is a write that must reference a live action or stay an explicit
   manual step; this connector only reads.
+key_card:
+  name: personal access token
+  where: In Airtable's Builder hub, open Personal access tokens and create one. Give it the scopes data.records:read
+    and schema.bases:read, and add the bases ReplyPen may read.
+  url: https://airtable.com/create/tokens
+  check:
+    path: /meta/whoami

@@ -112,3 +112,13 @@ help_md: |
   - `GET /companies/{id}` — one company with plan, user count, MRR
   - `GET /articles` — list help-centre articles
   - `GET /articles/{id}` — one article with body text
+key_card:
+  name: access token
+  where: In Intercom's Developer Hub, open your app (or create one), then Configure, then Authentication, and copy
+    the access token.
+  url: https://app.intercom.com/a/developer-signup
+  check:
+    path: /me
+    hosts:
+    - api.eu.intercom.io
+    - api.au.intercom.io

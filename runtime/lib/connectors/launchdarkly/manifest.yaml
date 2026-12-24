@@ -79,3 +79,10 @@ onboarding_md: |
   email) that identifies the affected user for a targeting check. Always confirm which environment
   applies, since a flag on in production can be off in staging for the same user. Toggling a flag or
   editing its targeting is a write requiring a live action; this connector only reads.
+key_card:
+  name: access token
+  where: In LaunchDarkly, open Organization settings, then Authorization, and create an access token with the Reader
+    role. An SDK key does not work here.
+  url: https://app.launchdarkly.com/settings/authorization
+  check:
+    path: /caller-identity

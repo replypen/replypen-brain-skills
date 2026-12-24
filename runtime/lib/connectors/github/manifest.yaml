@@ -47,3 +47,10 @@ onboarding_md: |
   the subject, customer name in a label, text search). Missing results usually mean the token
   cannot see that private repo or org. Opening, closing, commenting on, or relabeling issues are
   writes requiring a live action or manual step; this connector only reads.
+key_card:
+  name: personal access token
+  where: In GitHub, open Settings, then Developer settings, then Fine-grained tokens. Give it read-only access to
+    the repositories ReplyPen may read.
+  url: https://github.com/settings/personal-access-tokens
+  check:
+    path: /user

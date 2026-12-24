@@ -172,3 +172,6 @@ onboarding_md: |
   Why a token and not a "Sign in with Google" button: ReplyPen has no Google-verified OAuth app for
   the Analytics and Search Console scopes yet, so the connection uses an OAuth client from your own
   Cloud project. Re-run the mint command any time to replace an expired or revoked token.
+key_card:
+  name: Google sign-in details
+  no_check: Google exchanges these fields for a token during the run

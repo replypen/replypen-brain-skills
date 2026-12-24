@@ -51,3 +51,8 @@ onboarding_md: |
   extracting — never retain full transcripts. Pass include_shared to see conversations shared into
   the workspace, or expected results may be missing. Sharing conversations, editing notes, or
   deleting them are writes needing a live action or explicit manual step; this connector only reads.
+key_card:
+  name: API key
+  where: The Otter API is part of the Enterprise plan. A workspace admin creates the key in the workspace settings.
+  check:
+    path: /channels

@@ -32,3 +32,10 @@ onboarding_md: |
   which identity fields your instrumentation actually sets. Resolving, assigning, ignoring, or
   commenting on issues and changing alert rules are writes requiring a live action or an explicit
   manual step; this connector only reads.
+key_card:
+  name: auth token
+  where: In Sentry, open your user settings, then Personal Tokens, and create one that can read organizations, projects
+    and issues.
+  url: https://sentry.io/settings/account/api/auth-tokens/
+  check:
+    path: /organizations/

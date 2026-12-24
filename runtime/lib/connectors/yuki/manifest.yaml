@@ -67,3 +67,12 @@ onboarding_md: |
   read. Clarify which administration when the connection sees more than one, and note that some
   Administrations responses omit the administration UUID. Uploading or processing an invoice document
   is a write requiring a live action or an explicit manual step; this connector only reads.
+key_card:
+  name: webservice access key
+  where: In Yuki, open Settings, then Webservices, and create an access key for your administration or domain.
+  check:
+    path: /AccountingInfo.asmx/Authenticate
+    query:
+      accessKey: '{KEY}'
+    refused_text:
+    - Invalid access key

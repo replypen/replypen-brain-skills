@@ -68,3 +68,14 @@ onboarding_md: |
   account, or request ID). Note the account lives in either the US or EU region, so use the matching
   endpoint or reads return nothing. Acknowledging or closing incidents, or muting alert conditions,
   are writes needing a live action; this connector only reads.
+key_card:
+  name: User API key
+  where: In New Relic, open your user menu, then API keys, and create a key of the type User. A license or ingest
+    key does not work here.
+  url: https://one.newrelic.com/admin-portal/api-keys/home
+  check:
+    path: ''
+    method: POST
+    body: '{"query":"{actor{user{id}}}"}'
+    hosts:
+    - api.eu.newrelic.com

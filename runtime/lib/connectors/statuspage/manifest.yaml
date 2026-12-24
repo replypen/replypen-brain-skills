@@ -74,3 +74,14 @@ onboarding_md: |
   read is scoped to the page_id slug, so capture it up front. Posting or updating incidents,
   changing component status, or scheduling maintenance are writes needing a live action; this
   connector only reads.
+key_card:
+  name: API key
+  where: In Statuspage, open your avatar menu, then API info, and create a key.
+  url: https://manage.statuspage.io
+  fields:
+  - key: KEY
+    label: API key
+    secret: true
+  format: OAuth {KEY}
+  check:
+    path: /pages

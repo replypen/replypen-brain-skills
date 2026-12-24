@@ -96,3 +96,14 @@ onboarding_md: |
   the token or OAuth scope limits which teams and services are visible, so a missing incident may be
   out of scope, not absent. Acknowledging, resolving, or re-triggering incidents, or adding notes,
   are writes needing a live action; this connector only reads.
+key_card:
+  name: REST API key
+  where: In PagerDuty, open Integrations, then API Access Keys, and create a read-only key. A service's integration
+    key does not work here.
+  fields:
+  - key: KEY
+    label: REST API key
+    secret: true
+  format: Token token={KEY}
+  check:
+    path: /abilities

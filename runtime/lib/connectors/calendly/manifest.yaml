@@ -111,3 +111,9 @@ onboarding_md: |
   invitees list, and the reschedule/cancel links in that data are safe to read. Rescheduling,
   cancelling, or creating events is a write requiring a live action or an explicit manual step; this
   connector only reads.
+key_card:
+  name: personal access token
+  where: In Calendly, open Integrations & apps, then API and webhooks, and generate a personal access token.
+  url: https://calendly.com/integrations/api_webhooks
+  check:
+    path: /users/me

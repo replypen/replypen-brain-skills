@@ -97,3 +97,14 @@ onboarding_md: |
   status_label values, and custom fields you rely on to disambiguate. Creating leads, logging
   activities, or changing opportunity status is a write requiring a live action or an explicit
   manual step; this connector only reads.
+key_card:
+  name: API key
+  where: In Close, open Settings, then Developer, then API Keys, and create one.
+  url: https://app.close.com/settings/developer/api-keys/
+  fields:
+  - key: KEY
+    label: API key
+    secret: true
+  format: '{KEY}:'
+  check:
+    path: /me/

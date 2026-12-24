@@ -56,3 +56,18 @@ onboarding_md: |
   only appears when the app attaches it, so confirm which identity fields your instrumentation sets.
   Resolving or ignoring faults, commenting, or pausing uptime checks are writes requiring a live
   action or an explicit manual step; this connector only reads.
+key_card:
+  name: personal auth token
+  where: In Honeybadger, open your user settings, then the Authentication tab, and copy the auth token. A project's
+    API key does not work here.
+  url: https://app.honeybadger.io/users/edit
+  fields:
+  - key: KEY
+    label: Personal auth token
+    secret: true
+  format: '{KEY}:'
+  check:
+    path: /projects
+    refused:
+    - 401
+    - 403

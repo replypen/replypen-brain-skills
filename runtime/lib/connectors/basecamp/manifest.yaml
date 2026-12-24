@@ -70,3 +70,5 @@ onboarding_md: |
   description, a naming pattern). The token only sees projects the connected person is on; missing
   items mean they were not added there. Creating or completing to-dos, commenting, or changing
   assignees and due dates are writes requiring a live action or a manual step; this connector reads.
+key_card:
+  not_offered: short_lived

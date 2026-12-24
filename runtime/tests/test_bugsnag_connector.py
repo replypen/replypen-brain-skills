@@ -10,6 +10,7 @@ pages exercise the real `link` pagination style end-to-end.
 """
 
 import os
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -178,8 +179,8 @@ class BugsnagCassetteHygiene(unittest.TestCase):
 
     # Bugsnag personal auth tokens have no single canonical prefix, but we guard against any
     # literal `token ` (the full auth header value form) in committed connector files.
-    # The prefix is split so this file itself doesn't trip the check.
-    _TOKEN_PREFIXES = ("token" + " ",)
+    # Prose and the key card's `token {KEY}` format are fine; the scheme word before a value is not.
+    _TOKEN_VALUE = re.compile("token" r" [0-9a-fA-F-]{16,}")
 
     def test_no_token_prefixes_in_bugsnag_connector_files(self):
         connector_dir = Path(__file__).resolve().parents[1] / "lib" / "connectors" / "bugsnag"
@@ -188,9 +189,8 @@ class BugsnagCassetteHygiene(unittest.TestCase):
             if not path.is_file():
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for pref in self._TOKEN_PREFIXES:
-                if pref in text:
-                    offenders.append(f"{path.name}: contains '{pref}...'")
+            if self._TOKEN_VALUE.search(text):
+                offenders.append(path.name)
         self.assertEqual(offenders, [], f"token-like material present: {offenders}")
 
 

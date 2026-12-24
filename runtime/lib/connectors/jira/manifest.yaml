@@ -139,3 +139,5 @@ onboarding_md: |
   key like PROJ-123 in the subject, reporter email, text search); missing results usually mean the
   token's account cannot browse that project. Transitioning, closing, commenting on, or editing
   issues are writes requiring a live action or manual step; this connector only reads.
+key_card:
+  not_offered: own_address

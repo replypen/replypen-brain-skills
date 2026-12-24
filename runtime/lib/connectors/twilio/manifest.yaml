@@ -53,3 +53,16 @@ onboarding_md: |
   (delivered/undelivered/failed with ErrorCode), and that the destination phone number (To) maps an
   inbound request to its message and call history. Sending an SMS or placing a call is a write
   requiring a live action or an explicit manual step.
+key_card:
+  name: Account SID and auth token
+  where: On the Twilio Console home page, open Account Info and copy the Account SID and the Auth Token.
+  url: https://console.twilio.com
+  fields:
+  - key: SID
+    label: Account SID
+  - key: TOKEN
+    label: Auth token
+    secret: true
+  format: '{SID}:{TOKEN}'
+  check:
+    path: /Accounts/{SID}.json

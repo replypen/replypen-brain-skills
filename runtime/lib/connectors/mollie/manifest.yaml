@@ -85,3 +85,11 @@ onboarding_md: |
   status values, and how a payment id, customer, or description maps to payments, refunds, and
   settlements. Creating a refund or a payment link is a write that must run as a hosted action or stay
   an explicit manual step; this connector only reads.
+key_card:
+  name: API key
+  where: In Mollie, open Developers, then API keys, and copy the live API key.
+  url: https://my.mollie.com/dashboard/developers/api-keys
+  check:
+    path: /methods
+    refused_text:
+    - Invalid Authorization header

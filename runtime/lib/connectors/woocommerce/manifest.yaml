@@ -86,3 +86,7 @@ setup_guide:
       fix: "The key's user may not be allowed to see orders, or the key was copied wrong. Create a new Read key for an Administrator or Shop Manager. If it still fails, ask your web host to let REST API requests through any firewall or security plugin."
     - problem: "Store not found (404)."
       fix: "Go to Settings › Permalinks, choose any option other than Plain, and save. Also check the shop address you pasted, including any folder."
+key_card:
+  name: REST API key
+  check:
+    path: /products?per_page=1

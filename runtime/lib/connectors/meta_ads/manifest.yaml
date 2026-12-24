@@ -141,3 +141,9 @@ onboarding_md: |
   Why a token and not a "Log in with Facebook" button: ReplyPen has no reviewed Meta app for these
   scopes yet, so a system-user token is the read-only path that works today. Rotate it the same way
   (Generate new token) and paste the new value here.
+key_card:
+  name: system user token
+  check:
+    path: /me
+    headers:
+      Authorization: Bearer {META_ACCESS_TOKEN}

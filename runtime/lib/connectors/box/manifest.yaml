@@ -81,3 +81,5 @@ onboarding_md: |
   only sees content owned by or shared with the connected account, so a missing file usually means
   it wasn't granted. Uploading, moving, sharing, or deleting files is a write requiring a live
   action or an explicit manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

@@ -93,3 +93,7 @@ setup_guide:
       fix: "Asana only allows search on paid plans. Upgrade the workspace, or let ReplyPen look tasks up by project instead."
     - problem: "Asana says your organization does not allow personal access tokens, or the token stops working."
       fix: "Your Asana admin has blocked or time-limited tokens. Ask them to allow personal tokens, or connect with Asana sign-in if this page offers it."
+key_card:
+  name: personal access token
+  check:
+    path: /users/me

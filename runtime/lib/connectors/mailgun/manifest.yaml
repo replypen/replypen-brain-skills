@@ -94,3 +94,17 @@ onboarding_md: |
   reason field names (delivered/failed with delivery-status), and that the recipient address is the
   key mapping an inbound email to its delivery history and suppression entries. Removing an address
   from a suppression list or resending is a write that must reference a live action or manual step.
+key_card:
+  name: private API key
+  where: In Mailgun, open your account menu, then API Security, and create a key. A domain's sending key does not
+    work here.
+  url: https://app.mailgun.com/settings/api_security
+  fields:
+  - key: KEY
+    label: Private API key
+    secret: true
+  format: api:{KEY}
+  check:
+    path: /domains
+    hosts:
+    - api.eu.mailgun.net

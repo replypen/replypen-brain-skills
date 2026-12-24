@@ -77,3 +77,12 @@ onboarding_md: |
   lookup key mapping a sender's email to the right person; email search misses anyone whose email
   property was never set. Toggling feature flags, editing cohorts, or creating annotations or
   insights are writes requiring a live action or an explicit manual step; this connector only reads.
+key_card:
+  name: personal API key
+  where: In PostHog, open Settings, then Personal API keys, and create one with read scopes. The project API key
+    (phc_...) does not work here.
+  url: https://us.posthog.com/settings/user-api-keys
+  check:
+    path: /api/users/@me/
+    hosts:
+    - eu.posthog.com

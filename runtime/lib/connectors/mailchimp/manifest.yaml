@@ -102,3 +102,5 @@ onboarding_md: |
   campaign IDs, exact member-status values (subscribed/unsubscribed/cleaned/pending), and that a
   subscriber is found by the MD5 hash of the lowercased email. Subscribing, editing tags or
   merge-fields, or resending a campaign is a write that must reference a live action or manual step.
+key_card:
+  not_offered: own_address

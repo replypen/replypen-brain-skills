@@ -75,3 +75,10 @@ onboarding_md: |
   auth settings, functions, backups), not the application's own data rows. Pausing a project,
   changing auth settings, or deploying a function is a write requiring a live action; this connector
   only reads.
+key_card:
+  name: personal access token
+  where: In Supabase, open Account preferences, then Access Tokens, and generate one. A project's anon or service_role
+    key does not work here.
+  url: https://supabase.com/dashboard/account/tokens
+  check:
+    path: /v1/projects

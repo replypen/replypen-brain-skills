@@ -56,3 +56,16 @@ onboarding_md: |
   transcripts. Gong may need date ranges split and cursors passed manually, so narrow by participant
   and window before pulling extensive content. Editing notes, sharing recordings, or deleting calls
   are writes needing a live action or explicit manual step; this connector only reads.
+key_card:
+  name: API access key and secret
+  where: A Gong technical administrator opens Admin center, then API, and creates an access key. ReplyPen needs
+    both the access key and its secret.
+  fields:
+  - key: KEY
+    label: Access key
+  - key: SECRET
+    label: Access key secret
+    secret: true
+  format: '{KEY}:{SECRET}'
+  check:
+    path: /workspaces

@@ -81,3 +81,17 @@ onboarding_md: |
   terms, time-window expectations, and whether user-ID resolution matters. Clarify private-channel
   membership when expected results are absent. Posting, reacting, or changing Slack is a write requiring
   a live action; this connector only reads.
+key_card:
+  name: bot token
+  where: On Slack's app page, open your app, then OAuth & Permissions, and copy the Bot User OAuth Token. It starts
+    with xoxb. A webhook address or signing secret does not work here.
+  url: https://api.slack.com/apps
+  check:
+    path: /auth.test
+    refused_text:
+    - '"error":"invalid_auth"'
+    - '"error":"not_authed"'
+    - '"error":"token_revoked"'
+    - '"error":"token_expired"'
+    - '"error":"account_inactive"'
+    refused_in_ok: true

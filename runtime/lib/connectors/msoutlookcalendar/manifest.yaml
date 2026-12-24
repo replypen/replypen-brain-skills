@@ -81,3 +81,5 @@ onboarding_md: |
   event. The default Calendars.ReadBasic scope returns only names and free/busy, so event subjects
   and attendees need Calendars.Read. Creating, moving, or cancelling meetings is a write requiring a
   live action or an explicit manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

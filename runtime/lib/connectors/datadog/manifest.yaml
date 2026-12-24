@@ -91,3 +91,27 @@ onboarding_md: |
   the tag or host that isolates one customer within a time window. Note the region base URL (US vs
   EU/AP) must match the org or reads come back empty. Acknowledging or resolving incidents, muting
   monitors, or posting events are writes needing a live action; this connector only reads.
+key_card:
+  name: API key and application key
+  where: 'In Datadog, open Organization Settings. Create one key under API Keys and one under Application Keys:
+    ReplyPen needs both.'
+  url: https://app.datadoghq.com/organization-settings/api-keys
+  fields:
+  - key: API_KEY
+    label: API key
+    secret: true
+  - key: APP_KEY
+    label: Application key
+    secret: true
+  format: '{API_KEY}:{APP_KEY}'
+  check:
+    path: /api/v2/validate_keys
+    headers:
+      DD-API-KEY: '{API_KEY}'
+      DD-APPLICATION-KEY: '{APP_KEY}'
+    refused:
+    - 403
+    hosts:
+    - api.datadoghq.eu
+    - api.ap1.datadoghq.com
+    - api.ap2.datadoghq.com

@@ -118,3 +118,7 @@ setup_guide:
       fix: "A scope is missing. In HubSpot, open the key, click Edit, add the missing read scope and save. Then disconnect HubSpot in ReplyPen and connect again with the key."
     - problem: "The connection worked, then stopped."
       fix: "The key was rotated or deleted, maybe by Automatic rotation. Copy the current key, disconnect HubSpot in ReplyPen and connect again with it."
+key_card:
+  name: service key
+  check:
+    path: /account-info/v3/details

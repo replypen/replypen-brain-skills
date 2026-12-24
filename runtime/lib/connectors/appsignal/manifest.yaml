@@ -74,3 +74,11 @@ onboarding_md: |
   orgs and apps it was granted, so confirm the app your errors live in is visible. Closing or muting
   incidents, commenting, or changing alert rules are writes requiring a live action or an explicit
   manual step; this connector only reads.
+key_card:
+  name: personal API token
+  where: In AppSignal, open your profile menu, then Personal settings. The API token is on that page.
+  url: https://appsignal.com/users/edit
+  check:
+    path: ''
+    method: POST
+    body: '{"query":"{viewer{id}}"}'

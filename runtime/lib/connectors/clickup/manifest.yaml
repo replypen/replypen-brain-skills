@@ -104,3 +104,7 @@ setup_guide:
       fix: "The token expired, was regenerated or deleted in ClickUp, or its user lost access. Create a new token, disconnect ClickUp in ReplyPen and connect again with it."
     - problem: "ReplyPen says the token is not valid."
       fix: "Make sure you pasted the full personal token starting with pk_, not a client ID, client secret or workspace ID, and without extra spaces."
+key_card:
+  name: personal API token
+  check:
+    path: /user

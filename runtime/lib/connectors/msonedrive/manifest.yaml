@@ -88,3 +88,5 @@ onboarding_md: |
   while SharePoint or business libraries need Sites.Read.All, so a missing document often means an
   ungranted site. Uploading, moving, editing, or sharing files is a write requiring a live action or
   an explicit manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

@@ -76,3 +76,13 @@ onboarding_md: |
   plus the lookup key that maps a customer's domain to its zone. The token only sees zones inside its
   scope, so a missing zone usually means it was not granted. Changing DNS records, toggling security
   rules, or purging cache is a write requiring a live action; this connector only reads.
+key_card:
+  name: API token
+  where: In Cloudflare, open My Profile, then API Tokens, and create a token with the Read all resources template.
+    The Global API Key does not work here.
+  url: https://dash.cloudflare.com/profile/api-tokens
+  check:
+    path: /zones
+    refused_text:
+    - '"code":9109'
+    - '"code":6111'

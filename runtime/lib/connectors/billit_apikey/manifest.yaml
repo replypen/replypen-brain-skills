@@ -41,3 +41,9 @@ onboarding_md: |
   paid or outstanding. Reads need the PartyID header to select the connected company, so record it
   in the runbook. Sending, voiding, crediting, or paying an invoice is a write requiring a live
   action or an explicit manual step; this connector only reads.
+key_card:
+  name: API key
+  where: In Billit, open Settings, then Users & API key, and copy the API key.
+  url: https://my.billit.eu
+  check:
+    path: /v1/account/accountInformation

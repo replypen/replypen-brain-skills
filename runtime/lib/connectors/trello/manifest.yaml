@@ -52,3 +52,20 @@ onboarding_md: |
   mean the board is private or was not shared. Creating cards, moving them between lists, archiving,
   commenting, or changing members and due dates are writes requiring a live action or a manual step;
   this connector only reads.
+key_card:
+  name: API key and token
+  where: 'On Trello''s Power-Up admin page, open your Power-Up, then API key. Copy the key, then choose the Token
+    link next to it and allow access: ReplyPen needs both.'
+  url: https://trello.com/power-ups/admin
+  fields:
+  - key: API_KEY
+    label: API key
+  - key: TOKEN
+    label: Token
+    secret: true
+  format: '{API_KEY}:{TOKEN}'
+  check:
+    path: /members/me
+    query:
+      key: '{API_KEY}'
+      token: '{TOKEN}'

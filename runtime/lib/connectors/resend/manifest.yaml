@@ -51,3 +51,11 @@ onboarding_md: |
   names, and that the message id maps to a single delivery trail while the recipient or contact email
   maps to contact and subscription state. Resending a message or unsubscribing a contact is a write
   that must reference a live action or remain an explicit manual step.
+key_card:
+  name: API key
+  where: In Resend, open API Keys and create one with Full access. A key with Sending access cannot read anything.
+  url: https://resend.com/api-keys
+  check:
+    path: /domains
+    refused_text:
+    - API key is invalid

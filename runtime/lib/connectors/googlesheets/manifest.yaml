@@ -102,3 +102,5 @@ onboarding_md: |
   or URL, exact tab names, header columns, lookup keys, and date or amount conventions. If a workflow
   should append or change cells, record it as a write requiring a live action, unless the sheet is shared
   with ReplyPen's shared address as Editor: then it may be edited directly via the delegated write path.
+key_card:
+  not_offered: short_lived

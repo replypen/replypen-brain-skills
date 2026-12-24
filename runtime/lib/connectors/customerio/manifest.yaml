@@ -99,3 +99,10 @@ onboarding_md: |
   attribute and message-status names (delivered/opened/failed), and that an email or cio_id maps a
   person to their segments and activities. Unsubscribing, editing attributes, or triggering a
   broadcast is a write that must reference a live action or remain an explicit manual step.
+key_card:
+  name: App API key
+  where: In Customer.io, open Settings, then API Credentials, then App API Keys. A Tracking API key does not work
+    here.
+  url: https://fly.customer.io/settings/api_credentials
+  check:
+    path: /workspaces

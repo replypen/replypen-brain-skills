@@ -75,3 +75,5 @@ onboarding_md: |
   needs an explicit start and end date within a 31-day window, so record that constraint. Refunding,
   resolving a dispute, or cancelling a subscription is a write requiring a live action or an explicit
   manual step; this connector only reads.
+key_card:
+  not_offered: short_lived

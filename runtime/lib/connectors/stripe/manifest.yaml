@@ -102,3 +102,7 @@ setup_guide:
       fix: "In Stripe, open Developers › API keys, click the ⋯ menu next to the ReplyPen key, choose Edit key, and set the missing item to Read. The same key keeps working; nothing to paste again."
     - problem: "You pasted a key starting with sk_live_, which has full access to your account."
       fix: "Create a restricted key with only the Read permissions above, disconnect and reconnect Stripe in ReplyPen with it, then expire the full-access key if nothing else uses it."
+key_card:
+  name: restricted key
+  check:
+    path: /balance

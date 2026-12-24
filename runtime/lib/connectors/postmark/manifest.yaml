@@ -85,3 +85,10 @@ onboarding_md: |
   CanActivate flags, and that the recipient address (or MessageID) maps an inbound email to its trail.
   The token is server-scoped — confirm the connected server carries the mail customers ask about.
   Reactivating a suppressed address or resending is a write requiring a live action or manual step.
+key_card:
+  name: server API token
+  where: In Postmark, open the server, then API Tokens, and copy the Server API token. The account token does not
+    work here.
+  url: https://account.postmarkapp.com/servers
+  check:
+    path: /server

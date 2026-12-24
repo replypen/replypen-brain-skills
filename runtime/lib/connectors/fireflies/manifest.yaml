@@ -52,3 +52,11 @@ onboarding_md: |
   keep full transcripts in the runbook. Transcript list queries cap at 50 results, so filter by
   participant, organizer, or date first. Deleting transcripts, changing privacy or sharing, or
   creating AskFred threads are writes needing a live action or manual step; this reads only.
+key_card:
+  name: API key
+  where: In Fireflies, open Integrations, then Fireflies API, and copy the API key.
+  url: https://app.fireflies.ai/integrations/custom/fireflies
+  check:
+    path: ''
+    method: POST
+    body: '{"query":"{user{user_id}}"}'

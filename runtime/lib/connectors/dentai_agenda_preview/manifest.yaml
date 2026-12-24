@@ -27,3 +27,6 @@ onboarding_md: |
   Ask can the DentAI operator mint the preview credential for this tenant now. Store the minted
   preview value on this tenant, never at project scope.
   It can preview agenda operations but cannot execute them.
+key_card:
+  name: DentAI token
+  no_check: ReplyPen installs this one itself

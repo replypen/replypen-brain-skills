@@ -53,3 +53,15 @@ onboarding_md: |
   transcripts in the runbook. The API key only sees calls within its granted scope; out-of-scope
   calls will not list and direct lookups return 404. Editing notes, sharing recordings, or deleting
   calls are writes needing a live action or explicit manual step; this connector only reads.
+key_card:
+  name: API key ID and secret
+  where: In Leexi, open Settings, then Company settings, then API Keys. ReplyPen needs both the key ID and the secret.
+  fields:
+  - key: KEY
+    label: API key ID
+  - key: SECRET
+    label: API key secret
+    secret: true
+  format: '{KEY}:{SECRET}'
+  check:
+    path: /users

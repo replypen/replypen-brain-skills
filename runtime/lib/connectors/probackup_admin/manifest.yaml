@@ -86,3 +86,6 @@ help_md: |
 onboarding_md: |
   Ask can the ProBackup operator paste the support-bot token (the `X-Support-Bot-Token` value) now.
   Store it on the project, labelled `support-bot`; it must stay out of the grounding env.
+key_card:
+  name: support token
+  no_check: ReplyPen installs this one itself

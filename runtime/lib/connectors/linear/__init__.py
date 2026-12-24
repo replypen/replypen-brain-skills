@@ -62,7 +62,8 @@ def _gql(query: str, variables: dict | None = None, *, bearer: str | None = None
     """
     token = bearer or _bearer()
     headers = {
-        "Authorization": f"Bearer {token}",
+        # Linear refuses a personal API key behind "Bearer"; only OAuth tokens take the prefix.
+        "Authorization": token if "_api_" in token[:9] else f"Bearer {token}",
         "Content-Type": "application/json",
     }
     payload = {"query": query}

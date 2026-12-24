@@ -72,3 +72,11 @@ onboarding_md: |
   key that maps a customer's domain or project name to its project. Team-scoped tokens only see their
   own team, so a missing project often means the wrong team scope. Redeploying, promoting, rolling
   back, or reassigning a domain is a write requiring a live action; this connector only reads.
+key_card:
+  name: access token
+  where: In Vercel, open Account Settings, then Tokens, and create one for your team.
+  url: https://vercel.com/account/settings/tokens
+  check:
+    path: /v2/user
+    refused_text:
+    - '"invalidToken":true'

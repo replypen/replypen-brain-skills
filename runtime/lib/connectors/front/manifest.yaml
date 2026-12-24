@@ -68,3 +68,9 @@ onboarding_md: |
   status values, useful search terms (is:open, inbox:), and how tags mark resolutions. Front may
   also be where replies land, but this connector only reads history; replying, commenting, tagging,
   or archiving a conversation is a write requiring a live action or a manual step.
+key_card:
+  name: API token
+  where: In Front, open Settings, then Developers, then API tokens. Create one with read access to shared resources.
+  url: https://app.frontapp.com/settings/developers/tokens
+  check:
+    path: /me

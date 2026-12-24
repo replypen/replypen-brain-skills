@@ -68,3 +68,12 @@ onboarding_md: |
   items usually mean the board was not shared. Creating items, moving them between groups, changing a
   status column, posting updates, or changing assignees are writes requiring a live action or a manual
   step; this connector only reads.
+key_card:
+  name: personal API token
+  where: In monday.com, open your profile picture, then Developers, then API token, and copy your personal token.
+  check:
+    path: ''
+    method: POST
+    body: '{"query":"{me{id}}"}'
+    headers:
+      Authorization: '{KEY}'

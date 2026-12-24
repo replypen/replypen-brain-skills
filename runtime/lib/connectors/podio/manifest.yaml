@@ -70,3 +70,7 @@ onboarding_md: |
   holds the date or the customer, and how a sender maps to an item (an email in a text field, a linked
   contact's name, a title convention). A linked record shows its title only. Creating or updating items
   and changing a status are writes requiring a live action or a manual step; this connector only reads.
+key_card:
+  name: app ID, app token and API client
+  check:
+    path: /app/{APP_ID}

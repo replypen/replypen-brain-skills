@@ -62,3 +62,9 @@ onboarding_md: |
   domain or site name to its site and any form IDs if submissions matter. A missing site usually
   means the token's account does not own it. Triggering a redeploy, rolling back, or locking a deploy
   is a write requiring a live action; this connector only reads.
+key_card:
+  name: personal access token
+  where: In Netlify, open User settings, then Applications, and create a personal access token.
+  url: https://app.netlify.com/user/applications
+  check:
+    path: /user

@@ -81,3 +81,5 @@ onboarding_md: |
   window. Note Grafana Cloud is per-stack, so record the exact stack URL (myorg.grafana.net) or
   reads hit the wrong org. Silencing alerts, creating annotations, or editing dashboards are writes
   needing a live action; this connector only reads.
+key_card:
+  not_offered: own_address

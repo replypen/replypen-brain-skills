@@ -9,6 +9,8 @@ connector_module: ""
 env_var: RC_CONN_MIXPANEL
 egress_hosts:
   - mixpanel.com
+  - eu.mixpanel.com      # exact entries: the broker never honours the wildcard below
+  - in.mixpanel.com
   - "*.mixpanel.com"   # covers api-eu.mixpanel.com, api-in.mixpanel.com, data-eu.mixpanel.com, etc.
 # --- Generic lib.api caller fields (the compact declarative row) ---
 # Service Account credentials are injected as "username:secret" (colon-separated) into
@@ -86,3 +88,20 @@ onboarding_md: |
   Mind the region host (US, EU, or India) and the sixty-queries-per-hour cap, and never keep copied
   profile rows. Editing a profile, cohort, or annotation is a write requiring a live action; this
   connector only reads.
+key_card:
+  name: service account
+  where: In Mixpanel, open Organization settings, then Service accounts, and add one with the Consumer role. ReplyPen
+    needs its username and secret; a project token does not work here.
+  url: https://mixpanel.com/settings/org
+  fields:
+  - key: USER
+    label: Service account username
+  - key: SECRET
+    label: Service account secret
+    secret: true
+  format: '{USER}:{SECRET}'
+  check:
+    path: https://mixpanel.com/api/app/me
+    hosts:
+    - eu.mixpanel.com
+    - in.mixpanel.com

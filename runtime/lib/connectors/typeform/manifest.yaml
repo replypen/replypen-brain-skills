@@ -78,3 +78,13 @@ onboarding_md: |
   respondent's email, often a hidden field) that finds a submission. EU-region accounts use the EU
   host, and the token only sees forms in its own workspaces. Deleting a response or editing a form's
   questions is a write requiring a live action; this connector only reads.
+key_card:
+  name: personal access token
+  where: In Typeform, open your account menu, then Personal tokens, and generate one with read scopes.
+  url: https://admin.typeform.com/user/tokens
+  check:
+    path: /me
+    refused_text:
+    - AUTHENTICATION_FAILED
+    hosts:
+    - api.eu.typeform.com

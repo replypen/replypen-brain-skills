@@ -85,3 +85,5 @@ onboarding_md: |
   or CQL text search, space scoping); missing search results usually mean the token or OAuth scope
   cannot see that space or page. Editing pages, adding comments, or changing labels are writes
   requiring a live action or manual step; this connector only reads.
+key_card:
+  not_offered: own_address
